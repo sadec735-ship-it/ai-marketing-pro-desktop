@@ -172,6 +172,28 @@ export function CreateContentView({
     }
   };
 
+  const handlePublishVideoToTikTok = async () => {
+    if (!videoResult) return;
+    setErrorMsg(null);
+    setPublishingVideo(true);
+    try {
+      const api = getDesktopApi();
+      const caption = [body.trim() || topic.trim(), hashtags.trim() || '#BanhGioNong #BanhNhaLam #TikTokFood']
+        .filter(Boolean)
+        .join('\n\n');
+      const res = await api.tiktok.publishVideo(videoResult.filePath, caption);
+      if (!res.ok) {
+        setErrorMsg(res.message);
+      } else {
+        await onPostSaved(res.message);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Lỗi khi đăng video lên TikTok');
+    } finally {
+      setPublishingVideo(false);
+    }
+  };
+
   const handleSaveAction = async (mode: 'draft' | 'pending_approval' | 'scheduled' | 'publish_now') => {
     if (!title.trim() || !body.trim()) {
       setErrorMsg('Cần có Tiêu đề và Nội dung trước khi lưu hoặc đăng.');
@@ -420,7 +442,16 @@ export function CreateContentView({
                   className="px-3 py-1.5 rounded-lg bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {publishingVideo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-                  Đăng Video lên Facebook Fanpage
+                  Đăng Facebook
+                </button>
+                <button
+                  type="button"
+                  disabled={publishingVideo}
+                  onClick={() => void handlePublishVideoToTikTok()}
+                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {publishingVideo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                  Đăng TikTok ({settings.tiktokMode === 'live' ? 'Live' : 'Mock'})
                 </button>
               </div>
             </div>

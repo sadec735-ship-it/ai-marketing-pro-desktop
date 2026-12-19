@@ -4,6 +4,7 @@ import { SecretStore } from '../services/secretStore';
 import { LocalDatabase } from '../services/database';
 import { GeminiService } from '../services/geminiService';
 import { FacebookService } from '../services/facebookService';
+import { TikTokService } from '../services/tiktokService';
 import { AutoPostScheduler } from '../services/scheduler';
 import { registerIpcHandlers } from './ipc';
 
@@ -54,6 +55,7 @@ app.whenReady().then(async () => {
 
   const gemini = new GeminiService(database, secretStore);
   const facebook = new FacebookService(database, secretStore);
+  const tiktok = new TikTokService(database, secretStore);
   scheduler = new AutoPostScheduler(database, facebook);
 
   registerIpcHandlers({
@@ -62,6 +64,7 @@ app.whenReady().then(async () => {
     secretStore,
     gemini,
     facebook,
+    tiktok,
   });
 
   await createMainWindow();

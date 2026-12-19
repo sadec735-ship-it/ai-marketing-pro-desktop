@@ -32,6 +32,10 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   facebookPageId: '109283746500123',
   facebookPageName: 'Bánh Nhà Làm - Thủ Công Mỗi Ngày',
   facebookConnected: 'true',
+  tiktokMode: 'mock',
+  tiktokUsername: '@banhnhalam.banhgionong',
+  tiktokConnected: 'true',
+  tiktokDirectPost: 'false',
   schedulerEnabled: 'true',
   autoApproveAi: 'false',
 };
@@ -450,6 +454,12 @@ export class LocalDatabase {
       hasFacebookToken: hasFbToken,
       facebookTokenPreview: this.secretStore.getMaskedPreview('facebook_access_token'),
       facebookConnected: this.getSetting('facebookConnected') === 'true',
+      tiktokMode: this.getSetting('tiktokMode') === 'live' ? 'live' : 'mock',
+      tiktokUsername: this.getSetting('tiktokUsername'),
+      hasTiktokToken: Boolean(this.secretStore.getSecret('tiktok_access_token')),
+      tiktokTokenPreview: this.secretStore.getMaskedPreview('tiktok_access_token'),
+      tiktokConnected: this.getSetting('tiktokConnected') === 'true',
+      tiktokDirectPost: this.getSetting('tiktokDirectPost') === 'true',
       schedulerEnabled: this.getSetting('schedulerEnabled') !== 'false',
       autoApproveAi: this.getSetting('autoApproveAi') === 'true',
     };

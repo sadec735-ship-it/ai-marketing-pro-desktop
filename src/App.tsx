@@ -15,7 +15,7 @@ import { CreateContentView } from './components/CreateContentView';
 import { ContentLibraryView } from './components/ContentLibraryView';
 import { ScheduleView } from './components/ScheduleView';
 import { AgentsView, ReportsView } from './components/AgentsAndReportsView';
-import { ComingSoonChannelView, FacebookChannelView } from './components/ChannelViews';
+import { ComingSoonChannelView, FacebookChannelView, TikTokChannelView } from './components/ChannelViews';
 import { DataView, LogsView, SettingsView, UsersView } from './components/SystemViews';
 
 const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
@@ -49,7 +49,7 @@ const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
   },
   'channel-tiktok': {
     title: 'Kênh TikTok',
-    subtitle: 'Quản lý kết nối và chỉ số kênh TikTok (Phase 2).',
+    subtitle: 'Cấu hình TikTok Content Posting API v2 hoặc chế độ Test/Mock để tự động đăng Video 9:16.',
   },
   'channel-instagram': {
     title: 'Kênh Instagram',
@@ -345,11 +345,19 @@ export default function App() {
             />
           )}
 
-          {(activeTab === 'channel-tiktok' ||
-            activeTab === 'channel-instagram' ||
-            activeTab === 'channel-threads') && (
+          {activeTab === 'channel-tiktok' && (
+            <TikTokChannelView
+              settings={settings}
+              onSettingsUpdated={async (_s, msg) => {
+                await refreshAll();
+                if (msg) showToast(msg);
+              }}
+            />
+          )}
+
+          {(activeTab === 'channel-instagram' || activeTab === 'channel-threads') && (
             <ComingSoonChannelView
-              platform={activeTab.replace('channel-', '') as 'tiktok' | 'instagram' | 'threads'}
+              platform={activeTab.replace('channel-', '') as 'instagram' | 'threads'}
               onGoFacebook={() => setActiveTab('channel-facebook')}
             />
           )}

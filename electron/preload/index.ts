@@ -30,6 +30,11 @@ const desktopApi: DesktopApi = {
     testConnection: () => ipcRenderer.invoke('facebook:testConnection'),
     publishVideo: (filePath, caption) => ipcRenderer.invoke('facebook:publishVideo', filePath, caption),
   },
+  tiktok: {
+    saveConfig: (input) => ipcRenderer.invoke('tiktok:saveConfig', input),
+    testConnection: () => ipcRenderer.invoke('tiktok:testConnection'),
+    publishVideo: (filePath, caption) => ipcRenderer.invoke('tiktok:publishVideo', filePath, caption),
+  },
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
     saveGeminiKey: (apiKey) => ipcRenderer.invoke('settings:saveGeminiKey', apiKey),

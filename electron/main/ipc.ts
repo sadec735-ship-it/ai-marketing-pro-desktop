@@ -6,6 +6,7 @@ import { LocalDatabase } from '../services/database';
 import { SecretStore } from '../services/secretStore';
 import { GeminiService } from '../services/geminiService';
 import { FacebookService } from '../services/facebookService';
+import { TikTokService } from '../services/tiktokService';
 
 const GenerateSchema = z.object({
   agentId: z.string().min(1),
@@ -46,6 +47,13 @@ const FacebookConfigSchema = z.object({
   facebookAccessToken: z.string().optional(),
 });
 
+const TikTokConfigSchema = z.object({
+  tiktokMode: z.enum(['mock', 'live']),
+  tiktokUsername: z.string(),
+  tiktokDirectPost: z.boolean(),
+  tiktokAccessToken: z.string().optional(),
+});
+
 const BrandSettingsSchema = z.object({
   brandName: z.string().min(1),
   brandSubtitle: z.string().min(1),
@@ -64,8 +72,9 @@ export function registerIpcHandlers(deps: {
   secretStore: SecretStore;
   gemini: GeminiService;
   facebook: FacebookService;
+  tiktok: TikTokService;
 }): void {
-  const { getMainWindow, db, secretStore, gemini, facebook } = deps;
+  const { getMainWindow, db, secretStore, gemini, facebook, tiktok } = deps;
 
   // Window controls
   ipcMain.handle('window:minimize', () => {
@@ -197,6 +206,37 @@ export function registerIpcHandlers(deps: {
     const fp = z.string().min(1).parse(filePath);
     const cap = z.string().parse(caption);
     return facebook.publishVideo(fp, cap);
+  });
+
+  // TikTok Config, Test & Publish Video
+  ipcMain.handle('tiktok:saveConfig', (_event, rawInput: unknown) => {
+    const input = TikTokConfigSchema.parse(rawInput);
+    db.setSetting('tiktokMode', input.tiktokMode);
+    db.setSetting('tiktokUsername', input.tiktokUsername.trim() || '@banhnhalam.banhgionong');
+    db.setSetting('tiktokDirectPost', String(input.tiktokDirectPost));
+    if (input.tiktokAccessToken && input.tiktokAccessToken.trim()) {
+      secretStore.setSecret('tiktok_access_token', input.tiktokAccessToken.trim());
+    }
+    if (input.tiktokMode === 'mock') {
+      db.setSetting('tiktokConnected', 'true');
+    }
+    db.logActivity(
+      'Lưu cấu hình TikTok',
+      `Chế độ: ${input.tiktokMode.toUpperCase()} · Kênh: ${input.tiktokUsername}`,
+      'system',
+      'info'
+    );
+    return db.getSettings();
+  });
+
+  ipcMain.handle('tiktok:testConnection', async () => {
+    return tiktok.testConnection();
+  });
+
+  ipcMain.handle('tiktok:publishVideo', async (_event, filePath: unknown, caption: unknown) => {
+    const fp = z.string().min(1).parse(filePath);
+    const cap = z.string().parse(caption);
+    return tiktok.publishVideo(fp, cap);
   });
 
   // Settings

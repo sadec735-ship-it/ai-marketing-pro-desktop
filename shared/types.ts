@@ -115,6 +115,12 @@ export interface AppSettings {
   hasFacebookToken: boolean;
   facebookTokenPreview: string;
   facebookConnected: boolean;
+  tiktokMode: 'mock' | 'live';
+  tiktokUsername: string;
+  hasTiktokToken: boolean;
+  tiktokTokenPreview: string;
+  tiktokConnected: boolean;
+  tiktokDirectPost: boolean;
   schedulerEnabled: boolean;
   autoApproveAi: boolean;
 }
@@ -181,6 +187,13 @@ export interface SaveFacebookConfigInput {
   facebookAccessToken?: string;
 }
 
+export interface SaveTikTokConfigInput {
+  tiktokMode: 'mock' | 'live';
+  tiktokUsername: string;
+  tiktokDirectPost: boolean;
+  tiktokAccessToken?: string;
+}
+
 export interface SaveBrandSettingsInput {
   brandName: string;
   brandSubtitle: string;
@@ -234,6 +247,11 @@ export interface DesktopApi {
   };
   facebook: {
     saveConfig: (input: SaveFacebookConfigInput) => Promise<AppSettings>;
+    testConnection: () => Promise<TestFacebookResult>;
+    publishVideo: (filePath: string, caption: string) => Promise<PublishResult>;
+  };
+  tiktok: {
+    saveConfig: (input: SaveTikTokConfigInput) => Promise<AppSettings>;
     testConnection: () => Promise<TestFacebookResult>;
     publishVideo: (filePath: string, caption: string) => Promise<PublishResult>;
   };

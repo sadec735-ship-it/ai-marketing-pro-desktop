@@ -282,6 +282,218 @@ export function FacebookChannelView({
   );
 }
 
+export function TikTokChannelView({
+  settings,
+  onSettingsUpdated,
+}: {
+  settings: AppSettings;
+  onSettingsUpdated: (settings: AppSettings, toast?: string) => Promise<void>;
+}) {
+  const [mode, setMode] = useState<'mock' | 'live'>(settings.tiktokMode);
+  const [username, setUsername] = useState(settings.tiktokUsername);
+  const [directPost, setDirectPost] = useState(settings.tiktokDirectPost);
+  const [accessToken, setAccessToken] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<TestFacebookResult | null>(null);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const api = getDesktopApi();
+      const updated = await api.tiktok.saveConfig({
+        tiktokMode: mode,
+        tiktokUsername: username,
+        tiktokDirectPost: directPost,
+        tiktokAccessToken: accessToken.trim() || undefined,
+      });
+      setAccessToken('');
+      await onSettingsUpdated(updated, 'Đã lưu cấu hình kênh TikTok!');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTest = async () => {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const api = getDesktopApi();
+      const res = await api.tiktok.testConnection();
+      setTestResult(res);
+      const fresh = await api.settings.get();
+      await onSettingsUpdated(fresh);
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <div className="xl:col-span-7 space-y-4">
+        <div className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-zinc-950 border border-zinc-700 flex items-center justify-center text-white font-bold text-lg">
+                ♪
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-zinc-100">Kết nối Kênh TikTok</h2>
+                <p className="text-xs text-zinc-400">
+                  TikTok Content Posting API v2 chính thức + Chế độ Test/Mock đăng Video 9:16
+                </p>
+              </div>
+            </div>
+            <span
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${
+                settings.tiktokConnected
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${settings.tiktokConnected ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
+              {settings.tiktokConnected ? 'Đã kết nối' : 'Chưa kết nối'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMode('mock')}
+              className={`p-3 rounded-xl border text-left transition-colors ${
+                mode === 'mock'
+                  ? 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+                  : 'bg-[#1c1f26] border-zinc-800 text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <div className="text-xs font-semibold flex items-center gap-1.5">
+                <Radio className="w-3.5 h-3.5" /> Chế độ Test / Mock
+              </div>
+              <div className="text-[11px] opacity-80 mt-1">
+                Thử luồng tạo Video 9:16 + giọng đọc Hoài My và mô phỏng đăng TikTok ngay.
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMode('live')}
+              className={`p-3 rounded-xl border text-left transition-colors ${
+                mode === 'live'
+                  ? 'bg-rose-500/15 border-rose-500/50 text-rose-200'
+                  : 'bg-[#1c1f26] border-zinc-800 text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <div className="text-xs font-semibold flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5" /> Chế độ Live (TikTok API)
+              </div>
+              <div className="text-[11px] opacity-80 mt-1">
+                Đẩy thẳng Video 9:16 lên TikTok bằng Content Posting API chính thức.
+              </div>
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">Tên kênh TikTok hiển thị</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="VD: @banhnhalam.banhgionong"
+                className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs text-zinc-400 flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5" /> TikTok Access Token (mã hóa DPAPI)
+                </label>
+                {settings.hasTiktokToken && (
+                  <span className="text-[11px] text-emerald-400 font-mono">
+                    Đã lưu: {settings.tiktokTokenPreview}
+                  </span>
+                )}
+              </div>
+              <input
+                type="password"
+                value={accessToken}
+                onChange={(e) => setAccessToken(e.target.value)}
+                placeholder="Dán TikTok OAuth Access Token (quyền video.upload / video.publish)..."
+                className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono"
+              />
+            </div>
+
+            <label className="flex items-center justify-between p-3 rounded-lg bg-[#1c1f26] border border-zinc-800 cursor-pointer">
+              <div>
+                <div className="text-xs font-medium text-zinc-200">Đăng thẳng Công khai (Direct Post)</div>
+                <div className="text-[11px] text-zinc-500">
+                  Tắt = Đẩy vào Hộp thư nháp TikTok (chạy được ngay khi App chưa Audit). Bật = Đăng công khai (cần App đã Audit).
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={directPost}
+                onChange={(e) => setDirectPost(e.target.checked)}
+                className="w-4 h-4 accent-rose-500"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleSave()}
+              className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              Lưu cấu hình TikTok
+            </button>
+            <button
+              type="button"
+              disabled={testing}
+              onClick={() => void handleTest()}
+              className="px-4 py-2 rounded-lg bg-[#1e2129] hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+              Kiểm tra kết nối
+            </button>
+          </div>
+
+          {testResult && (
+            <div
+              className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
+                testResult.ok
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+              }`}
+            >
+              {testResult.ok ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              ) : (
+                <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              )}
+              <div>{testResult.message}</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="xl:col-span-5 bg-[#16181d] border border-zinc-800/80 rounded-xl p-5 space-y-3 text-xs text-zinc-400 h-fit">
+        <div className="flex items-center gap-2 text-zinc-200 font-semibold">
+          <Info className="w-4 h-4 text-rose-400" /> Hướng dẫn lấy TikTok Access Token (Chế độ Live & Cloud 24/7)
+        </div>
+        <ol className="list-decimal list-inside space-y-2 leading-relaxed">
+          <li>Đăng nhập <strong>developers.tiktok.com</strong> → tạo App mới cho kênh Bánh Nhà Làm.</li>
+          <li>Bật sản phẩm <strong>Content Posting API</strong> và thêm quyền <code>video.upload</code>, <code>video.publish</code>, <code>user.info.basic</code>.</li>
+          <li>Lấy <strong>Access Token</strong> dán vào ô bên trái (cho App Desktop) và thêm vào GitHub Secret tên <code>TIKTOK_ACCESS_TOKEN</code> (cho Cloud Video Autopilot 24/7 tự đăng lúc 11:00 & 19:00).</li>
+        </ol>
+      </div>
+    </div>
+  );
+}
+
 export function ComingSoonChannelView({
   platform,
   onGoFacebook,
