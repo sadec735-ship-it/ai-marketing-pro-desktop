@@ -51,6 +51,7 @@ const BrandSettingsSchema = z.object({
   brandSubtitle: z.string().min(1),
   brandDescription: z.string(),
   brandTone: z.string(),
+  brandPhone: z.string().optional().default(''),
   targetAudience: z.string(),
   geminiModel: z.enum(['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-3.5-flash-lite']),
   schedulerEnabled: z.boolean(),

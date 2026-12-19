@@ -25,6 +25,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   brandDescription:
     'Chuyên Bánh Giò Nóng thủ công gói lá chuối tươi mỗi ngày: vỏ bột mềm mịn, nhân đầy thịt băm nấm mèo và 2 trứng cút béo bùi, không chất bảo quản.',
   brandTone: 'Thân thiện, ấm áp, gần gũi, gợi cảm giác thèm ăn nóng hổi thơm mùi lá chuối',
+  brandPhone: '',
   targetAudience: 'Khách hàng văn phòng, học sinh sinh viên và gia đình thích ăn sáng/xế chiều với bánh giò nóng chất lượng',
   geminiModel: 'gemini-4-hydrogen',
   facebookMode: 'mock',
@@ -438,6 +439,7 @@ export class LocalDatabase {
       brandSubtitle: this.getSetting('brandSubtitle'),
       brandDescription: this.getSetting('brandDescription'),
       brandTone: this.getSetting('brandTone'),
+      brandPhone: this.getSetting('brandPhone'),
       targetAudience: this.getSetting('targetAudience'),
       geminiModel: (this.getSetting('geminiModel') as GeminiModelId) || 'gemini-4-hydrogen',
       hasGeminiApiKey: hasGemini,
@@ -458,6 +460,7 @@ export class LocalDatabase {
     this.setSetting('brandSubtitle', input.brandSubtitle);
     this.setSetting('brandDescription', input.brandDescription);
     this.setSetting('brandTone', input.brandTone);
+    this.setSetting('brandPhone', input.brandPhone.trim());
     this.setSetting('targetAudience', input.targetAudience);
     this.setSetting('geminiModel', input.geminiModel);
     this.setSetting('schedulerEnabled', String(input.schedulerEnabled));

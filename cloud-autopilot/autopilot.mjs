@@ -42,14 +42,20 @@ async function generatePostWithGemini(apiKey, config, item) {
     year: 'numeric',
   });
 
+  const phone = (process.env.BRAND_PHONE || config.brandPhone || '').trim();
   const systemInstruction = [
     'Bạn là chuyên gia Copywriting Facebook tại Việt Nam.',
     `Thương hiệu: ${config.brandName} — ${config.brandDescription}`,
+    phone
+      ? `Hotline / Zalo đặt hàng BẮT BUỘC: ${phone}. Luôn ghi rõ chính xác số điện thoại ${phone} ở cuối bài viết.`
+      : '',
     `Giọng điệu: ${config.brandTone}`,
     `Khách hàng mục tiêu: ${config.targetAudience}`,
     'Viết bài đăng Facebook tự nhiên, cuốn hút theo bố cục Hook (2 dòng đầu) -> Body (mạch lạc, có gạch đầu dòng) -> CTA rõ ràng -> Hashtags.',
-    'Trả về đúng định dạng JSON hợp lệ (không bọc markdown ```): {"title":"Tiêu đề ngắn","body":"Nội dung bài đăng tiếng Việt","hashtags":"#Tag1 #Tag2"}',
-  ].join('\n');
+    'Trả về đúng định dạng JSON hợp lệ (không bọc markdown ```): {"title":"Tiêu đề ngắn","body":"Nội dung bài đăng tiếng Việt","hashtags":"#BanhGioNong #BanhNhaLam"}',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const userPrompt = [
     `Ngày đăng: ${todayVN}`,
@@ -161,7 +167,12 @@ async function main() {
   }
 
   const generated = await generatePostWithGemini(geminiKey, config, item);
-  const fullMessage = [generated.body.trim(), generated.hashtags.trim()].filter(Boolean).join('\n\n');
+  const phone = (process.env.BRAND_PHONE || config.brandPhone || '').trim();
+  const normPhone = phone.replace(/[\s.-]/g, '');
+  const hasPhone = normPhone && generated.body.replace(/[\s.-]/g, '').includes(normPhone);
+  const bodyWithPhone =
+    phone && !hasPhone ? `${generated.body.trim()}\n\n📞 Hotline / Zalo đặt bánh nhanh: ${phone}` : generated.body.trim();
+  const fullMessage = [bodyWithPhone, generated.hashtags.trim()].filter(Boolean).join('\n\n');
 
   console.log(`\n=== BÀI VIẾT AI SINH RA (${generated.model}) ===\n${fullMessage}\n====================================\n`);
 

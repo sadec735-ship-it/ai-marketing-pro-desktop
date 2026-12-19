@@ -28,6 +28,7 @@ export function SettingsView({
   const [brandSubtitle, setBrandSubtitle] = useState(settings.brandSubtitle);
   const [brandDescription, setBrandDescription] = useState(settings.brandDescription);
   const [brandTone, setBrandTone] = useState(settings.brandTone);
+  const [brandPhone, setBrandPhone] = useState(settings.brandPhone || '');
   const [targetAudience, setTargetAudience] = useState(settings.targetAudience);
   const [geminiModel, setGeminiModel] = useState<GeminiModelId>(settings.geminiModel);
   const [schedulerEnabled, setSchedulerEnabled] = useState(settings.schedulerEnabled);
@@ -67,6 +68,7 @@ export function SettingsView({
         brandSubtitle,
         brandDescription,
         brandTone,
+        brandPhone,
         targetAudience,
         geminiModel,
         schedulerEnabled,
@@ -200,14 +202,28 @@ export function SettingsView({
           </div>
         </div>
 
-        <div>
-          <label className="block text-xs text-zinc-400 mb-1">Khách hàng mục tiêu</label>
-          <input
-            type="text"
-            value={targetAudience}
-            onChange={(e) => setTargetAudience(e.target.value)}
-            className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
-          />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-zinc-400 mb-1">
+              Số điện thoại / Hotline Zalo (AI tự động chèn vào cuối mọi bài viết)
+            </label>
+            <input
+              type="text"
+              value={brandPhone}
+              onChange={(e) => setBrandPhone(e.target.value)}
+              placeholder="VD: 0909 123 456"
+              className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-emerald-300 font-medium focus:outline-none focus:border-emerald-500/50"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-zinc-400 mb-1">Khách hàng mục tiêu</label>
+            <input
+              type="text"
+              value={targetAudience}
+              onChange={(e) => setTargetAudience(e.target.value)}
+              className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
+            />
+          </div>
         </div>
 
         <div className="pt-2 space-y-2.5">

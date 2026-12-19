@@ -104,6 +104,7 @@ export interface AppSettings {
   brandSubtitle: string;
   brandDescription: string;
   brandTone: string;
+  brandPhone: string;
   targetAudience: string;
   geminiModel: GeminiModelId;
   hasGeminiApiKey: boolean;
@@ -171,6 +172,7 @@ export interface SaveBrandSettingsInput {
   brandSubtitle: string;
   brandDescription: string;
   brandTone: string;
+  brandPhone: string;
   targetAudience: string;
   geminiModel: GeminiModelId;
   schedulerEnabled: boolean;

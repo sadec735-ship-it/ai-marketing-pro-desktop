@@ -30,14 +30,20 @@ export class GeminiService {
       return this.generateDemoFallback(agent.name, input, settings.brandName, Date.now() - start);
     }
 
+    const phone = settings.brandPhone.trim();
     const systemInstruction = [
       agent.systemPrompt,
       `Sản phẩm trọng tâm DUY NHẤT: Bánh Giò Nóng thủ công gói lá chuối tươi (vỏ bột gạo mềm mịn nóng hổi, nhân đầy thịt băm tươi xào mộc nhĩ/nấm mèo giòn sần sật và 2 quả trứng cút béo bùi, không hàn the, không chất bảo quản). Mọi nội dung phải xoay quanh Bánh Giò Nóng.`,
       `Thông tin thương hiệu: ${settings.brandName} — ${settings.brandDescription}`,
+      phone
+        ? `Hotline / Zalo đặt hàng BẮT BUỘC: ${phone}. Luôn ghi rõ chính xác số điện thoại ${phone} trong lời kêu gọi hành động (CTA) ở cuối bài viết.`
+        : '',
       `Giọng điệu thương hiệu: ${input.tone?.trim() || settings.brandTone}`,
       `Khách hàng mục tiêu: ${settings.targetAudience}`,
       `Bắt buộc trả về đúng định dạng JSON hợp lệ (không bọc markdown code fence) với 3 trường: {"title": "Tiêu đề ngắn gọn <= 80 ký tự", "body": "Nội dung bài viết/kịch bản đầy đủ tiếng Việt", "hashtags": "#BanhGioNong #BanhNhaLam #Tag3"}`,
-    ].join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     const userPrompt = [
       `Nền tảng mục tiêu: ${(input.platform ?? 'facebook').toUpperCase()}`,
@@ -84,6 +90,12 @@ export class GeminiService {
     }
 
     const parsed = this.parseJsonOutput(rawText, input.topic);
+    const normalizedPhone = phone.replace(/[\s.-]/g, '');
+    const bodyHasPhone = normalizedPhone && parsed.body.replace(/[\s.-]/g, '').includes(normalizedPhone);
+    const finalBody =
+      phone && !bodyHasPhone
+        ? `${parsed.body.trim()}\n\n📞 Hotline / Zalo đặt bánh nhanh: ${phone}`
+        : parsed.body;
 
     this.db.logActivity(
       `AI tạo nội dung (${agent.name})`,
@@ -94,7 +106,7 @@ export class GeminiService {
 
     return {
       title: parsed.title,
-      body: parsed.body,
+      body: finalBody,
       hashtags: parsed.hashtags,
       modelUsed: usedModel,
       usedMockFallback: false,

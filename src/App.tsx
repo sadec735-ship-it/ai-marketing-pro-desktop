@@ -216,6 +216,7 @@ export default function App() {
       brandSubtitle: settings.brandSubtitle,
       brandDescription: settings.brandDescription,
       brandTone: settings.brandTone,
+      brandPhone: settings.brandPhone,
       targetAudience: settings.targetAudience,
       geminiModel: settings.geminiModel,
       schedulerEnabled: enabled,
