@@ -1,8 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { PublishResult, TestFacebookResult } from '../../shared/types';
 import { LocalDatabase } from './database';
 import { SecretStore } from './secretStore';
 
 const GRAPH_API_BASE = 'https://graph.facebook.com/v21.0';
+const GRAPH_VIDEO_BASE = 'https://graph-video.facebook.com/v21.0';
 
 export class FacebookService {
   constructor(
@@ -190,6 +193,70 @@ export class FacebookService {
       const errMsg = err instanceof Error ? err.message : 'Lỗi mạng khi đăng bài Facebook';
       this.db.markPostFailed(post.id, errMsg);
       this.db.logActivity('Đăng bài Facebook thất bại', `${post.title}: ${errMsg}`, 'facebook', 'error');
+      return { ok: false, mode: 'live', message: errMsg };
+    }
+  }
+
+  public async publishVideo(filePath: string, caption: string): Promise<PublishResult> {
+    if (!fs.existsSync(filePath)) {
+      return { ok: false, mode: 'mock', message: 'Không tìm thấy file video .mp4 để đăng.' };
+    }
+
+    const settings = this.db.getSettings();
+    if (settings.facebookMode === 'mock') {
+      await new Promise((r) => setTimeout(r, 450));
+      const externalId = `fb_mock_video_${Date.now()}`;
+      this.db.logActivity('Đăng Video Facebook (Mock)', `File: ${path.basename(filePath)} · ID: ${externalId}`, 'facebook', 'success');
+      return {
+        ok: true,
+        mode: 'mock',
+        externalPostId: externalId,
+        message: `Đã đăng video thành công ở chế độ Test/Mock (${externalId}).`,
+      };
+    }
+
+    const pageId = settings.facebookPageId.trim();
+    const token = this.secretStore.getSecret('facebook_access_token');
+    if (!pageId || !token) {
+      return { ok: false, mode: 'live', message: 'Thiếu Facebook Page ID hoặc Page Access Token cho chế độ Live.' };
+    }
+
+    try {
+      const effectiveToken = await this.resolvePageAccessToken(pageId, token);
+      const buffer = fs.readFileSync(filePath);
+      const form = new FormData();
+      form.append('access_token', effectiveToken);
+      form.append('description', caption);
+      form.append('source', new Blob([buffer], { type: 'video/mp4' }), path.basename(filePath));
+
+      const response = await fetch(`${GRAPH_VIDEO_BASE}/${encodeURIComponent(pageId)}/videos`, {
+        method: 'POST',
+        body: form,
+      });
+
+      const data = (await response.json()) as { id?: string; error?: { message?: string } };
+      if (!response.ok || data.error) {
+        const errMsg = data.error?.message ?? `HTTP ${response.status}`;
+        this.db.logActivity('Đăng Video Facebook thất bại', errMsg, 'facebook', 'error');
+        return { ok: false, mode: 'live', message: `Lỗi Graph API Video: ${errMsg}` };
+      }
+
+      const externalId = data.id || `fb_video_${Date.now()}`;
+      this.db.logActivity(
+        'Đã đăng Video lên Facebook (Live)',
+        `File: ${path.basename(filePath)} · Video ID: ${externalId}`,
+        'facebook',
+        'success'
+      );
+      return {
+        ok: true,
+        mode: 'live',
+        externalPostId: externalId,
+        message: `Đã đăng Video thật lên Fanpage "${settings.facebookPageName}" (Video ID: ${externalId})!`,
+      };
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Lỗi mạng khi tải video lên Facebook';
+      this.db.logActivity('Đăng Video Facebook thất bại', errMsg, 'facebook', 'error');
       return { ok: false, mode: 'live', message: errMsg };
     }
   }

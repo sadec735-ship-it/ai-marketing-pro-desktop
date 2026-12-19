@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   CalendarClock,
   CheckCircle2,
+  Film,
+  FolderOpen,
   Loader2,
   Send,
   Sparkles,
@@ -17,6 +19,7 @@ import type {
   ContentFormat,
   CreatePostInput,
   GenerateContentResult,
+  GenerateVideoResult,
 } from '../../shared/types';
 import { getDesktopApi } from '../lib/api';
 import { FORMAT_LABELS } from '../lib/format';
@@ -63,8 +66,11 @@ export function CreateContentView({
   const [imageUrl, setImageUrl] = useState<string>(BANH_GIO_IMAGES[1].url);
 
   const [generating, setGenerating] = useState(false);
+  const [generatingVideo, setGeneratingVideo] = useState(false);
+  const [publishingVideo, setPublishingVideo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [lastResult, setLastResult] = useState<GenerateContentResult | null>(null);
+  const [videoResult, setVideoResult] = useState<GenerateVideoResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Editable output fields
@@ -118,6 +124,51 @@ export function CreateContentView({
       setErrorMsg(err instanceof Error ? err.message : 'Lỗi khi gọi Gemini AI');
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleGenerateVideo = async () => {
+    if (!topic.trim()) {
+      setErrorMsg('Vui lòng nhập mô tả cảnh quay video Bánh Giò Nóng.');
+      return;
+    }
+    setErrorMsg(null);
+    setGeneratingVideo(true);
+    try {
+      const api = getDesktopApi();
+      const res = await api.agents.generateVideo({
+        prompt: topic.trim(),
+        useRealBanhGioRefs: true,
+        aspectRatio: '9:16',
+      });
+      setVideoResult(res);
+      await onPostSaved(`Đã tạo xong video 9:16 (${res.sizeMb} MB): ${res.fileName}`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Lỗi khi tạo video AI');
+    } finally {
+      setGeneratingVideo(false);
+    }
+  };
+
+  const handlePublishVideoToFacebook = async () => {
+    if (!videoResult) return;
+    setErrorMsg(null);
+    setPublishingVideo(true);
+    try {
+      const api = getDesktopApi();
+      const caption = [body.trim() || topic.trim(), hashtags.trim() || '#BanhGioNong #BanhNhaLam']
+        .filter(Boolean)
+        .join('\n\n');
+      const res = await api.facebook.publishVideo(videoResult.filePath, caption);
+      if (!res.ok) {
+        setErrorMsg(res.message);
+      } else {
+        await onPostSaved(res.message);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Lỗi khi đăng video lên Facebook');
+    } finally {
+      setPublishingVideo(false);
     }
   };
 
@@ -307,22 +358,73 @@ export function CreateContentView({
             </div>
           )}
 
-          <button
-            type="button"
-            disabled={generating}
-            onClick={() => void handleGenerate()}
-            className="w-full py-2.5 px-4 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
-          >
-            {generating ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Đang gọi Gemini AI viết kịch bản...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4" /> Sinh nội dung / kịch bản bằng Gemini AI
-              </>
-            )}
-          </button>
+          <div className="grid grid-cols-1 gap-2">
+            <button
+              type="button"
+              disabled={generating || generatingVideo}
+              onClick={() => void handleGenerate()}
+              className="w-full py-2.5 px-4 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+            >
+              {generating ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Đang gọi Gemini AI viết kịch bản...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" /> Sinh nội dung / kịch bản bằng Gemini AI
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={generating || generatingVideo}
+              onClick={() => void handleGenerateVideo()}
+              className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-rose-500/20 to-violet-500/20 hover:from-rose-500/30 hover:to-violet-500/30 border border-rose-500/30 text-rose-200 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+            >
+              {generatingVideo ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Đang render Video 9:16 bằng Gemini Omni (mất ~1-2 phút)...
+                </>
+              ) : (
+                <>
+                  <Film className="w-4 h-4" /> Tạo Video AI 9:16 (.mp4 — TikTok & Facebook Reels)
+                </>
+              )}
+            </button>
+          </div>
+
+          {videoResult && (
+            <div className="p-3.5 rounded-xl bg-[#1c1f26] border border-emerald-500/30 space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-emerald-300">Video 9:16 đã sẵn sàng!</span>
+                <span className="text-[11px] text-zinc-400">
+                  {videoResult.sizeMb} MB · {videoResult.modelUsed}
+                </span>
+              </div>
+              <div className="text-[11px] text-zinc-400 truncate font-mono" title={videoResult.filePath}>
+                {videoResult.filePath}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void getDesktopApi().system.revealFile(videoResult.filePath)}
+                  className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" /> Mở thư mục (.mp4 cho TikTok)
+                </button>
+                <button
+                  type="button"
+                  disabled={publishingVideo}
+                  onClick={() => void handlePublishVideoToFacebook()}
+                  className="px-3 py-1.5 rounded-lg bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {publishingVideo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                  Đăng Video lên Facebook Fanpage
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

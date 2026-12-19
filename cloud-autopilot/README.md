@@ -25,3 +25,13 @@ Vào repo trên GitHub → **Settings → Secrets and variables → Actions → 
 1. Lấy **App ID** và **App Secret** tại Meta for Developers → ứng dụng `banhnhalaam` → **Cài đặt ứng dụng → Thông tin cơ bản**.
 2. Mở [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/), dán **User Access Token** ngắn hạn vào → bấm **Extend Access Token** (mở rộng sang 60 ngày).
 3. Dùng User Token 60 ngày đó gọi `GET /me/accounts` trên Graph API Explorer → `access_token` của Fanpage trả về lúc này là **Never-expiring Page Access Token (vĩnh viễn)**!
+
+---
+
+## Tự động đăng Video 9:16 song song lên Facebook & TikTok (`video-autopilot.yml`)
+- **Lịch chạy mặc định:** `11:00 trưa` và `19:00 tối` (giờ Việt Nam) mỗi ngày.
+- **Facebook Video:** Tự động dùng chung `FB_PAGE_ID` + `FB_PAGE_ACCESS_TOKEN`, chạy ngay không cần cài thêm gì.
+- **TikTok Content Posting API (tùy chọn):**
+  1. Tạo App tại [developers.tiktok.com](https://developers.tiktok.com/) → bật sản phẩm **Content Posting API** (quyền `video.upload`, `video.publish`).
+  2. Lấy `Access Token` và thêm vào GitHub Secrets với tên **`TIKTOK_ACCESS_TOKEN`**.
+  3. Mặc định sẽ đẩy video vào **Hộp thư nháp TikTok (Inbox/Draft)** (chạy được ngay khi App chưa Audit). Sau khi TikTok duyệt App (Audited), thêm Secret `TIKTOK_DIRECT_POST` = `true` để đăng thẳng Công khai!

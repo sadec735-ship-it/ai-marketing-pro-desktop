@@ -137,6 +137,20 @@ export interface GenerateContentResult {
   latencyMs: number;
 }
 
+export interface GenerateVideoInput {
+  prompt: string;
+  useRealBanhGioRefs?: boolean;
+  aspectRatio?: '9:16' | '16:9';
+}
+
+export interface GenerateVideoResult {
+  filePath: string;
+  fileName: string;
+  modelUsed: string;
+  latencyMs: number;
+  sizeMb: string;
+}
+
 export interface CreatePostInput {
   title: string;
   body: string;
@@ -206,6 +220,7 @@ export interface DesktopApi {
   agents: {
     list: () => Promise<AiAgentDefinition[]>;
     run: (input: GenerateContentInput) => Promise<GenerateContentResult>;
+    generateVideo: (input: GenerateVideoInput) => Promise<GenerateVideoResult>;
   };
   posts: {
     list: (filters?: { status?: PostStatus | 'all'; platform?: SocialPlatform | 'all'; search?: string }) => Promise<ContentPost[]>;
@@ -220,6 +235,7 @@ export interface DesktopApi {
   facebook: {
     saveConfig: (input: SaveFacebookConfigInput) => Promise<AppSettings>;
     testConnection: () => Promise<TestFacebookResult>;
+    publishVideo: (filePath: string, caption: string) => Promise<PublishResult>;
   };
   settings: {
     get: () => Promise<AppSettings>;
@@ -231,5 +247,6 @@ export interface DesktopApi {
     listLogs: (limit?: number) => Promise<ActivityLog[]>;
     exportData: () => Promise<{ ok: boolean; filePath?: string; message: string }>;
     resetSeed: () => Promise<{ ok: boolean; message: string }>;
+    revealFile: (filePath: string) => Promise<{ ok: boolean }>;
   };
 }

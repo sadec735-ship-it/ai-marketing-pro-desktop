@@ -1,7 +1,18 @@
-import { net } from 'electron';
+import { app, net } from 'electron';
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { promisify } from 'node:util';
 import { GoogleGenAI } from '@google/genai';
+
+const execFileAsync = promisify(execFile);
 import { AI_AGENTS } from '../../shared/agents';
-import type { GenerateContentInput, GenerateContentResult } from '../../shared/types';
+import type {
+  GenerateContentInput,
+  GenerateContentResult,
+  GenerateVideoInput,
+  GenerateVideoResult,
+} from '../../shared/types';
 import { LocalDatabase } from './database';
 import { SecretStore } from './secretStore';
 
@@ -183,6 +194,200 @@ export class GeminiService {
       }
     }
     return texts.join('\n').trim();
+  }
+
+  public async generateVideo(input: GenerateVideoInput): Promise<GenerateVideoResult> {
+    const start = Date.now();
+    const apiKey = this.secretStore.getSecret('gemini_api_key');
+    if (!apiKey) {
+      throw new Error('Vui lòng nhập Google Gemini API Key trong mục Cấu hình để tạo video AI.');
+    }
+
+    const aspectRatio = input.aspectRatio ?? '9:16';
+    const inputBlocks: Array<Record<string, unknown>> = [];
+
+    if (input.useRealBanhGioRefs !== false) {
+      const imgDir = path.join(process.cwd(), 'cloud-autopilot', 'images');
+      const img1 = path.join(imgDir, 'banh-gio-1.jpg');
+      const img2 = path.join(imgDir, 'banh-gio-2.jpg');
+      if (fs.existsSync(img1)) {
+        inputBlocks.push({
+          type: 'image',
+          mime_type: 'image/jpeg',
+          data: fs.readFileSync(img1).toString('base64'),
+        });
+      }
+      if (fs.existsSync(img2)) {
+        inputBlocks.push({
+          type: 'image',
+          mime_type: 'image/jpeg',
+          data: fs.readFileSync(img2).toString('base64'),
+        });
+      }
+    }
+
+    const videoPrompt =
+      inputBlocks.length >= 2
+        ? `Use the first image as the starting frame and the second image as the final frame. Create an appetizing, mouth-watering vertical 9:16 short food reel (TikTok / Facebook Reels style) of Vietnamese Bánh Giò Nóng (steaming hot rice dumpling wrapped in fresh green banana leaf). Gentle warm steam rises continuously as the banana leaf opens and the dumpling splits cleanly to reveal rich savory minced pork, crispy wood-ear mushrooms, and two quail eggs inside. Natural warm food photography lighting, smooth cinematic slow-motion close-up, cozy appetizing ambient kitchen sound and gentle upbeat acoustic music. Additional direction: ${input.prompt}`
+        : `Create an appetizing vertical 9:16 short food reel (TikTok / Facebook Reels style) of Vietnamese Bánh Giò Nóng (steaming hot glossy white rice dumpling wrapped in fresh green banana leaf with rich minced pork, wood-ear mushroom, and quail egg filling). Natural warm lighting, smooth slow-motion close-up, rising steam, cozy upbeat music. Direction: ${input.prompt}`;
+
+    inputBlocks.push({ type: 'text', text: videoPrompt });
+
+    const response = await net.fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        model: 'gemini-omni-1.2-flash',
+        input: inputBlocks,
+        store: false,
+        response_format: {
+          type: 'video',
+          aspect_ratio: aspectRatio,
+        },
+      }),
+    });
+
+    const data = (await response.json()) as {
+      error?: { message?: string };
+      steps?: Array<{ type?: string; content?: Array<{ type?: string; data?: string; mime_type?: string }> }>;
+      outputs?: Array<{ type?: string; data?: string }>;
+    };
+
+    if (!response.ok || data.error) {
+      const errMsg = data.error?.message || `HTTP ${response.status}`;
+      // Free Tier API key (limit: 0 for video) -> seamlessly render 9:16 Full HD Reel using local FFmpeg!
+      if (/free tier|limit:\s*0|rate limit|429|quota|paid/i.test(errMsg)) {
+        return this.generateLocalFfmpegReel(start);
+      }
+      throw new Error(`Lỗi tạo Video Gemini Omni: ${errMsg}`);
+    }
+
+    let videoBase64 = '';
+    for (const step of data.steps ?? []) {
+      if (step.type === 'model_output') {
+        for (const item of step.content ?? []) {
+          if (item.type === 'video' && item.data) {
+            videoBase64 = item.data;
+          }
+        }
+      }
+    }
+    if (!videoBase64 && data.outputs) {
+      for (const out of data.outputs) {
+        if (out.type === 'video' && out.data) videoBase64 = out.data;
+      }
+    }
+
+    if (!videoBase64) {
+      throw new Error('Gemini Omni không trả về dữ liệu video (có thể tài khoản API chưa bật Paid tier cho video).');
+    }
+
+    const outDir = path.join(app.getPath('videos'), 'AI-Marketing-Pro');
+    fs.mkdirSync(outDir, { recursive: true });
+    const fileName = `banh-gio-reel-${Date.now()}.mp4`;
+    const filePath = path.join(outDir, fileName);
+    const buffer = Buffer.from(videoBase64, 'base64');
+    fs.writeFileSync(filePath, buffer);
+
+    const sizeMb = (buffer.length / (1024 * 1024)).toFixed(2);
+    this.db.logActivity(
+      'Tạo video AI 9:16 thành công',
+      `File: ${fileName} (${sizeMb} MB) · Model gemini-omni-1.2-flash`,
+      'ai',
+      'success'
+    );
+
+    return {
+      filePath,
+      fileName,
+      modelUsed: 'gemini-omni-1.2-flash',
+      latencyMs: Date.now() - start,
+      sizeMb,
+    };
+  }
+
+  private async generateLocalFfmpegReel(startTime: number): Promise<GenerateVideoResult> {
+    const imgDir = path.join(process.cwd(), 'cloud-autopilot', 'images');
+    const images = fs
+      .readdirSync(imgDir)
+      .filter((f) => /^banh-gio-\d+\.(jpg|jpeg|png)$/i.test(f))
+      .sort()
+      .map((f) => path.join(imgDir, f));
+
+    if (images.length === 0) {
+      throw new Error('Không tìm thấy ảnh Bánh Giò Nóng trong thư mục cloud-autopilot/images.');
+    }
+
+    const outDir = path.join(app.getPath('videos'), 'AI-Marketing-Pro');
+    fs.mkdirSync(outDir, { recursive: true });
+    const fileName = `banh-gio-reel-9x16-${Date.now()}.mp4`;
+    const filePath = path.join(outDir, fileName);
+
+    const clipDur = 3.2;
+    const fadeDur = 0.5;
+    const args: string[] = ['-y'];
+    for (const img of images) {
+      args.push('-i', img);
+    }
+
+    const filters: string[] = [];
+    for (let i = 0; i < images.length; i++) {
+      // Scale & center-crop to 1080x1920 (9:16) with smooth Ken Burns zoom-in
+      filters.push(
+        `[${i}:v]scale=1200:2134:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.0012,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${Math.round(clipDur * 30)}:s=1080x1920:fps=30,setsar=1,format=yuv420p[v${i}]`
+      );
+    }
+
+    let prevLabel = 'v0';
+    for (let i = 1; i < images.length; i++) {
+      const offset = Number((i * (clipDur - fadeDur)).toFixed(2));
+      const nextLabel = i === images.length - 1 ? 'vout' : `xf${i}`;
+      filters.push(
+        `[${prevLabel}][v${i}]xfade=transition=fade:duration=${fadeDur}:offset=${offset}[${nextLabel}]`
+      );
+      prevLabel = nextLabel;
+    }
+
+    const mapLabel = images.length === 1 ? '[v0]' : '[vout]';
+    args.push(
+      '-filter_complex',
+      filters.join(';'),
+      '-map',
+      mapLabel,
+      '-c:v',
+      'libx264',
+      '-preset',
+      'fast',
+      '-crf',
+      '20',
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      '+faststart',
+      filePath
+    );
+
+    await execFileAsync('ffmpeg', args, { windowsHide: true, timeout: 180_000 });
+
+    const stats = fs.statSync(filePath);
+    const sizeMb = (stats.size / (1024 * 1024)).toFixed(2);
+    this.db.logActivity(
+      'Tạo Video Reels/TikTok 9:16 miễn phí (FFmpeg)',
+      `Đã ghép ${images.length} ảnh thật Bánh Giò Nóng -> ${fileName} (${sizeMb} MB)`,
+      'ai',
+      'success'
+    );
+
+    return {
+      filePath,
+      fileName,
+      modelUsed: `FFmpeg Full HD 9:16 (${images.length} ảnh thật · Miễn phí)`,
+      latencyMs: Date.now() - startTime,
+      sizeMb,
+    };
   }
 
   private parseJsonOutput(raw: string, fallbackTopic: string): { title: string; body: string; hashtags: string } {

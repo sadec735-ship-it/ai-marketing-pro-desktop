@@ -13,6 +13,7 @@ const desktopApi: DesktopApi = {
   agents: {
     list: () => ipcRenderer.invoke('agents:list'),
     run: (input) => ipcRenderer.invoke('agents:run', input),
+    generateVideo: (input) => ipcRenderer.invoke('agents:generateVideo', input),
   },
   posts: {
     list: (filters) => ipcRenderer.invoke('posts:list', filters),
@@ -27,6 +28,7 @@ const desktopApi: DesktopApi = {
   facebook: {
     saveConfig: (input) => ipcRenderer.invoke('facebook:saveConfig', input),
     testConnection: () => ipcRenderer.invoke('facebook:testConnection'),
+    publishVideo: (filePath, caption) => ipcRenderer.invoke('facebook:publishVideo', filePath, caption),
   },
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
@@ -38,6 +40,7 @@ const desktopApi: DesktopApi = {
     listLogs: (limit) => ipcRenderer.invoke('system:listLogs', limit),
     exportData: () => ipcRenderer.invoke('system:exportData'),
     resetSeed: () => ipcRenderer.invoke('system:resetSeed'),
+    revealFile: (filePath) => ipcRenderer.invoke('system:revealFile', filePath),
   },
 };
 

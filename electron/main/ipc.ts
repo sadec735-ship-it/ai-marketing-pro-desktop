@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import fs from 'node:fs';
 import { z } from 'zod';
 import { AI_AGENTS } from '../../shared/agents';
@@ -92,6 +92,16 @@ export function registerIpcHandlers(deps: {
     const input = GenerateSchema.parse(rawInput);
     return gemini.generateContent(input);
   });
+  ipcMain.handle('agents:generateVideo', async (_event, rawInput: unknown) => {
+    const input = z
+      .object({
+        prompt: z.string().min(2),
+        useRealBanhGioRefs: z.boolean().optional(),
+        aspectRatio: z.enum(['9:16', '16:9']).optional(),
+      })
+      .parse(rawInput);
+    return gemini.generateVideo(input);
+  });
 
   // Posts CRUD & Lifecycle
   ipcMain.handle('posts:list', (_event, filters?: { status?: string; platform?: string; search?: string }) => {
@@ -183,6 +193,12 @@ export function registerIpcHandlers(deps: {
     return facebook.testConnection();
   });
 
+  ipcMain.handle('facebook:publishVideo', async (_event, filePath: unknown, caption: unknown) => {
+    const fp = z.string().min(1).parse(filePath);
+    const cap = z.string().parse(caption);
+    return facebook.publishVideo(fp, cap);
+  });
+
   // Settings
   ipcMain.handle('settings:get', () => db.getSettings());
 
@@ -237,5 +253,11 @@ export function registerIpcHandlers(deps: {
   ipcMain.handle('system:resetSeed', () => {
     db.resetSeedData();
     return { ok: true, message: 'Đã khôi phục dữ liệu mẫu ban đầu.' };
+  });
+
+  ipcMain.handle('system:revealFile', (_event, filePath: unknown) => {
+    const fp = z.string().min(1).parse(filePath);
+    shell.showItemInFolder(fp);
+    return { ok: true };
   });
 }
