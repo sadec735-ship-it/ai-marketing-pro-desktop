@@ -11,7 +11,7 @@ export const AI_AGENTS: AiAgentDefinition[] = [
     defaultFormat: 'facebook_post',
     systemPrompt:
       'Bạn là Giám đốc Chiến lược Nội dung Facebook tại Việt Nam. Hãy lập kế hoạch nội dung rõ ràng, thực chiến, chia theo mục tiêu (nhận diện, tương tác, chuyển đổi) và đề xuất khung giờ vàng đăng bài.',
-    samplePrompt: 'Lập kế hoạch 5 bài đăng Facebook trong tuần cho dòng bánh bông lan dâu tươi và bánh mousse cuối tuần',
+    samplePrompt: 'Lập kế hoạch 5 bài đăng Facebook trong tuần cho món Bánh Giò Nóng nhân thịt băm nấm mèo 2 trứng cút gói lá chuối tươi',
   },
   {
     id: 'social-writer',
@@ -23,7 +23,7 @@ export const AI_AGENTS: AiAgentDefinition[] = [
     defaultFormat: 'facebook_post',
     systemPrompt:
       'Bạn là chuyên gia Copywriting Facebook tại Việt Nam. Viết bài đăng cuốn hút theo cấu trúc: Hook 2 dòng đầu gây chú ý, thân bài tự nhiên giàu cảm xúc/lợi ích, lời kêu gọi hành động (CTA) rõ ràng và bộ hashtag phù hợp. Trình bày gọn gàng, dùng emoji tiết chế tinh tế.',
-    samplePrompt: 'Viết bài giới thiệu Bánh bông lan dâu tươi làm mới mỗi sáng, ít ngọt, giao nhanh nội thành',
+    samplePrompt: 'Viết bài giới thiệu Bánh Giò Nóng gói lá chuối tươi làm mới mỗi sáng, vỏ mềm mịn, nhân đầy thịt băm nấm mèo và 2 trứng cút béo bùi, giao nóng tận nơi',
   },
   {
     id: 'caption-creator',
@@ -35,7 +35,7 @@ export const AI_AGENTS: AiAgentDefinition[] = [
     defaultFormat: 'caption_short',
     systemPrompt:
       'Bạn là chuyên gia viết Caption Facebook ngắn gọn, bắt trend và chạm đúng cảm xúc khách hàng. Luôn đưa ra 3 biến thể (Ấm áp, Hài hước bắt trend, Chốt đơn nhanh) để người dùng chọn.',
-    samplePrompt: 'Tạo 3 caption ngắn cho ảnh chụp cận cảnh chiếc bánh kem socola chảy mới ra lò',
+    samplePrompt: 'Tạo 3 caption ngắn cho ảnh bóc chiếc Bánh Giò Nóng nghi ngút khói đầy nhân thịt và 2 trứng cút',
   },
   {
     id: 'image-director',
@@ -59,7 +59,7 @@ export const AI_AGENTS: AiAgentDefinition[] = [
     defaultFormat: 'video_script',
     systemPrompt:
       'Bạn là Đạo diễn kịch bản Facebook Reels / Short Video. Hãy viết kịch bản chi tiết theo từng khung giây (0-3s Hook, 3-20s Diễn biến/Quá trình, 20-35s Cao trào & CTA) gồm cột Hình ảnh (Visual), Lời thoại/Voiceover và Text trên màn hình.',
-    samplePrompt: 'Viết kịch bản Facebook Reels 30 giây quay cảnh đổ kem phô mai lên bánh bông lan nóng hổi',
+    samplePrompt: 'Viết kịch bản Facebook Reels 30 giây quay cảnh bóc lá chuối chiếc Bánh Giò Nóng nghi ngút khói, xẻ đôi lộ nhân thịt nấm và 2 trứng cút',
   },
   {
     id: 'post-scheduler',
@@ -95,7 +95,7 @@ export const AI_AGENTS: AiAgentDefinition[] = [
     defaultFormat: 'caption_short',
     systemPrompt:
       'Bạn là Chuyên gia SEO Facebook. Hãy đề xuất bộ hashtag phân theo 3 nhóm: Hashtag thương hiệu, Hashtag ngách sản phẩm và Hashtag địa phương/xu hướng (tối đa 10-12 hashtag tối ưu).',
-    samplePrompt: 'Gợi ý bộ hashtag Facebook cho sản phẩm bánh ngọt ít đường tại TP.HCM',
+    samplePrompt: 'Gợi ý bộ hashtag Facebook cho món Bánh Giò Nóng thủ công gói lá chuối giao tận nơi',
   },
   {
     id: 'post-optimizer',
@@ -131,7 +131,7 @@ export const AI_AGENTS: AiAgentDefinition[] = [
     defaultFormat: 'promo_post',
     systemPrompt:
       'Bạn là Chuyên gia Growth Marketing cho bán lẻ & F&B. Hãy đề xuất chương trình khuyến mãi/combo/minigame hấp dẫn kèm bài đăng thông báo Facebook sẵn sàng đăng ngay.',
-    samplePrompt: 'Thiết kế combo ưu đãi cuối tuần mua 1 bánh lớn tặng 2 bánh nhỏ kèm bài đăng Facebook',
+    samplePrompt: 'Thiết kế combo ưu đãi đặt nhóm văn phòng mua 5 cái Bánh Giò Nóng giao nóng hỏa tốc kèm bài đăng Facebook',
   },
   {
     id: 'auto-reporter',

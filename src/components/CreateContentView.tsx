@@ -30,6 +30,17 @@ interface CreateContentViewProps {
   onGoSettings: () => void;
 }
 
+const BANH_GIO_IMAGES = [
+  {
+    label: 'Ảnh thật 1: Bánh giò bóc lá chuối',
+    url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-1.jpg',
+  },
+  {
+    label: 'Ảnh thật 2: Xẻ nhân thịt nấm 2 trứng cút',
+    url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-2.jpg',
+  },
+];
+
 function defaultScheduleDateTime(): string {
   const dt = new Date(Date.now() + 60 * 60_000);
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -50,9 +61,7 @@ export function CreateContentView({
   const [topic, setTopic] = useState<string>(currentAgent?.samplePrompt ?? '');
   const [tone, setTone] = useState<string>(settings.brandTone);
   const [extraNotes, setExtraNotes] = useState<string>('');
-  const [imageUrl, setImageUrl] = useState<string>(
-    'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80'
-  );
+  const [imageUrl, setImageUrl] = useState<string>(BANH_GIO_IMAGES[1].url);
 
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -248,7 +257,7 @@ export function CreateContentView({
               rows={4}
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="VD: Viết kịch bản bài đăng Facebook giới thiệu bánh bông lan dâu tươi làm mới lúc 6h sáng, ưu đãi freeship 3km..."
+              placeholder="VD: Viết bài giới thiệu Bánh Giò Nóng gói lá chuối tươi nhân thịt băm nấm mèo 2 trứng cút, giao nóng tận nơi..."
               className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-zinc-600 resize-none"
             />
           </div>
@@ -265,7 +274,25 @@ export function CreateContentView({
           </div>
 
           <div>
-            <label className="block text-xs text-zinc-400 mb-1.5">Ảnh đính kèm bài Facebook (URL ảnh công khai — tùy chọn)</label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="text-xs text-zinc-400">Ảnh Bánh Giò Nóng đính kèm</label>
+              <div className="flex items-center gap-1.5">
+                {BANH_GIO_IMAGES.map((img, i) => (
+                  <button
+                    key={img.url}
+                    type="button"
+                    onClick={() => setImageUrl(img.url)}
+                    className={`px-2 py-0.5 rounded text-[10px] border transition-colors ${
+                      imageUrl === img.url
+                        ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                        : 'bg-zinc-800/80 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    Ảnh thật {i + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
             <input
               type="url"
               value={imageUrl}

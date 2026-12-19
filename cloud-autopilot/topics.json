@@ -1,43 +1,43 @@
 {
   "brandName": "Bánh Nhà Làm",
-  "brandDescription": "Tiệm bánh thủ công làm mới mỗi ngày từ nguyên liệu tự nhiên, ít ngọt, giao nhanh nội thành.",
-  "brandTone": "Thân thiện, ấm áp, gần gũi, nhấn mạnh sự tươi ngon mỗi ngày",
-  "targetAudience": "Khách hàng văn phòng 22-38 tuổi, gia đình trẻ và tín đồ bánh ngọt",
+  "brandDescription": "Chuyên Bánh Giò Nóng thủ công gói lá chuối tươi mỗi ngày: vỏ bột mềm mướt dẻo thơm, nhân đầy đặn thịt băm tươi xào nấm mèo giòn sần sật kèm 2 trứng cút béo bùi, không chất bảo quản, không hàn the.",
+  "brandTone": "Thân thiện, gần gũi, chân thật, gợi cảm giác thèm ăn nóng hổi thơm mùi lá chuối",
+  "targetAudience": "Dân văn phòng, học sinh sinh viên, gia đình ăn sáng và xế chiều thích món bánh giò nóng truyền thống chất lượng",
   "topics": [
     {
-      "topic": "Giới thiệu Bánh bông lan dâu tươi Đà Lạt làm mới lúc 6h sáng, ít ngọt, giao nhanh 45 phút",
+      "topic": "Mở bán mẻ Bánh Giò Nóng đầu ngày: vừa bóc lớp lá chuối xanh nghi ngút khói, vỏ bột mềm mịn tan nhẹ, nhân thịt băm nấm mèo và 2 trứng cút đầy ú ụ",
       "format": "facebook_post",
-      "imageUrl": "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1080&q=80"
+      "imageUrl": "https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-2.jpg"
     },
     {
-      "topic": "Hậu trường 5h sáng tại bếp Bánh Nhà Làm: mùi bơ Pháp thơm lừng chuẩn bị mẻ bánh cho khách văn phòng",
+      "topic": "Chiều se lạnh hoặc mưa nhẹ, có ngay chiếc Bánh Giò Nóng gói lá chuối thơm lừng vừa thổi vừa ăn thì còn gì bằng",
       "format": "storytelling",
-      "imageUrl": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1080&q=80"
+      "imageUrl": "https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-1.jpg"
     },
     {
-      "topic": "Ưu đãi trà chiều văn phòng: Đặt nhóm từ 5 hộp bánh mix vị giảm ngay 15% + Freeship bán kính 5km",
-      "format": "promo_post",
-      "imageUrl": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=1080&q=80"
-    },
-    {
-      "topic": "Top 5 món bánh bán chạy nhất tháng tại Bánh Nhà Làm và gợi ý chọn vị cho người ăn ít ngọt",
+      "topic": "Cận cảnh nhân Bánh Giò Nóng nhà làm: thịt nạc vai băm tươi, mộc nhĩ giòn sần sật, tiêu thơm nồng và nguyên 2 quả trứng cút béo bùi trong từng chiếc bánh",
       "format": "facebook_post",
-      "imageUrl": "https://images.unsplash.com/photo-1587668178277-295251f900ce?auto=format&fit=crop&w=1080&q=80"
+      "imageUrl": "https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-2.jpg"
     },
     {
-      "topic": "Combo cuối tuần ngọt ngào: Mua 1 bánh Mousse Socola Bỉ 70% tặng kèm 2 cupcake cho tiệc gia đình",
+      "topic": "Gợi ý bữa sáng & xế chiều cho team văn phòng: Đặt nhóm từ 5 cái Bánh Giò Nóng giao hỏa tốc còn nguyên hơi nóng",
       "format": "promo_post",
-      "imageUrl": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1080&q=80"
+      "imageUrl": "https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-1.jpg"
     },
     {
-      "topic": "Bánh sinh nhật phong cách Hàn Quốc tối giản, vẽ chữ theo yêu cầu riêng đặt trước chỉ 3 tiếng",
-      "format": "facebook_post",
-      "imageUrl": "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=1080&q=80"
-    },
-    {
-      "topic": "Bí quyết bảo quản bánh kem thủ công không chất bảo quản để bánh luôn mềm ẩm thơm ngon suốt 2 ngày",
+      "topic": "Hậu trường 5h sáng bếp Bánh Nhà Làm: rửa lá chuối tươi, xào nhân thịt nấm thơm nức gian bếp, hấp bánh mới từng mẻ không bán bánh qua đêm",
       "format": "storytelling",
-      "imageUrl": "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1080&q=80"
+      "imageUrl": "https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-2.jpg"
+    },
+    {
+      "topic": "Cam kết Bánh Giò Nóng sạch chuẩn vị nhà làm: 100% bột gạo tự nhiên, không hàn the, không chất bảo quản — bé nhỏ hay người lớn tuổi đều ăn ngon miệng",
+      "format": "facebook_post",
+      "imageUrl": "https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-1.jpg"
+    },
+    {
+      "topic": "Cuối tuần sum vầy cả nhà cùng thưởng thức mẻ Bánh Giò Nóng ú ụ nhân thịt trứng cút, rắc thêm chút tiêu xay và tương ớt cay nhẹ là hết sảy",
+      "format": "promo_post",
+      "imageUrl": "https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-2.jpg"
     }
   ]
 }

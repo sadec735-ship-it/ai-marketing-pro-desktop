@@ -21,11 +21,11 @@ import { SecretStore } from './secretStore';
 
 const DEFAULT_SETTINGS: Record<string, string> = {
   brandName: 'Bánh Nhà Làm',
-  brandSubtitle: 'AI Marketing Pro',
+  brandSubtitle: 'Bánh Giò Nóng • AI Pro',
   brandDescription:
-    'Tiệm bánh thủ công làm mới mỗi ngày từ nguyên liệu tự nhiên, ít ngọt, giao nhanh nội thành.',
-  brandTone: 'Thân thiện, ấm áp, gần gũi, nhấn mạnh sự tươi ngon mỗi ngày',
-  targetAudience: 'Khách hàng văn phòng 22-38 tuổi, gia đình trẻ và tín đồ bánh ngọt tại TP.HCM',
+    'Chuyên Bánh Giò Nóng thủ công gói lá chuối tươi mỗi ngày: vỏ bột mềm mịn, nhân đầy thịt băm nấm mèo và 2 trứng cút béo bùi, không chất bảo quản.',
+  brandTone: 'Thân thiện, ấm áp, gần gũi, gợi cảm giác thèm ăn nóng hổi thơm mùi lá chuối',
+  targetAudience: 'Khách hàng văn phòng, học sinh sinh viên và gia đình thích ăn sáng/xế chiều với bánh giò nóng chất lượng',
   geminiModel: 'gemini-4-hydrogen',
   facebookMode: 'mock',
   facebookPageId: '109283746500123',

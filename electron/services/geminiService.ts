@@ -32,10 +32,11 @@ export class GeminiService {
 
     const systemInstruction = [
       agent.systemPrompt,
+      `Sản phẩm trọng tâm DUY NHẤT: Bánh Giò Nóng thủ công gói lá chuối tươi (vỏ bột gạo mềm mịn nóng hổi, nhân đầy thịt băm tươi xào mộc nhĩ/nấm mèo giòn sần sật và 2 quả trứng cút béo bùi, không hàn the, không chất bảo quản). Mọi nội dung phải xoay quanh Bánh Giò Nóng.`,
       `Thông tin thương hiệu: ${settings.brandName} — ${settings.brandDescription}`,
       `Giọng điệu thương hiệu: ${input.tone?.trim() || settings.brandTone}`,
       `Khách hàng mục tiêu: ${settings.targetAudience}`,
-      `Bắt buộc trả về đúng định dạng JSON hợp lệ (không bọc markdown code fence) với 3 trường: {"title": "Tiêu đề ngắn gọn <= 80 ký tự", "body": "Nội dung bài viết/kịch bản đầy đủ tiếng Việt", "hashtags": "#Tag1 #Tag2 #Tag3"}`,
+      `Bắt buộc trả về đúng định dạng JSON hợp lệ (không bọc markdown code fence) với 3 trường: {"title": "Tiêu đề ngắn gọn <= 80 ký tự", "body": "Nội dung bài viết/kịch bản đầy đủ tiếng Việt", "hashtags": "#BanhGioNong #BanhNhaLam #Tag3"}`,
     ].join('\n');
 
     const userPrompt = [
