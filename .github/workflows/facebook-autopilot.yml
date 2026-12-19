@@ -2,9 +2,13 @@ name: Facebook AI Autopilot 24/7
 
 on:
   schedule:
-    # 09:00 sáng giờ Việt Nam (02:00 UTC) và 19:30 tối giờ Việt Nam (12:30 UTC) mỗi ngày
-    - cron: '0 2 * * *'
-    - cron: '30 12 * * *'
+    # 5 khung giờ vàng giờ Việt Nam (UTC+7) mỗi ngày cho Bánh Giò Nóng:
+    # 07:00 sáng (00:00 UTC) | 10:30 sáng (03:30 UTC) | 14:30 chiều (07:30 UTC) | 17:30 chiều (10:30 UTC) | 20:30 tối (13:30 UTC)
+    - cron: '0 0 * * *'
+    - cron: '30 3 * * *'
+    - cron: '30 7 * * *'
+    - cron: '30 10 * * *'
+    - cron: '30 13 * * *'
   workflow_dispatch:
     inputs:
       custom_topic:
