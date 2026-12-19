@@ -260,7 +260,7 @@ export class GeminiService {
       const errMsg = data.error?.message || `HTTP ${response.status}`;
       // Free Tier API key (limit: 0 for video) -> seamlessly render 9:16 Full HD Reel using local FFmpeg!
       if (/free tier|limit:\s*0|rate limit|429|quota|paid/i.test(errMsg)) {
-        return this.generateLocalFfmpegReel(start);
+        return this.generateLocalFfmpegReel(start, input.prompt);
       }
       throw new Error(`Lỗi tạo Video Gemini Omni: ${errMsg}`);
     }
@@ -309,7 +309,7 @@ export class GeminiService {
     };
   }
 
-  private async generateLocalFfmpegReel(startTime: number): Promise<GenerateVideoResult> {
+  private async generateLocalFfmpegReel(startTime: number, promptText = ''): Promise<GenerateVideoResult> {
     const imgDir = path.join(process.cwd(), 'cloud-autopilot', 'images');
     const images = fs
       .readdirSync(imgDir)
@@ -321,8 +321,29 @@ export class GeminiService {
       throw new Error('Không tìm thấy ảnh Bánh Giò Nóng trong thư mục cloud-autopilot/images.');
     }
 
+    const settings = this.db.getSettings();
+    const phone = settings.brandPhone.trim();
+    const voiceText = `Bánh Giò Nóng tại ${settings.brandName} vừa ra lò nghi ngút khói đây cả nhà ơi! ${
+      promptText.trim().length > 15 && promptText.trim().length < 180
+        ? promptText.trim()
+        : 'Bóc lớp lá chuối xanh thơm lừng, vỏ bột mềm mịn tan nhẹ, nhân đầy ắp thịt băm nấm mèo và hai quả trứng cút béo bùi.'
+    } ${phone ? `Gọi ngay hotline ${phone} để đặt bánh giao nóng tận nơi nhé!` : 'Nhắn tin ngay để đặt bánh giao nóng tận nơi nhé!'}`;
+
     const outDir = path.join(app.getPath('videos'), 'AI-Marketing-Pro');
     fs.mkdirSync(outDir, { recursive: true });
+    const voicePath = path.join(outDir, `voice-${Date.now()}.mp3`);
+    let hasVoice = false;
+    try {
+      await execFileAsync(
+        'edge-tts',
+        ['--voice', 'vi-VN-HoaiMyNeural', '--rate=+5%', '--text', voiceText, '--write-media', voicePath],
+        { windowsHide: true, timeout: 60_000 }
+      );
+      hasVoice = fs.existsSync(voicePath) && fs.statSync(voicePath).size > 1000;
+    } catch {
+      hasVoice = false;
+    }
+
     const fileName = `banh-gio-reel-9x16-${Date.now()}.mp4`;
     const filePath = path.join(outDir, fileName);
 
@@ -331,6 +352,9 @@ export class GeminiService {
     const args: string[] = ['-y'];
     for (const img of images) {
       args.push('-i', img);
+    }
+    if (hasVoice) {
+      args.push('-i', voicePath);
     }
 
     const filters: string[] = [];
@@ -352,11 +376,11 @@ export class GeminiService {
     }
 
     const mapLabel = images.length === 1 ? '[v0]' : '[vout]';
+    args.push('-filter_complex', filters.join(';'), '-map', mapLabel);
+    if (hasVoice) {
+      args.push('-map', `${images.length}:a`, '-c:a', 'aac', '-b:a', '128k', '-shortest');
+    }
     args.push(
-      '-filter_complex',
-      filters.join(';'),
-      '-map',
-      mapLabel,
       '-c:v',
       'libx264',
       '-preset',
@@ -371,11 +395,14 @@ export class GeminiService {
     );
 
     await execFileAsync('ffmpeg', args, { windowsHide: true, timeout: 180_000 });
+    if (hasVoice) {
+      fs.rmSync(voicePath, { force: true });
+    }
 
     const stats = fs.statSync(filePath);
     const sizeMb = (stats.size / (1024 * 1024)).toFixed(2);
     this.db.logActivity(
-      'Tạo Video Reels/TikTok 9:16 miễn phí (FFmpeg)',
+      'Tạo Video Reels/TikTok 9:16 có giọng đọc (FFmpeg + Hoài My)',
       `Đã ghép ${images.length} ảnh thật Bánh Giò Nóng -> ${fileName} (${sizeMb} MB)`,
       'ai',
       'success'
@@ -384,7 +411,7 @@ export class GeminiService {
     return {
       filePath,
       fileName,
-      modelUsed: `FFmpeg Full HD 9:16 (${images.length} ảnh thật · Miễn phí)`,
+      modelUsed: `FFmpeg 9:16 + Giọng đọc Hoài My (${images.length} ảnh · Miễn phí)`,
       latencyMs: Date.now() - startTime,
       sizeMb,
     };

@@ -29,11 +29,12 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Ensure FFmpeg is installed
+      - name: Ensure FFmpeg & Edge-TTS (Vietnamese Voiceover) are installed
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
+          pip install -q edge-tts
 
       - name: Install @google/genai
         run: npm install --no-save @google/genai
