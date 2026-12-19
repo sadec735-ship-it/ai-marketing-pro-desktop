@@ -31,14 +31,13 @@ interface CreateContentViewProps {
 }
 
 const BANH_GIO_IMAGES = [
-  {
-    label: 'Ảnh thật 1: Bánh giò bóc lá chuối',
-    url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-1.jpg',
-  },
-  {
-    label: 'Ảnh thật 2: Xẻ nhân thịt nấm 2 trứng cút',
-    url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-2.jpg',
-  },
+  { label: 'Ảnh 1', url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-1.jpg' },
+  { label: 'Ảnh 2', url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-2.jpg' },
+  { label: 'Ảnh 3', url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-3.png' },
+  { label: 'Ảnh 4', url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-4.png' },
+  { label: 'Ảnh 5', url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-5.png' },
+  { label: 'Ảnh 6', url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-6.png' },
+  { label: 'Ảnh 7', url: 'https://raw.githubusercontent.com/sadec735-ship-it/ai-marketing-pro-desktop/main/cloud-autopilot/images/banh-gio-7.png' },
 ];
 
 function defaultScheduleDateTime(): string {
