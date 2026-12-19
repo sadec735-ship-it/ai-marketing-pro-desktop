@@ -25,7 +25,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   brandDescription:
     'Chuyên Bánh Giò Nóng thủ công gói lá chuối tươi mỗi ngày: vỏ bột mềm mịn, nhân đầy thịt băm nấm mèo và 2 trứng cút béo bùi, không chất bảo quản.',
   brandTone: 'Thân thiện, ấm áp, gần gũi, gợi cảm giác thèm ăn nóng hổi thơm mùi lá chuối',
-  brandPhone: '',
+  brandPhone: '0765361431',
   targetAudience: 'Khách hàng văn phòng, học sinh sinh viên và gia đình thích ăn sáng/xế chiều với bánh giò nóng chất lượng',
   geminiModel: 'gemini-4-hydrogen',
   facebookMode: 'mock',

@@ -322,17 +322,19 @@ export class GeminiService {
     }
 
     const settings = this.db.getSettings();
-    const phone = settings.brandPhone.trim();
-    const voiceText = `Bánh Giò Nóng tại ${settings.brandName} vừa ra lò nghi ngút khói đây cả nhà ơi! ${
-      promptText.trim().length > 15 && promptText.trim().length < 180
+    const phone = (settings.brandPhone || '0765361431').trim();
+    const spacedPhone = phone.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3');
+    const voiceText = `Cả nhà ơi, sáng nay hay xế chiều se lạnh mà được cầm trên tay một chiếc Bánh Giò Nóng vừa ra lò tại ${settings.brandName} thì còn gì tuyệt vời bằng! ${
+      promptText.trim().length > 25 && promptText.trim().length < 220
         ? promptText.trim()
-        : 'Bóc lớp lá chuối xanh thơm lừng, vỏ bột mềm mịn tan nhẹ, nhân đầy ắp thịt băm nấm mèo và hai quả trứng cút béo bùi.'
-    } ${phone ? `Gọi ngay hotline ${phone} để đặt bánh giao nóng tận nơi nhé!` : 'Nhắn tin ngay để đặt bánh giao nóng tận nơi nhé!'}`;
+        : 'Vừa bóc lớp lá chuối xanh tươi là hương thơm nghi ngút khói lan tỏa ngay lập tức. Lớp vỏ bánh làm từ bột gạo chọn lọc đánh tay tỉ mỉ nên cực kỳ mềm mướt, dẻo thơm mà không hề bị cứng.'
+    } Xẻ đôi chiếc bánh ra là phần nhân đầy ú ụ, ngập tràn thịt băm tươi xào đậm đà cùng nấm mèo giòn sần sật, đặc biệt mỗi chiếc bánh có sẵn hai quả trứng cút béo bùi ăn hoài không ngán. Nhà em cam kết chuẩn ba không: không chất bảo quản, không hàn the, không phẩm màu, gói mới mỗi ngày. Gọi ngay hoặc nhắn Zalo số ${spacedPhone} để đặt bánh giao nóng tận tay nhé cả nhà ơi!`;
 
     const outDir = path.join(app.getPath('videos'), 'AI-Marketing-Pro');
     fs.mkdirSync(outDir, { recursive: true });
     const voicePath = path.join(outDir, `voice-${Date.now()}.mp3`);
     let hasVoice = false;
+    let audioDur = 36;
     try {
       await execFileAsync(
         'edge-tts',
@@ -340,6 +342,19 @@ export class GeminiService {
         { windowsHide: true, timeout: 60_000 }
       );
       hasVoice = fs.existsSync(voicePath) && fs.statSync(voicePath).size > 1000;
+      if (hasVoice) {
+        try {
+          const { stdout } = await execFileAsync(
+            'ffprobe',
+            ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', voicePath],
+            { windowsHide: true, timeout: 15_000 }
+          );
+          const d = parseFloat(stdout.trim());
+          if (Number.isFinite(d) && d > 5) audioDur = d;
+        } catch {
+          // keep default
+        }
+      }
     } catch {
       hasVoice = false;
     }
@@ -347,8 +362,9 @@ export class GeminiService {
     const fileName = `banh-gio-reel-9x16-${Date.now()}.mp4`;
     const filePath = path.join(outDir, fileName);
 
-    const clipDur = 3.2;
     const fadeDur = 0.5;
+    const targetTotal = Math.max(audioDur + 1.0, images.length * 3.0);
+    const clipDur = Number(((targetTotal + fadeDur * (images.length - 1)) / images.length).toFixed(2));
     const args: string[] = ['-y'];
     for (const img of images) {
       args.push('-i', img);

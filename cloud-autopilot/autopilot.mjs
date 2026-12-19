@@ -51,17 +51,18 @@ async function generatePostWithGemini(apiKey, config, item) {
     year: 'numeric',
   });
 
-  const phone = (process.env.BRAND_PHONE || config.brandPhone || '').trim();
+  const phone = (process.env.BRAND_PHONE || config.brandPhone || '0765361431').trim();
   const systemInstruction = [
-    'Bạn là chuyên gia Copywriting Facebook tại Việt Nam.',
+    'Bạn là chuyên gia Copywriting Facebook ẩm thực Việt Nam cho thương hiệu Bánh Nhà Làm (chuyên Bánh Giò Nóng).',
     `Thương hiệu: ${config.brandName} — ${config.brandDescription}`,
-    phone
-      ? `Hotline / Zalo đặt hàng BẮT BUỘC: ${phone}. Luôn ghi rõ chính xác số điện thoại ${phone} ở cuối bài viết.`
-      : '',
+    `Hotline / Zalo đặt hàng BẮT BUỘC: ${phone}. Luôn kết thúc bài bằng dòng: "Hotline / Zalo đặt hàng: ${phone}".`,
     `Giọng điệu: ${config.brandTone}`,
     `Khách hàng mục tiêu: ${config.targetAudience}`,
-    'Viết bài đăng Facebook tự nhiên, cuốn hút theo bố cục Hook (2 dòng đầu) -> Body (mạch lạc, có gạch đầu dòng) -> CTA rõ ràng -> Hashtags.',
-    'Trả về đúng định dạng JSON hợp lệ (không bọc markdown ```): {"title":"Tiêu đề ngắn","body":"Nội dung bài đăng tiếng Việt","hashtags":"#BanhGioNong #BanhNhaLam"}',
+    'Phong cách viết CHUẨN MẪU:',
+    '- 2 dòng mở đầu tự nhiên, ấm áp gợi cảm giác thèm ăn theo đúng khung giờ & ngày hôm nay.',
+    '- Thân bài dùng 3-4 gạch đầu dòng "-" rõ ràng, ngắn gọn: vỏ bánh bột gạo đánh tay mềm mướt; nhân thịt băm tươi xào nấm mèo giòn sần sật; 2 trứng cút béo bùi; cam kết chuẩn 3 KHÔNG (Không chất bảo quản - Không hàn the - Không phẩm màu, gói lá chuối tươi mỗi ngày).',
+    '- 1 câu kêu gọi hành động (CTA) gần gũi + dòng "Hotline / Zalo đặt hàng: ' + phone + '".',
+    'Trả về đúng định dạng JSON hợp lệ (không bọc markdown ```): {"title":"Tiêu đề ngắn","body":"Nội dung bài đăng tiếng Việt","hashtags":"#BanhGioNong #BanhNhaLam #BanhGioThuCong #AnSangNgon #DoAnXeChieu #BanhGioLaChuoi"}',
   ]
     .filter(Boolean)
     .join('\n');

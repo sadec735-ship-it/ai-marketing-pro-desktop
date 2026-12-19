@@ -68,10 +68,27 @@ async function synthesizeVoiceover(voiceText) {
   return null;
 }
 
+async function getAudioDurationSec(audioPath) {
+  try {
+    const { stdout } = await execFileAsync(
+      'ffprobe',
+      ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', audioPath],
+      { timeout: 15_000 }
+    );
+    const parsed = parseFloat(stdout.trim());
+    if (Number.isFinite(parsed) && parsed > 5) return parsed;
+  } catch {
+    // fallback
+  }
+  return 38;
+}
+
 async function renderReelVideo(images, voicePath) {
   const outPath = path.join(os.tmpdir(), `banh-gio-reel-${Date.now()}.mp4`);
-  const clipDur = 3.0;
   const fadeDur = 0.5;
+  const audioDur = voicePath ? await getAudioDurationSec(voicePath) : images.length * 3.2;
+  const targetTotal = Math.max(audioDur + 1.0, images.length * 3.0);
+  const clipDur = Number(((targetTotal + fadeDur * (images.length - 1)) / images.length).toFixed(2));
 
   const args = ['-y'];
   for (const img of images) {
@@ -127,24 +144,25 @@ async function renderReelVideo(images, voicePath) {
 }
 
 async function generateScriptAndCaption(apiKey, config, customTopic) {
-  const phone = (process.env.BRAND_PHONE || config.brandPhone || '').trim();
+  const phone = (process.env.BRAND_PHONE || config.brandPhone || '0765361431').trim();
+  const spacedPhone = phone.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3');
   const vnHour = (new Date().getUTCHours() + 7) % 24;
   const mealContext = vnHour < 14 ? 'bữa sáng và trưa nóng hổi' : 'bữa xế chiều và tối ấm bụng';
 
   const systemInstruction = [
-    'Bạn là chuyên gia làm Video Reels Facebook & TikTok ẩm thực tại Việt Nam.',
+    'Bạn là chuyên gia làm Video Reels Facebook & TikTok ẩm thực Việt Nam cho thương hiệu Bánh Nhà Làm (chuyên Bánh Giò Nóng).',
     `Thương hiệu: ${config.brandName} — ${config.brandDescription}`,
-    phone ? `Hotline / Zalo đặt bánh BẮT BUỘC: ${phone}.` : '',
+    `Hotline / Zalo đặt bánh BẮT BUỘC: ${phone}.`,
     'Trả về đúng định dạng JSON hợp lệ (không bọc markdown ```) gồm 2 trường:',
-    '1. "voiceover": Lời đọc thuyết minh tiếng Việt tự nhiên khoảng 40-50 từ (~15-18 giây đọc), giọng ấm áp gợi thèm ăn, KHÔNG chứa emoji hay hashtag.',
-    '2. "caption": Caption đăng Facebook Reels & TikTok ngắn gọn (3-5 dòng) có emoji tinh tế, CTA rõ ràng và hashtag #BanhGioNong #BanhNhaLam.',
+    `1. "voiceover": Lời đọc thuyết minh tiếng Việt DÀI, CUỐN HÚT khoảng 105-130 từ (~35-42 giây đọc tự nhiên), giọng review đồ ăn ấm áp, kể chi tiết từng cảm giác: mở xửng hấp nghi ngút khói, bóc lớp lá chuối xanh thơm lừng, vỏ bánh bột gạo đánh tay mềm mướt không cứng, xẻ đôi lộ nhân thịt băm tươi xào nấm mèo giòn sần sật và 2 quả trứng cút béo bùi, cam kết 3 KHÔNG (không chất bảo quản, không hàn the, không phẩm màu), và kết thúc bằng lời mời gọi đặt hàng đọc rõ số hotline ${spacedPhone}. KHÔNG chứa emoji, KHÔNG chứa dấu gạch đầu dòng hay hashtag trong voiceover.`,
+    `2. "caption": Bài đăng kèm video Facebook Reels & TikTok chuẩn bố cục có gạch đầu dòng rõ ràng, kết thúc bằng "Hotline / Zalo đặt hàng: ${phone}" và bộ hashtag #BanhGioNong #BanhNhaLam #BanhGioThuCong #Reels #TikTokFood.`,
   ]
     .filter(Boolean)
     .join('\n');
 
   const prompt = customTopic
-    ? `Viết lời thoại voiceover và caption cho video Bánh Giò Nóng về chủ đề: ${customTopic}`
-    : `Viết lời thoại voiceover và caption hấp dẫn cho video cận cảnh Bánh Giò Nóng gói lá chuối tươi, nhân thịt băm nấm mèo và 2 trứng cút phục vụ ${mealContext}.`;
+    ? `Viết lời thoại voiceover dài 35-42 giây và caption cho video Bánh Giò Nóng về chủ đề: ${customTopic}`
+    : `Viết lời thoại voiceover dài 35-42 giây và caption thật hấp dẫn cho video Bánh Giò Nóng gói lá chuối tươi, nhân thịt băm nấm mèo và 2 trứng cút phục vụ ${mealContext}.`;
 
   const client = new GoogleGenAI({ apiKey });
   let voiceover = '';
@@ -178,7 +196,7 @@ async function generateScriptAndCaption(apiKey, config, customTopic) {
   }
 
   if (!voiceover) {
-    voiceover = `Bánh Giò Nóng tại Bánh Nhà Làm vừa ra lò nghi ngút khói đây cả nhà ơi! Bóc lớp lá chuối xanh thơm lừng, vỏ bột mềm mịn tan nhẹ, bên trong đầy ắp nhân thịt băm xào nấm mèo giòn sần sật cùng hai quả trứng cút béo bùi. ${phone ? `Gọi ngay hotline ${phone} để đặt bánh giao nóng tận nơi nhé!` : 'Nhắn tin ngay cho Bánh Nhà Làm để đặt bánh giao nóng tận nơi nhé!'}`;
+    voiceover = `Cả nhà ơi, sáng nay hay xế chiều se lạnh mà được cầm trên tay một chiếc Bánh Giò Nóng vừa ra lò tại Bánh Nhà Làm thì còn gì tuyệt vời bằng! Vừa mở lớp lá chuối xanh tươi là hương thơm nghi ngút khói lan tỏa ngay lập tức. Lớp vỏ bánh được làm từ bột gạo chọn lọc, đánh tay tỉ mỉ mỗi sáng nên cực kỳ mềm mướt, dẻo thơm mà không hề bị cứng. Xẻ đôi chiếc bánh ra là phần nhân đầy ú ụ, ngập tràn thịt băm tươi xào đậm đà cùng nấm mèo giòn sần sật, đặc biệt mỗi chiếc bánh đều có sẵn hai quả trứng cút béo bùi ăn hoài không ngán. Nhà em cam kết chuẩn ba không: không chất bảo quản, không hàn the, không phẩm màu, gói mới mỗi ngày bằng lá chuối tươi. Gọi ngay hoặc nhắn Zalo số ${spacedPhone} để đặt Bánh Giò Nóng giao tận tay nhé cả nhà ơi!`;
   }
   if (!caption) {
     caption = `🥟 BÁNH GIÒ NÓNG NHÀ LÀM — GÓI LÁ CHUỐI TƯƠI, NHÂN THỊT NẤM & 2 TRỨNG CÚT!\nVừa bóc lá đã thơm nghi ngút khói, vỏ mềm mịn tan nhẹ trong miệng.\n#BanhGioNong #BanhNhaLam #Reels #TikTokFood`;
