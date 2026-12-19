@@ -1,0 +1,240 @@
+import { BrowserWindow, dialog, ipcMain } from 'electron';
+import fs from 'node:fs';
+import { z } from 'zod';
+import { AI_AGENTS } from '../../shared/agents';
+import { LocalDatabase } from '../services/database';
+import { SecretStore } from '../services/secretStore';
+import { GeminiService } from '../services/geminiService';
+import { FacebookService } from '../services/facebookService';
+
+const GenerateSchema = z.object({
+  agentId: z.string().min(1),
+  topic: z.string().min(2, 'Vui lòng nhập chủ đề tối thiểu 2 ký tự'),
+  format: z.enum(['facebook_post', 'video_script', 'promo_post', 'storytelling', 'caption_short', 'comment_reply']),
+  tone: z.string().optional(),
+  extraNotes: z.string().optional(),
+  platform: z.enum(['facebook', 'tiktok', 'instagram', 'threads']).optional(),
+});
+
+const CreatePostSchema = z.object({
+  title: z.string().min(1),
+  body: z.string().min(1),
+  hashtags: z.string().optional(),
+  platform: z.enum(['facebook', 'tiktok', 'instagram', 'threads']).optional(),
+  format: z.enum(['facebook_post', 'video_script', 'promo_post', 'storytelling', 'caption_short', 'comment_reply']).optional(),
+  status: z.enum(['draft', 'pending_approval', 'approved', 'scheduled', 'published', 'rejected', 'failed']).optional(),
+  agentId: z.string().optional(),
+  agentName: z.string().optional(),
+  imageUrl: z.string().nullable().optional(),
+  scheduledAt: z.string().nullable().optional(),
+});
+
+const UpdatePostSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).optional(),
+  body: z.string().min(1).optional(),
+  hashtags: z.string().optional(),
+  status: z.enum(['draft', 'pending_approval', 'approved', 'scheduled', 'published', 'rejected', 'failed']).optional(),
+  imageUrl: z.string().nullable().optional(),
+  scheduledAt: z.string().nullable().optional(),
+});
+
+const FacebookConfigSchema = z.object({
+  facebookMode: z.enum(['mock', 'live']),
+  facebookPageId: z.string(),
+  facebookPageName: z.string(),
+  facebookAccessToken: z.string().optional(),
+});
+
+const BrandSettingsSchema = z.object({
+  brandName: z.string().min(1),
+  brandSubtitle: z.string().min(1),
+  brandDescription: z.string(),
+  brandTone: z.string(),
+  targetAudience: z.string(),
+  geminiModel: z.enum(['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-3.5-flash-lite']),
+  schedulerEnabled: z.boolean(),
+  autoApproveAi: z.boolean(),
+});
+
+export function registerIpcHandlers(deps: {
+  getMainWindow: () => BrowserWindow | null;
+  db: LocalDatabase;
+  secretStore: SecretStore;
+  gemini: GeminiService;
+  facebook: FacebookService;
+}): void {
+  const { getMainWindow, db, secretStore, gemini, facebook } = deps;
+
+  // Window controls
+  ipcMain.handle('window:minimize', () => {
+    getMainWindow()?.minimize();
+  });
+  ipcMain.handle('window:maximize', () => {
+    const win = getMainWindow();
+    if (!win) return;
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+  });
+  ipcMain.handle('window:close', () => {
+    getMainWindow()?.close();
+  });
+
+  // Dashboard
+  ipcMain.handle('dashboard:getOverview', () => {
+    return db.getDashboardOverview();
+  });
+
+  // AI Agents
+  ipcMain.handle('agents:list', () => AI_AGENTS);
+  ipcMain.handle('agents:run', async (_event, rawInput: unknown) => {
+    const input = GenerateSchema.parse(rawInput);
+    return gemini.generateContent(input);
+  });
+
+  // Posts CRUD & Lifecycle
+  ipcMain.handle('posts:list', (_event, filters?: { status?: string; platform?: string; search?: string }) => {
+    return db.listPosts(filters as Parameters<LocalDatabase['listPosts']>[0]);
+  });
+
+  ipcMain.handle('posts:create', (_event, rawInput: unknown) => {
+    const input = CreatePostSchema.parse(rawInput);
+    return db.createPost(input);
+  });
+
+  ipcMain.handle('posts:update', (_event, rawInput: unknown) => {
+    const input = UpdatePostSchema.parse(rawInput);
+    return db.updatePost(input);
+  });
+
+  ipcMain.handle('posts:delete', (_event, id: unknown) => {
+    const postId = z.string().min(1).parse(id);
+    db.deletePost(postId);
+    return { ok: true };
+  });
+
+  ipcMain.handle('posts:approve', (_event, id: unknown) => {
+    const postId = z.string().min(1).parse(id);
+    const existing = db.getPostById(postId);
+    if (!existing) throw new Error('Không tìm thấy bài viết');
+    const nextStatus = existing.scheduledAt ? 'scheduled' : 'approved';
+    const updated = db.updatePost({ id: postId, status: nextStatus });
+    db.logActivity(
+      `Đã duyệt nội dung`,
+      `"${existing.title}" -> ${nextStatus === 'scheduled' ? 'Đã lên lịch tự động đăng' : 'Sẵn sàng đăng'}`,
+      'approval',
+      'success'
+    );
+    return updated;
+  });
+
+  ipcMain.handle('posts:reject', (_event, id: unknown) => {
+    const postId = z.string().min(1).parse(id);
+    const existing = db.getPostById(postId);
+    if (!existing) throw new Error('Không tìm thấy bài viết');
+    const updated = db.updatePost({ id: postId, status: 'rejected' });
+    db.logActivity(`Từ chối nội dung`, `"${existing.title}" đã được chuyển sang Từ chối.`, 'approval', 'warning');
+    return updated;
+  });
+
+  ipcMain.handle('posts:schedule', (_event, id: unknown, scheduledAt: unknown) => {
+    const postId = z.string().min(1).parse(id);
+    const isoDate = z.string().min(4).parse(scheduledAt);
+    const existing = db.getPostById(postId);
+    if (!existing) throw new Error('Không tìm thấy bài viết');
+    const updated = db.updatePost({ id: postId, status: 'scheduled', scheduledAt: isoDate });
+    db.logActivity(
+      `Lên lịch đăng bài Facebook`,
+      `"${existing.title}" hẹn đăng lúc ${new Date(isoDate).toLocaleString('vi-VN')}`,
+      'schedule',
+      'info'
+    );
+    return updated;
+  });
+
+  ipcMain.handle('posts:publishNow', async (_event, id: unknown) => {
+    const postId = z.string().min(1).parse(id);
+    return facebook.publishPost(postId);
+  });
+
+  // Facebook Config & Test
+  ipcMain.handle('facebook:saveConfig', (_event, rawInput: unknown) => {
+    const input = FacebookConfigSchema.parse(rawInput);
+    db.setSetting('facebookMode', input.facebookMode);
+    db.setSetting('facebookPageId', input.facebookPageId.trim());
+    db.setSetting('facebookPageName', input.facebookPageName.trim() || 'Fanpage Facebook');
+    if (input.facebookAccessToken && input.facebookAccessToken.trim()) {
+      secretStore.setSecret('facebook_access_token', input.facebookAccessToken.trim());
+    }
+    if (input.facebookMode === 'mock') {
+      db.setSetting('facebookConnected', 'true');
+    }
+    db.logActivity(
+      'Lưu cấu hình Facebook',
+      `Chế độ: ${input.facebookMode.toUpperCase()} · Page: ${input.facebookPageName || input.facebookPageId}`,
+      'facebook',
+      'info'
+    );
+    return db.getSettings();
+  });
+
+  ipcMain.handle('facebook:testConnection', async () => {
+    return facebook.testConnection();
+  });
+
+  // Settings
+  ipcMain.handle('settings:get', () => db.getSettings());
+
+  ipcMain.handle('settings:saveGeminiKey', (_event, apiKey: unknown) => {
+    const key = z.string().min(10, 'Gemini API Key không hợp lệ').parse(apiKey);
+    secretStore.setSecret('gemini_api_key', key);
+    db.logActivity('Đã lưu Gemini API Key', 'Khóa API được mã hóa an toàn bằng Windows DPAPI (safeStorage).', 'system', 'success');
+    return db.getSettings();
+  });
+
+  ipcMain.handle('settings:clearGeminiKey', () => {
+    secretStore.clearSecret('gemini_api_key');
+    db.logActivity('Đã xóa Gemini API Key', 'Hệ thống chuyển sang chế độ bản xem trước Demo cho đến khi nhập khóa mới.', 'system', 'warning');
+    return db.getSettings();
+  });
+
+  ipcMain.handle('settings:saveBrand', (_event, rawInput: unknown) => {
+    const input = BrandSettingsSchema.parse(rawInput);
+    return db.saveBrandSettings(input);
+  });
+
+  // System
+  ipcMain.handle('system:listLogs', (_event, limit?: unknown) => {
+    const max = typeof limit === 'number' && limit > 0 ? Math.min(limit, 200) : 50;
+    return db.listLogs(max);
+  });
+
+  ipcMain.handle('system:exportData', async () => {
+    const win = getMainWindow();
+    const saveOptions = {
+      title: 'Xuất bản sao lưu dữ liệu AI Marketing Pro',
+      defaultPath: `ai-marketing-pro-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      filters: [{ name: 'JSON Backup', extensions: ['json'] }],
+    };
+    const saveRes = win
+      ? await dialog.showSaveDialog(win, saveOptions)
+      : await dialog.showSaveDialog(saveOptions);
+    if (saveRes.canceled || !saveRes.filePath) {
+      return { ok: false, message: 'Đã hủy thao tác xuất dữ liệu.' };
+    }
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      settings: db.getSettings(),
+      posts: db.listPosts(),
+      logs: db.listLogs(200),
+    };
+    fs.writeFileSync(saveRes.filePath, JSON.stringify(payload, null, 2), 'utf-8');
+    db.logActivity('Xuất sao lưu dữ liệu', `Đã lưu tệp tại ${saveRes.filePath}`, 'system', 'success');
+    return { ok: true, filePath: saveRes.filePath, message: 'Đã xuất dữ liệu thành công!' };
+  });
+
+  ipcMain.handle('system:resetSeed', () => {
+    db.resetSeedData();
+    return { ok: true, message: 'Đã khôi phục dữ liệu mẫu ban đầu.' };
+  });
+}

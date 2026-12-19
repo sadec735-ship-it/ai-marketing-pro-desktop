@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.sqlite
+*.sqlite.tmp
+secrets.enc.json
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

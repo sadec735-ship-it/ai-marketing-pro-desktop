@@ -1,0 +1,42 @@
+name: Facebook AI Autopilot 24/7
+
+on:
+  schedule:
+    # 09:00 sáng giờ Việt Nam (02:00 UTC) và 19:30 tối giờ Việt Nam (12:30 UTC) mỗi ngày
+    - cron: '0 2 * * *'
+    - cron: '30 12 * * *'
+  workflow_dispatch:
+    inputs:
+      custom_topic:
+        description: 'Chủ đề tùy chọn (để trống sẽ tự chọn xoay vòng trong topics.json)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Chỉ sinh bài test (không đăng thật lên Facebook)'
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  ai-write-and-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install @google/genai
+        run: npm install --no-save @google/genai
+
+      - name: Run Gemini AI & Publish to Facebook Fanpage
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          CUSTOM_TOPIC: ${{ github.event.inputs.custom_topic }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: node cloud-autopilot/autopilot.mjs

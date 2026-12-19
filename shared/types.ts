@@ -1,0 +1,233 @@
+export type PostStatus =
+  | 'draft'
+  | 'pending_approval'
+  | 'approved'
+  | 'scheduled'
+  | 'published'
+  | 'rejected'
+  | 'failed';
+
+export type SocialPlatform = 'facebook' | 'tiktok' | 'instagram' | 'threads';
+
+export type ContentFormat =
+  | 'facebook_post'
+  | 'video_script'
+  | 'promo_post'
+  | 'storytelling'
+  | 'caption_short'
+  | 'comment_reply';
+
+export type GeminiModelId =
+  | 'gemini-4-hydrogen'
+  | 'gemini-4-neon'
+  | 'gemini-3.5-flash-lite';
+
+export interface AiAgentDefinition {
+  id: string;
+  name: string;
+  shortDesc: string;
+  category: 'strategy' | 'creation' | 'distribution' | 'analytics';
+  icon: string;
+  status: 'ready' | 'busy';
+  defaultFormat: ContentFormat;
+  systemPrompt: string;
+  samplePrompt: string;
+}
+
+export interface ContentPost {
+  id: string;
+  title: string;
+  body: string;
+  hashtags: string;
+  platform: SocialPlatform;
+  format: ContentFormat;
+  status: PostStatus;
+  agentId: string;
+  agentName: string;
+  imageUrl?: string | null;
+  scheduledAt?: string | null;
+  publishedAt?: string | null;
+  externalPostId?: string | null;
+  publishMode?: 'live' | 'mock' | null;
+  errorMessage?: string | null;
+  reach: number;
+  engagement: number;
+  commentsCount: number;
+  ordersEstimated: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  action: string;
+  description: string;
+  category: 'ai' | 'facebook' | 'approval' | 'schedule' | 'system';
+  status: 'info' | 'success' | 'warning' | 'error';
+  createdAt: string;
+}
+
+export interface ChannelSummary {
+  platform: SocialPlatform;
+  name: string;
+  connected: boolean;
+  mode: 'live' | 'mock' | 'coming_soon';
+  pageName?: string;
+  reach: number;
+  sparkline: number[];
+}
+
+export interface ReachPoint {
+  date: string;
+  reach: number;
+  engagement: number;
+}
+
+export interface DashboardOverview {
+  kpis: {
+    contentCreated: { value: number; delta: string };
+    postsPublished: { value: number; delta: string };
+    totalReach: { value: number; delta: string };
+    totalEngagement: { value: number; delta: string };
+    commentsMessages: { value: number; delta: string };
+    estimatedOrders: { value: number; delta: string };
+  };
+  channels: ChannelSummary[];
+  reachSeries: ReachPoint[];
+  recentActivities: ActivityLog[];
+  pendingApprovals: ContentPost[];
+  schedulerEnabled: boolean;
+}
+
+export interface AppSettings {
+  brandName: string;
+  brandSubtitle: string;
+  brandDescription: string;
+  brandTone: string;
+  targetAudience: string;
+  geminiModel: GeminiModelId;
+  hasGeminiApiKey: boolean;
+  geminiKeyPreview: string;
+  facebookMode: 'mock' | 'live';
+  facebookPageId: string;
+  facebookPageName: string;
+  hasFacebookToken: boolean;
+  facebookTokenPreview: string;
+  facebookConnected: boolean;
+  schedulerEnabled: boolean;
+  autoApproveAi: boolean;
+}
+
+export interface GenerateContentInput {
+  agentId: string;
+  topic: string;
+  format: ContentFormat;
+  tone?: string;
+  extraNotes?: string;
+  platform?: SocialPlatform;
+}
+
+export interface GenerateContentResult {
+  title: string;
+  body: string;
+  hashtags: string;
+  modelUsed: string;
+  usedMockFallback: boolean;
+  latencyMs: number;
+}
+
+export interface CreatePostInput {
+  title: string;
+  body: string;
+  hashtags?: string;
+  platform?: SocialPlatform;
+  format?: ContentFormat;
+  status?: PostStatus;
+  agentId?: string;
+  agentName?: string;
+  imageUrl?: string | null;
+  scheduledAt?: string | null;
+}
+
+export interface UpdatePostInput {
+  id: string;
+  title?: string;
+  body?: string;
+  hashtags?: string;
+  status?: PostStatus;
+  imageUrl?: string | null;
+  scheduledAt?: string | null;
+}
+
+export interface SaveFacebookConfigInput {
+  facebookMode: 'mock' | 'live';
+  facebookPageId: string;
+  facebookPageName: string;
+  facebookAccessToken?: string;
+}
+
+export interface SaveBrandSettingsInput {
+  brandName: string;
+  brandSubtitle: string;
+  brandDescription: string;
+  brandTone: string;
+  targetAudience: string;
+  geminiModel: GeminiModelId;
+  schedulerEnabled: boolean;
+  autoApproveAi: boolean;
+}
+
+export interface TestFacebookResult {
+  ok: boolean;
+  mode: 'mock' | 'live';
+  pageName: string;
+  message: string;
+}
+
+export interface PublishResult {
+  ok: boolean;
+  mode: 'mock' | 'live';
+  externalPostId?: string;
+  message: string;
+  post?: ContentPost;
+}
+
+export interface DesktopApi {
+  window: {
+    minimize: () => Promise<void>;
+    maximize: () => Promise<void>;
+    close: () => Promise<void>;
+  };
+  dashboard: {
+    getOverview: (rangeDays?: number) => Promise<DashboardOverview>;
+  };
+  agents: {
+    list: () => Promise<AiAgentDefinition[]>;
+    run: (input: GenerateContentInput) => Promise<GenerateContentResult>;
+  };
+  posts: {
+    list: (filters?: { status?: PostStatus | 'all'; platform?: SocialPlatform | 'all'; search?: string }) => Promise<ContentPost[]>;
+    create: (input: CreatePostInput) => Promise<ContentPost>;
+    update: (input: UpdatePostInput) => Promise<ContentPost>;
+    delete: (id: string) => Promise<{ ok: boolean }>;
+    approve: (id: string) => Promise<ContentPost>;
+    reject: (id: string) => Promise<ContentPost>;
+    schedule: (id: string, scheduledAt: string) => Promise<ContentPost>;
+    publishNow: (id: string) => Promise<PublishResult>;
+  };
+  facebook: {
+    saveConfig: (input: SaveFacebookConfigInput) => Promise<AppSettings>;
+    testConnection: () => Promise<TestFacebookResult>;
+  };
+  settings: {
+    get: () => Promise<AppSettings>;
+    saveGeminiKey: (apiKey: string) => Promise<AppSettings>;
+    clearGeminiKey: () => Promise<AppSettings>;
+    saveBrand: (input: SaveBrandSettingsInput) => Promise<AppSettings>;
+  };
+  system: {
+    listLogs: (limit?: number) => Promise<ActivityLog[]>;
+    exportData: () => Promise<{ ok: boolean; filePath?: string; message: string }>;
+    resetSeed: () => Promise<{ ok: boolean; message: string }>;
+  };
+}

@@ -1,0 +1,44 @@
+import { contextBridge, ipcRenderer } from 'electron';
+import type { DesktopApi } from '../../shared/types';
+
+const desktopApi: DesktopApi = {
+  window: {
+    minimize: () => ipcRenderer.invoke('window:minimize'),
+    maximize: () => ipcRenderer.invoke('window:maximize'),
+    close: () => ipcRenderer.invoke('window:close'),
+  },
+  dashboard: {
+    getOverview: (rangeDays?: number) => ipcRenderer.invoke('dashboard:getOverview', rangeDays),
+  },
+  agents: {
+    list: () => ipcRenderer.invoke('agents:list'),
+    run: (input) => ipcRenderer.invoke('agents:run', input),
+  },
+  posts: {
+    list: (filters) => ipcRenderer.invoke('posts:list', filters),
+    create: (input) => ipcRenderer.invoke('posts:create', input),
+    update: (input) => ipcRenderer.invoke('posts:update', input),
+    delete: (id) => ipcRenderer.invoke('posts:delete', id),
+    approve: (id) => ipcRenderer.invoke('posts:approve', id),
+    reject: (id) => ipcRenderer.invoke('posts:reject', id),
+    schedule: (id, scheduledAt) => ipcRenderer.invoke('posts:schedule', id, scheduledAt),
+    publishNow: (id) => ipcRenderer.invoke('posts:publishNow', id),
+  },
+  facebook: {
+    saveConfig: (input) => ipcRenderer.invoke('facebook:saveConfig', input),
+    testConnection: () => ipcRenderer.invoke('facebook:testConnection'),
+  },
+  settings: {
+    get: () => ipcRenderer.invoke('settings:get'),
+    saveGeminiKey: (apiKey) => ipcRenderer.invoke('settings:saveGeminiKey', apiKey),
+    clearGeminiKey: () => ipcRenderer.invoke('settings:clearGeminiKey'),
+    saveBrand: (input) => ipcRenderer.invoke('settings:saveBrand', input),
+  },
+  system: {
+    listLogs: (limit) => ipcRenderer.invoke('system:listLogs', limit),
+    exportData: () => ipcRenderer.invoke('system:exportData'),
+    resetSeed: () => ipcRenderer.invoke('system:resetSeed'),
+  },
+};
+
+contextBridge.exposeInMainWorld('desktopApi', desktopApi);
