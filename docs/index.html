@@ -392,10 +392,10 @@
         <img class="hero-img" src="./assets/hero-logo.webp" alt="Logo Bánh Nhà Làm — Bánh Giò Nóng" width="640" height="640" fetchpriority="high" decoding="async" />
         <div class="hero-float">
           <div>
-            <strong style="color: var(--leaf-dark);">Giờ mở cửa:</strong>
-            <span id="openHours">06:00 – 20:00 mỗi ngày</span>
+            <strong style="color: var(--leaf-dark);">Giờ bán:</strong>
+            <span id="openHours">14:00 – 18:30 (trừ Chủ Nhật)</span>
           </div>
-          <span style="font-weight:700; color: var(--gold);">⭐ 5.0 Khách Sa Đéc</span>
+          <a href="#location" style="font-weight:700; color: var(--leaf-dark); text-decoration:underline;">📍 Chợ Sa Đéc</a>
         </div>
       </div>
     </section>
@@ -461,6 +461,52 @@
       </div>
     </section>
 
+    <!-- Location & Google Maps -->
+    <section id="location">
+      <div class="section-head">
+        <h2>Địa Chỉ Mua Trực Tiếp &amp; Chỉ Đường</h2>
+        <p>Ghé mua bánh nóng tại quầy hoặc đặt giao tận nơi quanh Sa Đéc</p>
+      </div>
+      <div class="order-box" style="align-items: center;">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:15px;">
+            <strong style="color:var(--leaf-dark);">📍 Địa chỉ:</strong><br />
+            <span style="color:var(--text); font-weight:600;">Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc, TP. Sa Đéc, Đồng Tháp)</span>
+          </div>
+          <div style="font-size:15px;">
+            <strong style="color:var(--leaf-dark);">🕒 Thời gian bán:</strong><br />
+            <span style="color:var(--text); font-weight:600;">14:00 – 18:30 mỗi ngày (trừ Chủ Nhật)</span>
+          </div>
+          <div style="font-size:15px;">
+            <strong style="color:var(--leaf-dark);">📞 Hotline / Zalo:</strong><br />
+            <span style="color:var(--text); font-weight:600;">0765361431</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=B%C3%A1nh+M%C3%AC+H%E1%BB%93ng+Ng%E1%BB%8Dc+Ch%E1%BB%A3+Sa+%C4%90%C3%A9c+%C4%90%E1%BB%93ng+Th%C3%A1p"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-primary"
+            >
+              🗺️ Mở Chỉ Đường Google Maps
+            </a>
+            <a href="tel:0765361431" class="btn btn-outline">📞 Gọi Nhanh</a>
+          </div>
+        </div>
+        <div style="border-radius:16px; overflow:hidden; border:1.5px solid var(--border); min-height:260px; background:#1c0c10;">
+          <iframe
+            title="Bản đồ Bánh Nhà Làm - Đối diện bánh mì Hồng Ngọc Chợ Sa Đéc"
+            src="https://maps.google.com/maps?q=B%C3%A1nh+M%C3%AC+H%E1%BB%93ng+Ng%E1%BB%8Dc+Ch%E1%BB%A3+Sa+%C4%90%C3%A9c+%C4%90%E1%BB%93ng+Th%C3%A1p&t=&z=17&ie=UTF8&iwloc=&output=embed"
+            width="100%"
+            height="270"
+            style="border:0; display:block;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
     <!-- Photo Gallery -->
     <section>
       <div class="section-head">
@@ -480,8 +526,8 @@
       <div class="footer-links">
         <a href="https://www.facebook.com/1879155952414011" target="_blank" rel="noopener" id="fbLink">Facebook Fanpage</a>
         <a href="https://www.tiktok.com/@banhnhalam.banhgionong" target="_blank" rel="noopener" id="ttLink">TikTok</a>
-        <a href="./terms.html?v=3">Điều khoản</a>
-        <a href="./privacy.html?v=3">Chính sách bảo mật</a>
+        <a href="./terms.html?v=4">Điều khoản</a>
+        <a href="./privacy.html?v=4">Chính sách bảo mật</a>
       </div>
     </div>
   </footer>
@@ -523,8 +569,8 @@
       facebookUrl: 'https://www.facebook.com/1879155952414011',
       messengerUrl: 'https://m.me/1879155952414011',
       tiktokUrl: 'https://www.tiktok.com/@banhnhalam.banhgionong',
-      area: 'Nội ô TP. Sa Đéc, Đồng Tháp',
-      openHours: '14:00 – 18:30 mỗi ngày',
+      area: 'Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc, Đồng Tháp)',
+      openHours: '14:00 – 18:30 mỗi ngày (trừ Chủ Nhật)',
       shippingNote: 'Giao nóng 15–25 phút · Freeship nội ô Sa Đéc cho đơn từ 5 bánh',
       promoBanner: '🔥 Bếp đang hấp mẻ mới nóng hổi — Đặt Combo 5 bánh Freeship nội ô Sa Đéc!',
       items: [
