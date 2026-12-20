@@ -1,4 +1,4 @@
-{
+﻿{
   "brandName": "Bánh Nhà Làm",
   "tagline": "Bánh Giò Nóng Thủ Công Sa Đéc · Nhân Đầy Thịt Nấm Mèo & 2 Trứng Cút",
   "phone": "0765361431",
@@ -33,7 +33,7 @@
       "price": 100000,
       "badge": "Tiết kiệm + Freeship",
       "description": "5 chiếc Bánh Giò Nóng 2 trứng cút giao nóng hổi tận cửa, miễn phí giao hàng nội ô TP. Sa Đéc.",
-      "image": "./assets/B-nh-Gi-N-ng-Nh-n-y-n-1--1366.png"
+      "image": "./assets/B-nh-Gi-N-ng-Nh-n-y-n-1--1366.jpg"
     },
     {
       "id": "combo-10-banh",
@@ -41,7 +41,7 @@
       "price": 200000,
       "badge": "Ưu đãi nhóm",
       "description": "10 chiếc Bánh Giò Nóng gói lá chuối tươi giữ nhiệt cực lâu, tặng thêm tương ớt + Freeship tận nơi.",
-      "image": "./assets/B-nh-Gi-N-ng-Nh-L-m-1--0196.png"
+      "image": "./assets/B-nh-Gi-N-ng-Nh-L-m-1--0196.jpg"
     }
   ]
 }

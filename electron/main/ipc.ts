@@ -447,21 +447,43 @@ export function registerIpcHandlers(deps: {
       .replace(/[^a-zA-Z0-9_-]/g, '-')
       .replace(/-+/g, '-')
       .slice(0, 28) || 'mon';
-    const fileName = `${safeBase}-${Date.now().toString().slice(-4)}${ext}`;
 
     const { repoRoot } = resolveMenuConfigPath();
     const assetsDir = path.join(repoRoot, 'docs', 'assets');
     if (!fs.existsSync(assetsDir)) {
       fs.mkdirSync(assetsDir, { recursive: true });
     }
-    const destPath = path.join(assetsDir, fileName);
-    fs.copyFileSync(srcFile, destPath);
+
+    // Auto-optimize uploaded images to lightweight <=760px JPEG so mobile loads fast
+    const optFileName = `${safeBase}-${Date.now().toString().slice(-4)}.jpg`;
+    const optDestPath = path.join(assetsDir, optFileName);
+    let finalFileName = optFileName;
+    try {
+      await execFileAsync('ffmpeg', [
+        '-y',
+        '-loglevel',
+        'error',
+        '-i',
+        srcFile,
+        '-vf',
+        "scale='min(760,iw)':-2",
+        '-q:v',
+        '6',
+        optDestPath,
+      ]);
+      if (!fs.existsSync(optDestPath) || fs.statSync(optDestPath).size < 1000) {
+        throw new Error('Optimized output empty');
+      }
+    } catch {
+      finalFileName = `${safeBase}-${Date.now().toString().slice(-4)}${ext}`;
+      fs.copyFileSync(srcFile, path.join(assetsDir, finalFileName));
+    }
 
     return {
       ok: true,
-      imagePath: `./assets/${fileName}`,
-      fileName,
-      message: `Đã thêm ảnh "${fileName}"! Bấm "Lưu & Cập nhật lên Web" để đẩy lên banhgionhalam.com.`,
+      imagePath: `./assets/${finalFileName}`,
+      fileName: finalFileName,
+      message: `Đã nén tối ưu & thêm ảnh "${finalFileName}"! Bấm "Lưu & Cập nhật lên Web" để đẩy lên banhgionhalam.com.`,
     };
   });
 

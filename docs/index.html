@@ -312,7 +312,7 @@
       </div>
 
       <div class="hero-media">
-        <img class="hero-img" src="./assets/banh-gio-1.jpg" alt="Bánh Giò Nóng 2 Trứng Cút Bánh Nhà Làm" />
+        <img class="hero-img" src="./assets/banh-gio-1.jpg" alt="Bánh Giò Nóng 2 Trứng Cút Bánh Nhà Làm" fetchpriority="high" decoding="async" />
         <div class="hero-float">
           <div>
             <strong style="color: var(--leaf-dark);">Giờ mở cửa:</strong>
@@ -500,7 +500,7 @@
         return `
           <article class="card">
             <div class="card-img-wrap">
-              <img src="${item.image}" alt="${item.name}" loading="lazy" />
+              <img src="${item.image}" alt="${item.name}" loading="lazy" decoding="async" />
               ${item.badge ? `<span class="card-badge">${item.badge}</span>` : ''}
             </div>
             <div class="card-body">
