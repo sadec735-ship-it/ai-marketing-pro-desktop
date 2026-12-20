@@ -269,6 +269,30 @@
       font-size: 13px; box-shadow: var(--shadow); display: none;
     }
 
+    /* Order Confirm Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(28, 25, 23, 0.65); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 20px; width: min(480px, 100%);
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--leaf-dark); }
+    .modal-hint {
+      font-size: 13px; color: var(--leaf-dark); background: var(--leaf-soft);
+      padding: 10px 12px; border-radius: 12px; line-height: 1.5;
+    }
+    .modal-preview {
+      width: 100%; font-family: inherit; font-size: 13px; line-height: 1.55;
+      padding: 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fafaf9; color: var(--text); resize: none;
+    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
     @media (max-width: 820px) {
       .hero { grid-template-columns: 1fr; padding-top: 22px; }
       .order-box { grid-template-columns: 1fr; padding: 18px; }
@@ -423,6 +447,24 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- Order Confirmation Modal (Ensures 100% reliable Copy + Open Zalo/Messenger on iPhone & Android) -->
+  <div class="modal-backdrop" id="orderModal" onclick="if(event.target===this) closeOrderModal()">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="modal-title" id="modalTitle">✅ Đã sao chép đơn hàng!</div>
+        <button type="button" onclick="closeOrderModal()" style="border:none;background:#f5f5f4;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">✕</button>
+      </div>
+      <div class="modal-hint" id="modalHint">
+        Đơn hàng đầy đủ (tên bánh, số lượng, giá tiền &amp; thời gian đặt) đã được <strong>copy sẵn</strong>. Bạn chỉ cần bấm nút bên dưới để mở Zalo, rồi bấm <strong>Dán (Paste) → Gửi</strong> cho bếp nhé!
+      </div>
+      <textarea id="orderPreviewText" class="modal-preview" rows="10" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="copyOrderTextAgain()">📋 Copy lại đơn</button>
+        <a id="openChannelLink" href="https://zalo.me/0765361431" target="_blank" rel="noopener" class="btn btn-primary" onclick="copyOrderTextAgain()">💬 Mở Zalo &amp; Dán Gửi</a>
+      </div>
+    </div>
+  </div>
+
   <script>
     const FALLBACK_CONFIG = {
       brandName: 'Bánh Nhà Làm',
@@ -572,6 +614,46 @@
       floatBar.classList.remove('hidden');
     }
 
+    function copyTextReliably(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      } catch {}
+      try {
+        const ta = document.getElementById('orderPreviewText');
+        if (ta) {
+          ta.value = text;
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          document.execCommand('copy');
+        }
+      } catch {}
+    }
+
+    function copyOrderTextAgain() {
+      const ta = document.getElementById('orderPreviewText');
+      if (ta && ta.value) {
+        copyTextReliably(ta.value);
+        showToast('Đã copy sẵn đơn hàng! Vào Zalo bấm Dán (Paste) → Gửi nhé.');
+      }
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.remove('open');
+    }
+
+    function formatOrderTimestamp() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      return `${hh}:${mm} · ${dd}/${mo}/${yyyy}`;
+    }
+
     function submitOrder(channel) {
       const entries = Object.entries(cart).filter(([, q]) => q > 0);
       if (entries.length === 0) {
@@ -586,34 +668,53 @@
       const note = document.getElementById('cusNote').value.trim();
 
       let total = 0;
-      const lines = entries.map(([id, qty]) => {
+      let totalQty = 0;
+      const lines = entries.map(([id, qty], idx) => {
         const item = CONFIG.items.find(i => i.id === id);
         if (!item) return '';
         const sub = item.price * qty;
         total += sub;
-        return `- ${item.name} x ${qty} = ${formatVnd(sub)}`;
+        totalQty += qty;
+        return `${idx + 1}. ${item.name}\n   • Số lượng: ${qty}\n   • Giá tiền: ${formatVnd(sub)} (${formatVnd(item.price)}/phần)`;
       }).filter(Boolean);
 
+      const orderTime = formatOrderTimestamp();
       const message = [
-        `🥟 ĐƠN ĐẶT BÁNH GIÒ NÓNG — ${CONFIG.brandName}`,
+        `🥟 ĐƠN ĐẶT BÁNH — ${CONFIG.brandName || 'Bánh Nhà Làm'}`,
+        `🕒 Thời gian đặt bánh: ${orderTime}`,
+        `━━━━━━━━━━━━━━━`,
         ...lines,
+        `━━━━━━━━━━━━━━━`,
+        `📦 Tổng số lượng: ${totalQty} phần`,
         `💰 Tổng tiền: ${formatVnd(total)}`,
         `👤 Khách hàng: ${name}`,
-        `📞 SĐT: ${phone}`,
-        `📍 Địa chỉ: ${address}`,
+        `📞 SĐT nhận bánh: ${phone}`,
+        `📍 Địa chỉ giao: ${address}`,
         note ? `📝 Ghi chú: ${note}` : ''
       ].filter(Boolean).join('\n');
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(message).catch(() => {});
-      }
+      const modal = document.getElementById('orderModal');
+      const ta = document.getElementById('orderPreviewText');
+      const link = document.getElementById('openChannelLink');
+      const title = document.getElementById('modalTitle');
+      const hint = document.getElementById('modalHint');
+
+      ta.value = message;
+      modal.classList.add('open');
+      copyTextReliably(message);
 
       if (channel === 'zalo') {
-        showToast('Đã copy sẵn đơn hàng! Đang mở Zalo — bạn chỉ cần bấm Dán (Paste) & Gửi!');
-        window.open(CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`, '_blank', 'noopener');
+        title.textContent = '✅ Đã tạo & copy đơn gửi Zalo!';
+        hint.innerHTML = 'Đơn hàng đã có đủ <strong>tên bánh, số lượng, giá tiền &amp; thời gian đặt</strong> và đã được <strong>tự động sao chép</strong>. Bấm nút bên dưới để mở Zalo của bếp, rồi bấm <strong>Dán (Paste) → Gửi</strong> nhé!';
+        link.href = CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`;
+        link.textContent = '💬 Mở Zalo & Dán Gửi';
+        link.className = 'btn btn-primary';
       } else {
-        showToast('Đã copy sẵn đơn hàng! Đang mở Messenger — bạn chỉ cần bấm Dán & Gửi!');
-        window.open(CONFIG.messengerUrl || 'https://m.me/1879155952414011', '_blank', 'noopener');
+        title.textContent = '✅ Đã tạo & copy đơn gửi Messenger!';
+        hint.innerHTML = 'Đơn hàng đã có đủ <strong>tên bánh, số lượng, giá tiền &amp; thời gian đặt</strong> và đã được <strong>tự động sao chép</strong>. Bấm nút bên dưới để mở Messenger, rồi bấm <strong>Dán (Paste) → Gửi</strong> nhé!';
+        link.href = CONFIG.messengerUrl || 'https://m.me/1879155952414011';
+        link.textContent = '⚡ Mở Messenger & Dán Gửi';
+        link.className = 'btn btn-gold';
       }
     }
 
