@@ -297,6 +297,7 @@ export function TikTokChannelView({
   const [clientSecret, setClientSecret] = useState('');
   const [oauthLoading, setOauthLoading] = useState(false);
   const [newOauthToken, setNewOauthToken] = useState<string | null>(null);
+  const [newRefreshToken, setNewRefreshToken] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<TestFacebookResult | null>(null);
@@ -305,15 +306,17 @@ export function TikTokChannelView({
     setOauthLoading(true);
     setTestResult(null);
     setNewOauthToken(null);
+    setNewRefreshToken(null);
     try {
       const api = getDesktopApi();
       const res = await api.tiktok.oauthLogin(clientKey, clientSecret);
       setTestResult({ ok: res.ok, mode: 'live', pageName: username, message: res.message });
       if (res.ok && res.accessToken) {
         setNewOauthToken(res.accessToken);
+        if (res.refreshToken) setNewRefreshToken(res.refreshToken);
         setMode('live');
         const fresh = await api.settings.get();
-        await onSettingsUpdated(fresh, 'Đã kết nối TikTok OAuth thành công!');
+        await onSettingsUpdated(fresh, 'Đã kết nối TikTok OAuth + Refresh Token tự động!');
       }
     } finally {
       setOauthLoading(false);
@@ -520,15 +523,29 @@ export function TikTokChannelView({
               )}
             </button>
             {newOauthToken && (
-              <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-[11px] text-emerald-200">
-                <span className="truncate font-mono">Token: {newOauthToken.slice(0, 24)}...</span>
-                <button
-                  type="button"
-                  onClick={() => void navigator.clipboard.writeText(newOauthToken)}
-                  className="shrink-0 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 font-semibold"
-                >
-                  Copy dán vào GitHub Secret
-                </button>
+              <div className="space-y-1.5">
+                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-[11px] text-emerald-200">
+                  <span className="truncate font-mono">Access Token: {newOauthToken.slice(0, 22)}...</span>
+                  <button
+                    type="button"
+                    onClick={() => void navigator.clipboard.writeText(newOauthToken)}
+                    className="shrink-0 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 font-semibold"
+                  >
+                    Copy TIKTOK_ACCESS_TOKEN
+                  </button>
+                </div>
+                {newRefreshToken && (
+                  <div className="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-between gap-2 text-[11px] text-sky-200">
+                    <span className="truncate font-mono">Refresh Token (365 ngày): {newRefreshToken.slice(0, 22)}...</span>
+                    <button
+                      type="button"
+                      onClick={() => void navigator.clipboard.writeText(newRefreshToken)}
+                      className="shrink-0 px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 font-semibold"
+                    >
+                      Copy TIKTOK_REFRESH_TOKEN
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

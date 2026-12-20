@@ -241,6 +241,39 @@ async function publishVideoToFacebook(pageId, token, videoPath, caption) {
   return data.id;
 }
 
+async function resolveFreshTikTokToken() {
+  const refreshToken = process.env.TIKTOK_REFRESH_TOKEN?.trim();
+  const clientKey = process.env.TIKTOK_CLIENT_KEY?.trim();
+  const clientSecret = process.env.TIKTOK_CLIENT_SECRET?.trim();
+  const fallbackToken = process.env.TIKTOK_ACCESS_TOKEN?.trim() || '';
+
+  if (refreshToken && clientKey && clientSecret) {
+    try {
+      console.log('[TikTok] Auto-refreshing 24h Access Token using TIKTOK_REFRESH_TOKEN...');
+      const params = new URLSearchParams();
+      params.set('client_key', clientKey);
+      params.set('client_secret', clientSecret);
+      params.set('grant_type', 'refresh_token');
+      params.set('refresh_token', refreshToken);
+
+      const res = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString(),
+      });
+      const data = await res.json();
+      if (res.ok && data.access_token) {
+        console.log('[TikTok] Fresh Access Token obtained automatically!');
+        return data.access_token;
+      }
+      console.warn('[TikTok] Refresh token failed, falling back to TIKTOK_ACCESS_TOKEN:', data.error_description || data.error);
+    } catch (err) {
+      console.warn('[TikTok] Refresh error:', err instanceof Error ? err.message : err);
+    }
+  }
+  return fallbackToken;
+}
+
 async function publishVideoToTikTok(accessToken, videoPath, caption) {
   const buffer = fs.readFileSync(videoPath);
   const videoSize = buffer.length;
@@ -344,13 +377,13 @@ async function main() {
     console.warn('[Facebook] Bỏ qua vì thiếu FB_PAGE_ID hoặc FB_PAGE_ACCESS_TOKEN.');
   }
 
-  // 2. TikTok Content Posting API (optional until TIKTOK_ACCESS_TOKEN is configured)
-  const tiktokToken = process.env.TIKTOK_ACCESS_TOKEN?.trim();
+  // 2. TikTok Content Posting API (auto-refreshes 24h token when TIKTOK_REFRESH_TOKEN is configured)
+  const tiktokToken = await resolveFreshTikTokToken();
   if (tiktokToken) {
     const tkRes = await publishVideoToTikTok(tiktokToken, videoPath, caption);
     console.log(`[TikTok] Đăng Video thành công (${tkRes.mode})! Publish ID: ${tkRes.publishId}`);
   } else {
-    console.log('[TikTok] Chưa cấu hình secret TIKTOK_ACCESS_TOKEN — đã bỏ qua TikTok (chỉ đăng Facebook).');
+    console.log('[TikTok] Chưa cấu hình TIKTOK_ACCESS_TOKEN / TIKTOK_REFRESH_TOKEN — đã bỏ qua TikTok.');
   }
 }
 

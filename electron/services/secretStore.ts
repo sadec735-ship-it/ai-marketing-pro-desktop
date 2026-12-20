@@ -2,7 +2,13 @@ import { app, safeStorage } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type SecretKeyName = 'gemini_api_key' | 'facebook_access_token' | 'tiktok_access_token';
+export type SecretKeyName =
+  | 'gemini_api_key'
+  | 'facebook_access_token'
+  | 'tiktok_access_token'
+  | 'tiktok_refresh_token'
+  | 'tiktok_client_key'
+  | 'tiktok_client_secret';
 
 interface EncryptedSecretFile {
   encrypted: boolean;

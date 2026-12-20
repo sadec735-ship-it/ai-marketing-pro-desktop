@@ -13,6 +13,38 @@ export class TikTokService {
     private secretStore: SecretStore
   ) {}
 
+  public async refreshAccessToken(): Promise<string | null> {
+    const refreshToken = this.secretStore.getSecret('tiktok_refresh_token');
+    const clientKey = this.secretStore.getSecret('tiktok_client_key');
+    const clientSecret = this.secretStore.getSecret('tiktok_client_secret');
+    if (!refreshToken || !clientKey || !clientSecret) return null;
+
+    try {
+      const params = new URLSearchParams();
+      params.set('client_key', clientKey);
+      params.set('client_secret', clientSecret);
+      params.set('grant_type', 'refresh_token');
+      params.set('refresh_token', refreshToken);
+
+      const res = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString(),
+      });
+      const data = (await res.json()) as { access_token?: string; refresh_token?: string };
+      if (!res.ok || !data.access_token) return null;
+
+      this.secretStore.setSecret('tiktok_access_token', data.access_token);
+      if (data.refresh_token) {
+        this.secretStore.setSecret('tiktok_refresh_token', data.refresh_token);
+      }
+      this.db.logActivity('Tự động gia hạn Token TikTok', 'Đã làm mới TikTok Access Token thành công bằng Refresh Token.', 'system', 'info');
+      return data.access_token;
+    } catch {
+      return null;
+    }
+  }
+
   public async testConnection(): Promise<TestFacebookResult> {
     const settings = this.db.getSettings();
 
@@ -44,15 +76,26 @@ export class TikTokService {
       };
     }
 
-    try {
+    const fetchUserInfo = async (tok: string) => {
       const res = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name', {
         method: 'GET',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${tok}` },
       });
       const data = (await res.json()) as {
         data?: { user?: { display_name?: string; open_id?: string } };
         error?: { code?: string; message?: string };
       };
+      return { res, data };
+    };
+
+    try {
+      let { res, data } = await fetchUserInfo(token);
+      if ((!res.ok || (data.error && data.error.code !== 'ok')) && /token|unauthorized|401/i.test(`${data.error?.code} ${data.error?.message} ${res.status}`)) {
+        const refreshed = await this.refreshAccessToken();
+        if (refreshed) {
+          ({ res, data } = await fetchUserInfo(refreshed));
+        }
+      }
 
       if (!res.ok || (data.error && data.error.code !== 'ok')) {
         const errMsg = data.error?.message || `HTTP ${res.status}`;
@@ -138,18 +181,29 @@ export class TikTokService {
             },
           };
 
-      const initRes = await fetch(initUrl, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
-        body: JSON.stringify(initBody),
-      });
-      const initData = (await initRes.json()) as {
-        data?: { upload_url?: string; publish_id?: string };
-        error?: { code?: string; message?: string };
+      const doInit = async (tok: string) => {
+        const initRes = await fetch(initUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${tok}`,
+            'Content-Type': 'application/json; charset=UTF-8',
+          },
+          body: JSON.stringify(initBody),
+        });
+        const initData = (await initRes.json()) as {
+          data?: { upload_url?: string; publish_id?: string };
+          error?: { code?: string; message?: string };
+        };
+        return { initRes, initData };
       };
+
+      let { initRes, initData } = await doInit(token);
+      if ((!initRes.ok || (initData.error && initData.error.code !== 'ok')) && /token|unauthorized|401/i.test(`${initData.error?.code} ${initData.error?.message} ${initRes.status}`)) {
+        const refreshed = await this.refreshAccessToken();
+        if (refreshed) {
+          ({ initRes, initData } = await doInit(refreshed));
+        }
+      }
 
       if (!initRes.ok || (initData.error && initData.error.code !== 'ok')) {
         const errMsg = initData.error?.message || `HTTP ${initRes.status}`;
@@ -194,7 +248,7 @@ export class TikTokService {
   public async oauthLogin(
     clientKey: string,
     clientSecret: string
-  ): Promise<{ ok: boolean; accessToken?: string; message: string }> {
+  ): Promise<{ ok: boolean; accessToken?: string; refreshToken?: string; message: string }> {
     const key = clientKey.trim();
     const secret = clientSecret.trim();
     if (!key || !secret) {
@@ -208,7 +262,7 @@ export class TikTokService {
 
     return new Promise((resolve) => {
       let settled = false;
-      const finish = (result: { ok: boolean; accessToken?: string; message: string }) => {
+      const finish = (result: { ok: boolean; accessToken?: string; refreshToken?: string; message: string }) => {
         if (settled) return;
         settled = true;
         clearTimeout(timeout);
@@ -249,6 +303,7 @@ export class TikTokService {
           });
           const tokenData = (await tokenRes.json()) as {
             access_token?: string;
+            refresh_token?: string;
             error_description?: string;
             error?: string;
           };
@@ -262,18 +317,29 @@ export class TikTokService {
           }
 
           this.secretStore.setSecret('tiktok_access_token', tokenData.access_token);
+          this.secretStore.setSecret('tiktok_client_key', key);
+          this.secretStore.setSecret('tiktok_client_secret', secret);
+          if (tokenData.refresh_token) {
+            this.secretStore.setSecret('tiktok_refresh_token', tokenData.refresh_token);
+          }
           this.db.setSetting('tiktokMode', 'live');
           this.db.setSetting('tiktokConnected', 'true');
-          this.db.logActivity('Đăng nhập OAuth TikTok thành công', 'Đã tự động lưu TikTok Access Token (mã hóa DPAPI).', 'system', 'success');
+          this.db.logActivity(
+            'Đăng nhập OAuth TikTok thành công',
+            'Đã lưu Access Token + Refresh Token (tự động gia hạn vĩnh viễn, mã hóa DPAPI).',
+            'system',
+            'success'
+          );
 
           res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
           res.end(
-            '<div style="font-family:sans-serif;text-align:center;padding:48px"><h1>✅ Kết nối TikTok thành công!</h1><p>Bạn có thể đóng tab trình duyệt này và quay lại ứng dụng AI Marketing Pro.</p></div>'
+            '<div style="font-family:sans-serif;text-align:center;padding:48px"><h1>✅ Kết nối TikTok thành công!</h1><p>Đã kích hoạt tự động gia hạn Token (Refresh Token). Bạn có thể đóng tab này.</p></div>'
           );
           finish({
             ok: true,
             accessToken: tokenData.access_token,
-            message: 'Đăng nhập TikTok thành công! Đã tự động lưu Access Token và bật chế độ Live.',
+            refreshToken: tokenData.refresh_token,
+            message: 'Đăng nhập TikTok thành công! Đã lưu Access Token + Refresh Token tự động gia hạn.',
           });
         } catch (err) {
           const msg = err instanceof Error ? err.message : 'Lỗi xử lý OAuth TikTok';
