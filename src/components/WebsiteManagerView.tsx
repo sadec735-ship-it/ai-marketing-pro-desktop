@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Copy,
   ExternalLink,
+  Film,
   Globe,
   ImagePlus,
   Loader2,
@@ -27,6 +28,7 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
   const [assets, setAssets] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [pickingVideo, setPickingVideo] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -90,6 +92,34 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
       updateGalleryItem(idx, { image: res.imagePath });
       setAssets((prev) => (prev.includes(res.imagePath!) ? prev : [...prev, res.imagePath!]));
       if (res.message) onNotify(res.message);
+    }
+  };
+
+  const updateVideo = (patch: Partial<NonNullable<WebsiteConfig['video']>>) => {
+    setConfig((prev) => {
+      if (!prev) return prev;
+      const base = prev.video ?? {
+        enabled: false,
+        title: 'Quy Trình Gói & Hấp Bánh Giò Nóng Tại Bếp',
+        subtitle: 'Gói tay lá chuối tươi, nhân thịt băm nấm mèo xào nóng hổi, hấp mới mỗi ngày!',
+        url: '',
+        poster: './assets/banh-gio-10.webp',
+      };
+      return { ...prev, video: { ...base, ...patch } };
+    });
+  };
+
+  const handlePickVideo = async () => {
+    setPickingVideo(true);
+    try {
+      const api = getDesktopApi();
+      const res = await api.website.pickVideo();
+      if (res.ok && res.videoPath) {
+        updateVideo({ url: res.videoPath, enabled: true });
+        if (res.message) onNotify(res.message);
+      }
+    } finally {
+      setPickingVideo(false);
     }
   };
 
@@ -249,6 +279,73 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
               onChange={(e) => setConfig({ ...config, shippingNote: e.target.value })}
               className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* Process Video Editor */}
+      <section className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+              <Film className="w-4 h-4 text-amber-400" />
+              Video Quy Trình Làm Bánh (hiển thị trực tiếp trên Website)
+            </h2>
+            <p className="text-[11px] text-zinc-400 mt-0.5">
+              Chọn video .mp4/.mov từ máy tính (App tự nén nhẹ ~3–6 MB, không làm chậm web) hoặc dán link YouTube / YouTube Shorts.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(config.video?.enabled)}
+              onChange={(e) => updateVideo({ enabled: e.target.checked })}
+              className="w-4 h-4 accent-emerald-500"
+            />
+            <span>Bật hiển thị trên Web</span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] text-zinc-400 mb-1">Tiêu đề mục Video</label>
+            <input
+              type="text"
+              value={config.video?.title ?? 'Quy Trình Gói & Hấp Bánh Giò Nóng Tại Bếp'}
+              onChange={(e) => updateVideo({ title: e.target.value })}
+              className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-zinc-400 mb-1">Mô tả ngắn</label>
+            <input
+              type="text"
+              value={config.video?.subtitle ?? 'Gói tay lá chuối tươi, nhân thịt băm nấm mèo xào nóng hổi, hấp mới mỗi ngày!'}
+              onChange={(e) => updateVideo({ subtitle: e.target.value })}
+              className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] text-zinc-400 mb-1">File Video hoặc Link YouTube / YouTube Shorts</label>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={config.video?.url ?? ''}
+              onChange={(e) => updateVideo({ url: e.target.value })}
+              placeholder="Bấm 'Chọn video từ máy' hoặc dán link https://youtube.com/shorts/..."
+              className="flex-1 min-w-[220px] bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-emerald-300 font-mono"
+            />
+            <button
+              type="button"
+              disabled={pickingVideo}
+              onClick={() => void handlePickVideo()}
+              className="px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              {pickingVideo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Film className="w-3.5 h-3.5" />}
+              {pickingVideo ? 'Đang nén video...' : 'Chọn video từ máy'}
+            </button>
           </div>
         </div>
       </section>

@@ -63,6 +63,7 @@ const desktopApi: DesktopApi = {
     getConfig: () => ipcRenderer.invoke('website:getConfig'),
     saveAndPublish: (config) => ipcRenderer.invoke('website:saveAndPublish', config),
     pickImage: () => ipcRenderer.invoke('website:pickImage'),
+    pickVideo: () => ipcRenderer.invoke('website:pickVideo'),
     openLive: () => ipcRenderer.invoke('website:openLive'),
     copyUrl: () => ipcRenderer.invoke('website:copyUrl'),
   },

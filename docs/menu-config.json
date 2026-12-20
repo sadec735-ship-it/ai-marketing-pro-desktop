@@ -75,5 +75,12 @@
       "image": "./assets/banh-gio-11.webp",
       "caption": "Bữa xế chiều ấm bụng cùng Bánh Giò Nóng & tương ớt nhà làm"
     }
-  ]
+  ],
+  "video": {
+    "enabled": false,
+    "title": "Quy Trình Gói & Hấp Bánh Giò Nóng Tại Bếp",
+    "subtitle": "Gói tay lá chuối tươi, nhân thịt băm nấm mèo xào nóng hổi, hấp mới mỗi ngày — sạch sẽ chuẩn nhà làm!",
+    "url": "",
+    "poster": "./assets/banh-gio-10.webp"
+  }
 }

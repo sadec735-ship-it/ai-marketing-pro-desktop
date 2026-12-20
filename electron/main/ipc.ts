@@ -530,6 +530,77 @@ export function registerIpcHandlers(deps: {
     };
   });
 
+  ipcMain.handle('website:pickVideo', async () => {
+    const win = getMainWindow();
+    const openOptions: Electron.OpenDialogOptions = {
+      title: 'Chọn video quy trình làm bánh (MP4 / MOV)',
+      properties: ['openFile'],
+      filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'webm', 'm4v'] }],
+    };
+    const res = win
+      ? await dialog.showOpenDialog(win, openOptions)
+      : await dialog.showOpenDialog(openOptions);
+
+    if (res.canceled || res.filePaths.length === 0) {
+      return { ok: false, message: 'Đã hủy chọn video.' };
+    }
+
+    const srcFile = res.filePaths[0];
+    const { repoRoot } = resolveMenuConfigPath();
+    const assetsDir = path.join(repoRoot, 'docs', 'assets');
+    if (!fs.existsSync(assetsDir)) {
+      fs.mkdirSync(assetsDir, { recursive: true });
+    }
+
+    const fileName = `video-quy-trinh-${Date.now().toString().slice(-4)}.mp4`;
+    const destPath = path.join(assetsDir, fileName);
+
+    try {
+      await execFileAsync(
+        'ffmpeg',
+        [
+          '-y',
+          '-loglevel',
+          'error',
+          '-i',
+          srcFile,
+          '-vf',
+          "scale='min(720,iw)':-2",
+          '-c:v',
+          'libx264',
+          '-preset',
+          'fast',
+          '-crf',
+          '28',
+          '-pix_fmt',
+          'yuv420p',
+          '-c:a',
+          'aac',
+          '-b:a',
+          '96k',
+          '-movflags',
+          '+faststart',
+          destPath,
+        ],
+        { timeout: 180_000 }
+      );
+      if (!fs.existsSync(destPath) || fs.statSync(destPath).size < 1000) {
+        throw new Error('Video nén bị rỗng');
+      }
+    } catch {
+      fs.copyFileSync(srcFile, destPath);
+    }
+
+    const sizeMb = (fs.statSync(destPath).size / (1024 * 1024)).toFixed(2);
+    return {
+      ok: true,
+      videoPath: `./assets/${fileName}`,
+      fileName,
+      sizeMb,
+      message: `Đã nén video "${fileName}" (${sizeMb} MB)! Bấm "Lưu & Cập nhật lên Web" để phát trên banhgionhalam.com.`,
+    };
+  });
+
   ipcMain.handle('website:saveAndPublish', async (_event, rawConfig: unknown) => {
     const schema = z.object({
       brandName: z.string().min(1),
@@ -561,6 +632,15 @@ export function registerIpcHandlers(deps: {
             caption: z.string(),
           })
         )
+        .optional(),
+      video: z
+        .object({
+          enabled: z.boolean(),
+          title: z.string(),
+          subtitle: z.string(),
+          url: z.string(),
+          poster: z.string(),
+        })
         .optional(),
     });
     const config = schema.parse(rawConfig);

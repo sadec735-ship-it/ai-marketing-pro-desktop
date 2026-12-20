@@ -110,6 +110,14 @@ export interface WebsiteGalleryItem {
   caption: string;
 }
 
+export interface WebsiteVideoConfig {
+  enabled: boolean;
+  title: string;
+  subtitle: string;
+  url: string;
+  poster: string;
+}
+
 export interface WebsiteConfig {
   brandName: string;
   tagline: string;
@@ -124,6 +132,7 @@ export interface WebsiteConfig {
   promoBanner: string;
   items: WebsiteMenuItem[];
   gallery?: WebsiteGalleryItem[];
+  video?: WebsiteVideoConfig;
 }
 
 export interface TargetGroup {
@@ -362,6 +371,7 @@ export interface DesktopApi {
     getConfig: () => Promise<{ config: WebsiteConfig; liveUrl: string; assets: string[] }>;
     saveAndPublish: (config: WebsiteConfig) => Promise<{ ok: boolean; message: string; liveUrl: string }>;
     pickImage: () => Promise<{ ok: boolean; imagePath?: string; fileName?: string; message?: string }>;
+    pickVideo: () => Promise<{ ok: boolean; videoPath?: string; fileName?: string; sizeMb?: string; message?: string }>;
     openLive: () => Promise<{ ok: boolean }>;
     copyUrl: () => Promise<{ ok: boolean; url: string }>;
   };
