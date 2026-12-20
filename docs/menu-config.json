@@ -21,27 +21,35 @@
     },
     {
       "id": "banh-gio-dac-biet",
-      "name": "Bánh Giò Đặc Biệt (Thêm Chả Lụa)",
-      "price": 25000,
-      "badge": "No căng bụng",
-      "description": "Bánh giò nóng 2 trứng cút ăn kèm chả lụa dai ngon + tương ớt nhà làm, cực kỳ hợp bữa sáng hoặc xế chiều.",
+      "name": "Bánh Giò Chay",
+      "price": 1500,
+      "badge": "Dành cho người ăn kiêng",
+      "description": "\nNhân nấm mèo + củ sắn rất hợp làm bánh giò chay. Vị giòn ngọt tự nhiên của củ sắn kết hợp với nấm mèo dai giòn, ăn không bị ngán.",
       "image": "./assets/banh-gio-8.jpg"
     },
     {
       "id": "combo-5-banh",
       "name": "Combo 5 Bánh Giò Nóng (Freeship)",
-      "price": 95000,
+      "price": 100000,
       "badge": "Tiết kiệm + Freeship",
       "description": "5 chiếc Bánh Giò Nóng 2 trứng cút giao nóng hổi tận cửa, miễn phí giao hàng nội ô TP. Sa Đéc.",
       "image": "./assets/banh-gio-10.jpg"
     },
     {
       "id": "combo-10-banh",
-      "name": "Combo 10 Bánh Văn Phòng / Gia Đình",
-      "price": 185000,
+      "name": "Combo 10 Bánh Mặn / Gia Đình",
+      "price": 200000,
       "badge": "Ưu đãi nhóm",
       "description": "10 chiếc Bánh Giò Nóng gói lá chuối tươi giữ nhiệt cực lâu, tặng thêm tương ớt + Freeship tận nơi.",
       "image": "./assets/banh-gio-11.jpg"
+    },
+    {
+      "id": "mon-35530",
+      "name": "Món bánh mới",
+      "price": 20000,
+      "badge": "Mới",
+      "description": "Bánh giò nóng thủ công gói lá chuối tươi...",
+      "image": "./assets/banh-gio-1.jpg"
     }
   ]
 }
