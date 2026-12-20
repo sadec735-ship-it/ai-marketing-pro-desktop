@@ -180,11 +180,15 @@ async function main() {
 
   const generated = await generatePostWithGemini(geminiKey, config, item);
   const phone = (process.env.BRAND_PHONE || config.brandPhone || '').trim();
+  const websiteUrl = 'https://banhgionhalam.com';
   const normPhone = phone.replace(/[\s.-]/g, '');
   const hasPhone = normPhone && generated.body.replace(/[\s.-]/g, '').includes(normPhone);
-  const bodyWithPhone =
+  let finalBody =
     phone && !hasPhone ? `${generated.body.trim()}\n\n📞 Hotline / Zalo đặt bánh nhanh: ${phone}` : generated.body.trim();
-  const fullMessage = [bodyWithPhone, generated.hashtags.trim()].filter(Boolean).join('\n\n');
+  if (!finalBody.includes('banhgionhalam.com')) {
+    finalBody = `${finalBody}\n🌐 Xem thực đơn & Đặt bánh online: ${websiteUrl}`;
+  }
+  const fullMessage = [finalBody, generated.hashtags.trim()].filter(Boolean).join('\n\n');
 
   console.log(`\n=== BÀI VIẾT AI SINH RA (${generated.model}) ===\n${fullMessage}\n====================================\n`);
 

@@ -155,7 +155,7 @@ async function generateScriptAndCaption(apiKey, config, customTopic) {
     `Hotline / Zalo đặt bánh BẮT BUỘC: ${phone}.`,
     'Trả về đúng định dạng JSON hợp lệ (không bọc markdown ```) gồm 2 trường:',
     `1. "voiceover": Lời đọc thuyết minh tiếng Việt DÀI, CUỐN HÚT khoảng 105-130 từ (~35-42 giây đọc tự nhiên), giọng review đồ ăn ấm áp, kể chi tiết từng cảm giác: mở xửng hấp nghi ngút khói, bóc lớp lá chuối xanh thơm lừng, vỏ bánh bột gạo đánh tay mềm mướt không cứng, xẻ đôi lộ nhân thịt băm tươi xào nấm mèo giòn sần sật và 2 quả trứng cút béo bùi, cam kết 3 KHÔNG (không chất bảo quản, không hàn the, không phẩm màu), và kết thúc bằng lời mời gọi đặt hàng đọc rõ số hotline ${spacedPhone}. KHÔNG chứa emoji, KHÔNG chứa dấu gạch đầu dòng hay hashtag trong voiceover.`,
-    `2. "caption": Bài đăng kèm video Facebook Reels & TikTok chuẩn bố cục có gạch đầu dòng rõ ràng, kết thúc bằng "Hotline / Zalo đặt hàng: ${phone}" và bộ hashtag #BanhGioNong #BanhNhaLam #BanhGioThuCong #Reels #TikTokFood.`,
+    `2. "caption": Bài đăng kèm video Facebook Reels & TikTok chuẩn bố cục có gạch đầu dòng rõ ràng, kết thúc bằng:\n"Hotline / Zalo đặt hàng: ${phone}"\n"Đặt bánh online: https://banhgionhalam.com"\nvà bộ hashtag #BanhGioNong #BanhNhaLam #BanhGioThuCong #Reels #TikTokFood.`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -202,9 +202,13 @@ async function generateScriptAndCaption(apiKey, config, customTopic) {
     caption = `🥟 BÁNH GIÒ NÓNG NHÀ LÀM — GÓI LÁ CHUỐI TƯƠI, NHÂN THỊT NẤM & 2 TRỨNG CÚT!\nVừa bóc lá đã thơm nghi ngút khói, vỏ mềm mịn tan nhẹ trong miệng.\n#BanhGioNong #BanhNhaLam #Reels #TikTokFood`;
   }
 
+  const websiteUrl = 'https://banhgionhalam.com';
   const normPhone = phone.replace(/[\s.-]/g, '');
   if (phone && !caption.replace(/[\s.-]/g, '').includes(normPhone)) {
     caption = `${caption}\n📞 Hotline / Zalo đặt bánh nhanh: ${phone}`;
+  }
+  if (!caption.includes('banhgionhalam.com')) {
+    caption = `${caption}\n🌐 Đặt bánh online: ${websiteUrl}`;
   }
   return { voiceover, caption };
 }
