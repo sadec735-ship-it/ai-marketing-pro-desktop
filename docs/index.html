@@ -551,7 +551,10 @@
         <button type="button" onclick="closeOrderModal()" style="border:1px solid #4c1d28;background:#1c0c10;color:#fffbeb;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">✕</button>
       </div>
       <div class="modal-hint" id="modalHint">
-        Đơn hàng đầy đủ (tên bánh, số lượng, giá tiền &amp; thời gian đặt) đã được <strong>copy sẵn</strong>. Bạn chỉ cần bấm nút bên dưới để mở Zalo, rồi bấm <strong>Dán (Paste) → Gửi</strong> cho bếp nhé!
+        <div style="font-weight:700; margin-bottom:6px;">📌 3 bước gửi đơn cực dễ (đã tự copy sẵn):</div>
+        <div>1️⃣ Bấm nút <strong>"Mở Zalo &amp; Dán Gửi"</strong> bên dưới.</div>
+        <div>2️⃣ Chạm vào ô <strong>Tin nhắn</strong> → bấm thẳng vào thanh <span style="display:inline-block;background:#3f3f46;color:#fff;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;">📋 🥟 ĐƠN ĐẶT BÁNH — Bánh Nhà Làm...</span> hiện ngay trên bàn phím <em>(hoặc chạm giữ ô Tin nhắn → chọn <strong>Dán</strong>)</em>.</div>
+        <div>3️⃣ Bấm <strong>Gửi (➤)</strong> để bếp giao bánh nóng ngay!</div>
       </div>
       <textarea id="orderPreviewText" class="modal-preview" rows="10" readonly></textarea>
       <div class="modal-actions">
@@ -808,14 +811,22 @@
       copyTextReliably(message);
 
       if (channel === 'zalo') {
-        title.textContent = '✅ Đã tạo & copy đơn gửi Zalo!';
-        hint.innerHTML = 'Đơn hàng đã có đủ <strong>tên bánh, số lượng, giá tiền &amp; thời gian đặt</strong> và đã được <strong>tự động sao chép</strong>. Bấm nút bên dưới để mở Zalo của bếp, rồi bấm <strong>Dán (Paste) → Gửi</strong> nhé!';
+        title.textContent = '✅ Đã tạo & copy sẵn đơn gửi Zalo!';
+        hint.innerHTML =
+          '<div style="font-weight:700; margin-bottom:6px;">📌 3 bước gửi đơn qua Zalo cực dễ:</div>' +
+          '<div>1️⃣ Bấm nút <strong>"💬 Mở Zalo &amp; Dán Gửi"</strong> bên dưới.</div>' +
+          '<div>2️⃣ Chạm vào ô <strong>Tin nhắn</strong> trong Zalo → bấm thẳng vào thanh <span style="display:inline-block;background:#3f3f46;color:#fff;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;">📋 🥟 ĐƠN ĐẶT BÁNH...</span> hiện ngay trên bàn phím <em>(hoặc nhấn giữ ô Tin nhắn → chọn <strong>Dán</strong>)</em>.</div>' +
+          '<div>3️⃣ Bấm nút <strong>Gửi (➤)</strong> là xong!</div>';
         link.href = CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`;
         link.textContent = '💬 Mở Zalo & Dán Gửi';
         link.className = 'btn btn-primary';
       } else {
-        title.textContent = '✅ Đã tạo & copy đơn gửi Messenger!';
-        hint.innerHTML = 'Đơn hàng đã có đủ <strong>tên bánh, số lượng, giá tiền &amp; thời gian đặt</strong> và đã được <strong>tự động sao chép</strong>. Bấm nút bên dưới để mở Messenger, rồi bấm <strong>Dán (Paste) → Gửi</strong> nhé!';
+        title.textContent = '✅ Đã tạo & copy sẵn đơn gửi Messenger!';
+        hint.innerHTML =
+          '<div style="font-weight:700; margin-bottom:6px;">📌 3 bước gửi đơn qua Messenger cực dễ:</div>' +
+          '<div>1️⃣ Bấm nút <strong>"⚡ Mở Messenger &amp; Dán Gửi"</strong> bên dưới.</div>' +
+          '<div>2️⃣ Chạm vào ô <strong>Tin nhắn</strong> → bấm vào thanh <span style="display:inline-block;background:#3f3f46;color:#fff;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;">📋 🥟 ĐƠN ĐẶT BÁNH...</span> hiện trên bàn phím <em>(hoặc nhấn giữ ô Tin nhắn → chọn <strong>Dán</strong>)</em>.</div>' +
+          '<div>3️⃣ Bấm nút <strong>Gửi (➤)</strong> là xong!</div>';
         link.href = CONFIG.messengerUrl || 'https://m.me/1879155952414011';
         link.textContent = '⚡ Mở Messenger & Dán Gửi';
         link.className = 'btn btn-gold';
