@@ -2,9 +2,9 @@ name: Video AI Autopilot 24/7 (Facebook & TikTok)
 
 on:
   schedule:
-    # 11:00 trưa VN (04:00 UTC) và 19:00 tối VN (12:00 UTC) mỗi ngày
-    - cron: '0 4 * * *'
-    - cron: '0 12 * * *'
+    # 11:13 trưa VN (04:13 UTC) và 19:13 tối VN (12:13 UTC) mỗi ngày (phút lẻ tránh kẹt giờ tròn :00 của GitHub)
+    - cron: '13 4 * * *'
+    - cron: '13 12 * * *'
   workflow_dispatch:
     inputs:
       custom_topic:

@@ -2,13 +2,13 @@ name: Facebook AI Autopilot 24/7
 
 on:
   schedule:
-    # 5 khung giờ vàng giờ Việt Nam (UTC+7) mỗi ngày cho Bánh Giò Nóng:
-    # 07:00 sáng (00:00 UTC) | 10:30 sáng (03:30 UTC) | 14:30 chiều (07:30 UTC) | 17:30 chiều (10:30 UTC) | 20:30 tối (13:30 UTC)
-    - cron: '0 0 * * *'
-    - cron: '30 3 * * *'
-    - cron: '30 7 * * *'
-    - cron: '30 10 * * *'
-    - cron: '30 13 * * *'
+    # 5 khung giờ vàng giờ Việt Nam (UTC+7) mỗi ngày (dùng phút lẻ để tránh kẹt hàng đợi GitHub :00):
+    # 07:07 sáng (00:07 UTC) | 10:33 sáng (03:33 UTC) | 14:27 chiều (07:27 UTC) | 17:33 chiều (10:33 UTC) | 20:27 tối (13:27 UTC)
+    - cron: '7 0 * * *'
+    - cron: '33 3 * * *'
+    - cron: '27 7 * * *'
+    - cron: '33 10 * * *'
+    - cron: '27 13 * * *'
   workflow_dispatch:
     inputs:
       custom_topic:
