@@ -14,38 +14,57 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fdfaf5;
-      --surface: #ffffff;
-      --leaf: #1b5e3a;
-      --leaf-dark: #134429;
-      --leaf-soft: #e9f5ee;
+      --bg: #1c0c10;
+      --surface: #2b141a;
+      --leaf: #dc2626;
+      --leaf-dark: #fbbf24;
+      --leaf-soft: #271a0c;
       --gold: #d97706;
-      --gold-soft: #fef3c7;
-      --text: #1c1917;
-      --muted: #57534e;
-      --border: #e7e5e4;
-      --shadow: 0 10px 30px rgba(28, 25, 23, 0.08);
+      --gold-soft: #451a03;
+      --text: #fffbeb;
+      --muted: #e7d5d8;
+      --border: #4c1d28;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.16), transparent 45%), var(--bg);
       color: var(--text);
       line-height: 1.6;
       padding-bottom: 92px;
+      position: relative;
+      overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; position: relative; z-index: 2; }
+
+    /* Gentle Christmas Snow */
+    @keyframes snowFall {
+      0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
+      10% { opacity: 0.75; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(105vh) translateX(22px); opacity: 0; }
+    }
+    .snow-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .snow-flake {
+      position: absolute; top: -10vh; color: rgba(255, 251, 235, 0.75);
+      user-select: none; animation: snowFall linear infinite;
+    }
 
     /* Promo Bar */
     .promo-bar {
-      background: linear-gradient(90deg, var(--leaf-dark), var(--leaf));
+      background: linear-gradient(90deg, #991b1b, #d97706, #991b1b);
       color: #fff;
       text-align: center;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       padding: 9px 14px;
+      position: relative;
+      z-index: 45;
     }
 
     /* Sticky Header */
@@ -53,7 +72,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(253, 250, 245, 0.92);
+      background: rgba(28, 12, 16, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -67,7 +86,7 @@
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand img {
       width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--leaf);
+      border: 2px solid var(--leaf-dark);
     }
     .brand-title { font-weight: 800; font-size: 17px; color: var(--leaf-dark); line-height: 1.15; }
     .brand-sub { font-size: 12px; color: var(--muted); }
@@ -81,19 +100,19 @@
     .btn:active { transform: scale(0.98); }
     .btn-primary {
       background: var(--leaf); color: #fff;
-      box-shadow: 0 6px 18px rgba(27, 94, 58, 0.28);
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
     }
-    .btn-primary:hover { background: var(--leaf-dark); }
+    .btn-primary:hover { background: #b91c1c; }
     .btn-gold {
       background: var(--gold); color: #fff;
-      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.28);
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32);
     }
     .btn-gold:hover { background: #b45309; }
     .btn-outline {
-      background: #fff; color: var(--leaf-dark);
-      border: 1.5px solid var(--leaf);
+      background: rgba(251, 191, 36, 0.08); color: var(--leaf-dark);
+      border: 1.5px solid var(--leaf-dark);
     }
-    .btn-outline:hover { background: var(--leaf-soft); }
+    .btn-outline:hover { background: rgba(251, 191, 36, 0.18); }
 
     /* Hero */
     .hero {
@@ -105,7 +124,8 @@
     }
     .hero-badge {
       display: inline-flex; align-items: center; gap: 6px;
-      background: var(--gold-soft); color: #92400e;
+      background: var(--gold-soft); color: #fcd34d;
+      border: 1px solid #78350f;
       font-size: 12.5px; font-weight: 700;
       padding: 6px 12px; border-radius: 999px; margin-bottom: 14px;
     }
@@ -114,7 +134,7 @@
       line-height: 1.18; font-weight: 800; color: var(--text);
       margin-bottom: 14px;
     }
-    .hero h1 span { color: var(--leaf); }
+    .hero h1 span { color: var(--leaf-dark); }
     .hero p { font-size: 15.5px; color: var(--muted); margin-bottom: 20px; }
     .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
     .hero-trust {
@@ -122,23 +142,23 @@
     }
     .trust-pill {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; font-size: 12.5px;
+      border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: var(--muted);
     }
     .trust-pill strong { display: block; color: var(--leaf-dark); font-size: 13.5px; }
     .hero-media { position: relative; }
     .hero-img {
       width: 100%; aspect-ratio: 4/3; object-fit: cover;
       border-radius: 22px; box-shadow: var(--shadow);
-      border: 4px solid #fff;
+      border: 3px solid var(--leaf-dark);
     }
     .hero-float {
       position: absolute; bottom: -14px; left: 16px; right: 16px;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(43, 20, 26, 0.96);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 14px; padding: 11px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: var(--shadow); font-size: 13px;
+      box-shadow: var(--shadow); font-size: 13px; color: var(--text);
     }
 
     /* Section */
@@ -159,15 +179,15 @@
       border-radius: 18px;
       overflow: hidden;
       display: flex; flex-direction: column;
-      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.04);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-    .card-img-wrap { position: relative; aspect-ratio: 4/3; overflow: hidden; background: #f5f5f4; }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #7f1d1d; }
+    .card-img-wrap { position: relative; aspect-ratio: 4/3; overflow: hidden; background: #1c0c10; }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .card-badge {
       position: absolute; top: 10px; left: 10px;
-      background: rgba(19, 68, 41, 0.92); color: #fff;
+      background: rgba(220, 38, 38, 0.94); color: #fff;
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
     }
     .card-body { padding: 15px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
@@ -177,11 +197,11 @@
       display: flex; align-items: center; justify-content: space-between;
       margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--border);
     }
-    .price { font-size: 18px; font-weight: 800; color: var(--gold); }
+    .price { font-size: 18px; font-weight: 800; color: var(--leaf-dark); }
     .qty-control { display: inline-flex; align-items: center; gap: 8px; }
     .qty-btn {
       width: 32px; height: 32px; border-radius: 9px;
-      border: 1.5px solid var(--leaf); background: #fff; color: var(--leaf-dark);
+      border: 1.5px solid var(--leaf); background: #1c0c10; color: var(--text);
       font-weight: 800; font-size: 16px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
     }
@@ -191,7 +211,7 @@
     /* Order Form Section */
     .order-box {
       background: var(--surface);
-      border: 1.5px solid #d1fae5;
+      border: 1.5px solid #7f1d1d;
       border-radius: 22px;
       padding: 24px;
       box-shadow: var(--shadow);
@@ -201,13 +221,14 @@
     }
     .order-summary {
       background: var(--leaf-soft);
+      border: 1px solid #78350f;
       border-radius: 16px;
       padding: 18px;
       display: flex; flex-direction: column; gap: 10px;
     }
     .summary-row {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 14px; padding-bottom: 8px; border-bottom: 1px dashed rgba(27, 94, 58, 0.2);
+      font-size: 14px; padding-bottom: 8px; border-bottom: 1px dashed rgba(251, 191, 36, 0.25);
     }
     .summary-total {
       display: flex; justify-content: space-between; align-items: center;
@@ -218,9 +239,10 @@
     .field input, .field textarea {
       width: 100%; font-family: inherit; font-size: 14px;
       padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--border);
-      background: #fff; outline: none;
+      background: #1c0c10; color: var(--text); outline: none;
     }
-    .field input:focus, .field textarea:focus { border-color: var(--leaf); }
+    .field input::placeholder, .field textarea::placeholder { color: #a89095; }
+    .field input:focus, .field textarea:focus { border-color: var(--leaf-dark); }
     .order-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 
     /* Gallery */
@@ -229,7 +251,7 @@
     }
     .gallery-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,0.25);
       display: flex; flex-direction: column;
     }
     .gallery-card img {
@@ -245,51 +267,56 @@
       padding: 28px 0 20px;
       font-size: 13.5px;
       color: var(--muted);
+      position: relative;
+      z-index: 2;
     }
     .footer-inner {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
     }
     .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .footer-links a:hover { color: var(--leaf); text-decoration: underline; }
+    .footer-links a:hover { color: var(--leaf-dark); text-decoration: underline; }
 
     /* Floating Cart Bar */
     .floating-bar {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
       width: min(640px, calc(100% - 24px));
-      background: var(--leaf-dark); color: #fff;
+      background: linear-gradient(90deg, #991b1b, #b91c1c); color: #fff;
+      border: 1px solid rgba(251, 191, 36, 0.4);
       border-radius: 16px; padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 14px 36px rgba(19, 68, 41, 0.38);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
       z-index: 50;
     }
     .floating-bar.hidden { display: none; }
     .toast {
       position: fixed; top: 80px; right: 18px; z-index: 60;
-      background: #1c1917; color: #fff; padding: 11px 16px; border-radius: 12px;
+      background: #2b141a; color: #fffbeb; border: 1px solid var(--leaf-dark);
+      padding: 11px 16px; border-radius: 12px;
       font-size: 13px; box-shadow: var(--shadow); display: none;
     }
 
     /* Order Confirm Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 80;
-      background: rgba(28, 25, 23, 0.65); backdrop-filter: blur(4px);
+      background: rgba(12, 4, 6, 0.78); backdrop-filter: blur(5px);
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #fff; border-radius: 20px; width: min(480px, 100%);
-      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      background: #2b141a; border: 1.5px solid #7f1d1d; color: var(--text);
+      border-radius: 20px; width: min(480px, 100%);
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
       display: flex; flex-direction: column; gap: 12px;
     }
     .modal-title { font-size: 17px; font-weight: 800; color: var(--leaf-dark); }
     .modal-hint {
-      font-size: 13px; color: var(--leaf-dark); background: var(--leaf-soft);
+      font-size: 13px; color: #fde68a; background: #271a0c; border: 1px solid #78350f;
       padding: 10px 12px; border-radius: 12px; line-height: 1.5;
     }
     .modal-preview {
       width: 100%; font-family: inherit; font-size: 13px; line-height: 1.55;
       padding: 12px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: #fafaf9; color: var(--text); resize: none;
+      background: #1c0c10; color: var(--text); resize: none;
     }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -304,7 +331,18 @@
   </style>
 </head>
 <body>
-  <div class="promo-bar" id="promoBar">🔥 Bếp đang hấp mẻ mới nóng hổi — Đặt Combo 5 bánh Freeship nội ô Sa Đéc!</div>
+  <div class="snow-layer" aria-hidden="true">
+    <span class="snow-flake" style="left:4%;font-size:12px;animation-duration:9s;animation-delay:-1s;">❄</span>
+    <span class="snow-flake" style="left:14%;font-size:15px;animation-duration:11s;animation-delay:-4s;">❄</span>
+    <span class="snow-flake" style="left:26%;font-size:11px;animation-duration:8s;animation-delay:-2s;">❄</span>
+    <span class="snow-flake" style="left:38%;font-size:14px;animation-duration:12s;animation-delay:-6s;">❄</span>
+    <span class="snow-flake" style="left:51%;font-size:12px;animation-duration:10s;animation-delay:-3s;">❄</span>
+    <span class="snow-flake" style="left:64%;font-size:15px;animation-duration:13s;animation-delay:-7s;">❄</span>
+    <span class="snow-flake" style="left:76%;font-size:11px;animation-duration:9s;animation-delay:-5s;">❄</span>
+    <span class="snow-flake" style="left:88%;font-size:14px;animation-duration:11s;animation-delay:-2s;">❄</span>
+    <span class="snow-flake" style="left:94%;font-size:12px;animation-duration:10s;animation-delay:-8s;">❄</span>
+  </div>
+  <div class="promo-bar" id="promoBar">🎄 Giáng Sinh Ấm Áp — Bếp đang hấp mẻ mới nóng hổi · Combo 5 bánh Freeship nội ô Sa Đéc! ❄️</div>
 
   <header>
     <div class="container nav-inner">
@@ -335,7 +373,7 @@
           <a href="#menu" class="btn btn-primary">🛒 Chọn Bánh Đặt Ngay</a>
           <a href="https://zalo.me/0765361431" target="_blank" rel="noopener" id="zaloHeroBtn" class="btn btn-gold">💬 Nhắn Zalo Đặt Nhanh</a>
         </div>
-        <p style="font-size: 12.5px; color: var(--leaf-dark); background: var(--leaf-soft); padding: 8px 12px; border-radius: 10px; margin-top: -10px; margin-bottom: 16px; border: 1px solid #bbf7d0;">
+        <p style="font-size: 12.5px; color: #fde68a; background: #271a0c; padding: 8px 12px; border-radius: 10px; margin-top: -10px; margin-bottom: 16px; border: 1px solid #78350f;">
           💡 <strong>Mẹo đặt nhanh:</strong> Chọn số lượng bánh ở <strong>Thực Đơn</strong> bên dưới → bấm <strong>Gửi Đơn Qua Zalo</strong> để web tự copy sẵn đơn, vào Zalo chỉ cần bấm <strong>Dán (Paste) → Gửi</strong> là xong!
         </p>
         <div class="hero-trust">
@@ -406,7 +444,7 @@
             <textarea id="cusNote" rows="2" placeholder="VD: Giao lúc 7h30 sáng, cho nhiều tương ớt..."></textarea>
           </div>
 
-          <div style="font-size: 12.5px; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 11px; padding: 9px 12px; margin-bottom: 10px; line-height: 1.5;">
+          <div style="font-size: 12.5px; color: #fde68a; background: #271a0c; border: 1px solid #78350f; border-radius: 11px; padding: 9px 12px; margin-bottom: 10px; line-height: 1.5;">
             📌 <strong>Lưu ý gửi đơn Zalo / Messenger:</strong> Khi bấm nút bên dưới, đơn hàng (tên bánh, số lượng, giá tiền &amp; giờ đặt) sẽ <strong>tự động sao chép sẵn</strong>. Khi Zalo mở ra, anh/chị chỉ cần chạm vào ô chat → chọn <strong>Dán (Paste) → Gửi</strong> nhé!
           </div>
 
@@ -459,7 +497,7 @@
     <div class="modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div class="modal-title" id="modalTitle">✅ Đã sao chép đơn hàng!</div>
-        <button type="button" onclick="closeOrderModal()" style="border:none;background:#f5f5f4;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">✕</button>
+        <button type="button" onclick="closeOrderModal()" style="border:1px solid #4c1d28;background:#1c0c10;color:#fffbeb;width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">✕</button>
       </div>
       <div class="modal-hint" id="modalHint">
         Đơn hàng đầy đủ (tên bánh, số lượng, giá tiền &amp; thời gian đặt) đã được <strong>copy sẵn</strong>. Bạn chỉ cần bấm nút bên dưới để mở Zalo, rồi bấm <strong>Dán (Paste) → Gửi</strong> cho bếp nhé!
