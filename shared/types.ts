@@ -254,6 +254,7 @@ export interface DesktopApi {
     saveConfig: (input: SaveTikTokConfigInput) => Promise<AppSettings>;
     testConnection: () => Promise<TestFacebookResult>;
     publishVideo: (filePath: string, caption: string) => Promise<PublishResult>;
+    oauthLogin: (clientKey: string, clientSecret: string) => Promise<{ ok: boolean; accessToken?: string; message: string }>;
   };
   settings: {
     get: () => Promise<AppSettings>;

@@ -34,6 +34,7 @@ const desktopApi: DesktopApi = {
     saveConfig: (input) => ipcRenderer.invoke('tiktok:saveConfig', input),
     testConnection: () => ipcRenderer.invoke('tiktok:testConnection'),
     publishVideo: (filePath, caption) => ipcRenderer.invoke('tiktok:publishVideo', filePath, caption),
+    oauthLogin: (clientKey, clientSecret) => ipcRenderer.invoke('tiktok:oauthLogin', clientKey, clientSecret),
   },
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),

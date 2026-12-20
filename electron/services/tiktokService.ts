@@ -1,4 +1,7 @@
+import { shell } from 'electron';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import type { PublishResult, TestFacebookResult } from '../../shared/types';
 import { LocalDatabase } from './database';
@@ -186,5 +189,112 @@ export class TikTokService {
       const msg = err instanceof Error ? err.message : 'Lỗi mạng khi đăng Video TikTok';
       return { ok: false, mode: 'live', message: msg };
     }
+  }
+
+  public async oauthLogin(
+    clientKey: string,
+    clientSecret: string
+  ): Promise<{ ok: boolean; accessToken?: string; message: string }> {
+    const key = clientKey.trim();
+    const secret = clientSecret.trim();
+    if (!key || !secret) {
+      return { ok: false, message: 'Vui lòng nhập đủ Client Key và Client Secret từ TikTok Sandbox/Production.' };
+    }
+
+    const redirectUri = 'http://localhost:3456/callback';
+    const state = crypto.randomBytes(12).toString('hex');
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (result: { ok: boolean; accessToken?: string; message: string }) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        server.close();
+        resolve(result);
+      };
+
+      const server = http.createServer(async (req, res) => {
+        try {
+          const urlObj = new URL(req.url || '/', 'http://localhost:3456');
+          if (urlObj.pathname !== '/callback') {
+            res.writeHead(404);
+            res.end('Not found');
+            return;
+          }
+
+          const code = urlObj.searchParams.get('code');
+          const errParam = urlObj.searchParams.get('error_description') || urlObj.searchParams.get('error');
+          if (errParam || !code) {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end('<h2>Đăng nhập TikTok bị hủy hoặc lỗi. Bạn có thể đóng tab này.</h2>');
+            finish({ ok: false, message: `TikTok trả về lỗi: ${errParam || 'Không nhận được mã code'}` });
+            return;
+          }
+
+          const params = new URLSearchParams();
+          params.set('client_key', key);
+          params.set('client_secret', secret);
+          params.set('code', code);
+          params.set('grant_type', 'authorization_code');
+          params.set('redirect_uri', redirectUri);
+
+          const tokenRes = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: params.toString(),
+          });
+          const tokenData = (await tokenRes.json()) as {
+            access_token?: string;
+            error_description?: string;
+            error?: string;
+          };
+
+          if (!tokenRes.ok || !tokenData.access_token) {
+            const errMsg = tokenData.error_description || tokenData.error || `HTTP ${tokenRes.status}`;
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(`<h2>Lỗi đổi Token TikTok: ${errMsg}</h2>`);
+            finish({ ok: false, message: `Lỗi đổi Token TikTok: ${errMsg}` });
+            return;
+          }
+
+          this.secretStore.setSecret('tiktok_access_token', tokenData.access_token);
+          this.db.setSetting('tiktokMode', 'live');
+          this.db.setSetting('tiktokConnected', 'true');
+          this.db.logActivity('Đăng nhập OAuth TikTok thành công', 'Đã tự động lưu TikTok Access Token (mã hóa DPAPI).', 'system', 'success');
+
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(
+            '<div style="font-family:sans-serif;text-align:center;padding:48px"><h1>✅ Kết nối TikTok thành công!</h1><p>Bạn có thể đóng tab trình duyệt này và quay lại ứng dụng AI Marketing Pro.</p></div>'
+          );
+          finish({
+            ok: true,
+            accessToken: tokenData.access_token,
+            message: 'Đăng nhập TikTok thành công! Đã tự động lưu Access Token và bật chế độ Live.',
+          });
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Lỗi xử lý OAuth TikTok';
+          res.writeHead(500);
+          res.end(msg);
+          finish({ ok: false, message: msg });
+        }
+      });
+
+      const timeout = setTimeout(() => {
+        finish({ ok: false, message: 'Hết thời gian chờ đăng nhập TikTok (3 phút). Hãy thử bấm lại.' });
+      }, 180_000);
+
+      server.on('error', (err) => {
+        finish({ ok: false, message: `Không thể mở cổng 3456: ${err.message}` });
+      });
+
+      server.listen(3456, '127.0.0.1', () => {
+        const authUrl =
+          `https://www.tiktok.com/v2/auth/authorize/?client_key=${encodeURIComponent(key)}` +
+          `&scope=${encodeURIComponent('user.info.basic,video.upload,video.publish')}` +
+          `&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+        void shell.openExternal(authUrl);
+      });
+    });
   }
 }

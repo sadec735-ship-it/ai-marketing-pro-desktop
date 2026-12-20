@@ -293,9 +293,32 @@ export function TikTokChannelView({
   const [username, setUsername] = useState(settings.tiktokUsername);
   const [directPost, setDirectPost] = useState(settings.tiktokDirectPost);
   const [accessToken, setAccessToken] = useState('');
+  const [clientKey, setClientKey] = useState('');
+  const [clientSecret, setClientSecret] = useState('');
+  const [oauthLoading, setOauthLoading] = useState(false);
+  const [newOauthToken, setNewOauthToken] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<TestFacebookResult | null>(null);
+
+  const handleOAuthLogin = async () => {
+    setOauthLoading(true);
+    setTestResult(null);
+    setNewOauthToken(null);
+    try {
+      const api = getDesktopApi();
+      const res = await api.tiktok.oauthLogin(clientKey, clientSecret);
+      setTestResult({ ok: res.ok, mode: 'live', pageName: username, message: res.message });
+      if (res.ok && res.accessToken) {
+        setNewOauthToken(res.accessToken);
+        setMode('live');
+        const fresh = await api.settings.get();
+        await onSettingsUpdated(fresh, 'Đã kết nối TikTok OAuth thành công!');
+      }
+    } finally {
+      setOauthLoading(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -459,6 +482,55 @@ export function TikTokChannelView({
               {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Kiểm tra kết nối
             </button>
+          </div>
+
+          {/* 1-Click OAuth Login Box */}
+          <div className="pt-3 border-t border-zinc-800/80 space-y-2.5">
+            <div className="text-xs font-semibold text-rose-300">
+              Đăng nhập TikTok 1-Click (Tự động lấy Access Token qua http://localhost:3456/callback)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={clientKey}
+                onChange={(e) => setClientKey(e.target.value)}
+                placeholder="Dán Client key từ TikTok Sandbox..."
+                className="bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono"
+              />
+              <input
+                type="password"
+                value={clientSecret}
+                onChange={(e) => setClientSecret(e.target.value)}
+                placeholder="Dán Client secret từ TikTok Sandbox..."
+                className="bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 font-mono"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={oauthLoading || !clientKey.trim() || !clientSecret.trim()}
+              onClick={() => void handleOAuthLogin()}
+              className="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {oauthLoading ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Đang chờ bạn bấm Authorize trên trình duyệt...
+                </>
+              ) : (
+                <>Đăng nhập TikTok 1-Click để tự lấy Access Token</>
+              )}
+            </button>
+            {newOauthToken && (
+              <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-[11px] text-emerald-200">
+                <span className="truncate font-mono">Token: {newOauthToken.slice(0, 24)}...</span>
+                <button
+                  type="button"
+                  onClick={() => void navigator.clipboard.writeText(newOauthToken)}
+                  className="shrink-0 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 font-semibold"
+                >
+                  Copy dán vào GitHub Secret
+                </button>
+              </div>
+            )}
           </div>
 
           {testResult && (

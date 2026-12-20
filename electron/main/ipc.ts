@@ -239,6 +239,12 @@ export function registerIpcHandlers(deps: {
     return tiktok.publishVideo(fp, cap);
   });
 
+  ipcMain.handle('tiktok:oauthLogin', async (_event, clientKey: unknown, clientSecret: unknown) => {
+    const k = z.string().min(4).parse(clientKey);
+    const s = z.string().min(4).parse(clientSecret);
+    return tiktok.oauthLogin(k, s);
+  });
+
   // Settings
   ipcMain.handle('settings:get', () => db.getSettings());
 
