@@ -564,21 +564,34 @@ export class LocalDatabase {
   }
 
   public getDashboardOverview(rangeDays = 7): DashboardOverview {
+    const days = Math.max(1, Math.min(rangeDays || 7, 30));
+    const today = new Date();
+    const startOfRange = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - (days - 1)
+    ).getTime();
+
     const allPosts = this.listPosts().filter((p) => p.publishMode !== 'mock');
-    const published = allPosts.filter((p) => p.status === 'published');
+    const postsInRange = allPosts.filter((p) => {
+      const ts = new Date(p.publishedAt || p.createdAt).getTime();
+      return !Number.isNaN(ts) && ts >= startOfRange;
+    });
+    const publishedInRange = postsInRange.filter((p) => p.status === 'published');
     const pendingApprovals = allPosts.filter((p) => p.status === 'pending_approval');
-    const reachSeries = this.getReachSeries(rangeDays);
+    const reachSeries = this.getReachSeries(days);
 
     const seriesReach = reachSeries.reduce((acc, pt) => acc + pt.reach, 0);
-    const postsReach = published.reduce((acc, p) => acc + p.reach, 0);
+    const postsReach = publishedInRange.reduce((acc, p) => acc + p.reach, 0);
     const totalReach = Math.max(seriesReach, postsReach);
 
     const seriesEng = reachSeries.reduce((acc, pt) => acc + pt.engagement, 0);
-    const postsEng = published.reduce((acc, p) => acc + p.engagement, 0);
+    const postsEng = publishedInRange.reduce((acc, p) => acc + p.engagement, 0);
     const totalEngagement = Math.max(postsEng, seriesEng);
 
-    const totalComments = published.reduce((acc, p) => acc + p.commentsCount, 0);
-    const totalOrders = published.reduce((acc, p) => acc + p.ordersEstimated, 0);
+    const totalComments = publishedInRange.reduce((acc, p) => acc + p.commentsCount, 0);
+    const totalOrders = publishedInRange.reduce((acc, p) => acc + p.ordersEstimated, 0);
+    const rangeLabel = days === 1 ? 'Hôm nay' : `${days} ngày qua`;
 
     const settings = this.getSettings();
     const rawFollowers = this.getSetting('facebookFollowersCount');
@@ -647,24 +660,24 @@ export class LocalDatabase {
     return {
       kpis: {
         contentCreated: {
-          value: allPosts.length,
-          delta: 'Dữ liệu thật',
+          value: postsInRange.length,
+          delta: rangeLabel,
         },
         postsPublished: {
-          value: published.length,
-          delta: fbConnectedLive ? 'Đã đồng bộ Facebook' : 'Trên máy',
+          value: publishedInRange.length,
+          delta: fbConnectedLive ? `Facebook · ${rangeLabel}` : rangeLabel,
         },
         totalReach: {
           value: totalReach,
-          delta: totalReach > 0 ? `${rangeDays} ngày qua` : 'Chưa có dữ liệu Insights',
+          delta: totalReach > 0 ? rangeLabel : 'Chưa có dữ liệu Insights',
         },
         totalEngagement: {
           value: totalEngagement,
-          delta: 'Like + Bình luận + Chia sẻ',
+          delta: `Like + Bình luận + Chia sẻ (${rangeLabel})`,
         },
         commentsMessages: {
           value: totalComments,
-          delta: 'Bình luận thật trên Page',
+          delta: `Bình luận thật (${rangeLabel})`,
         },
         estimatedOrders: {
           value: totalOrders,

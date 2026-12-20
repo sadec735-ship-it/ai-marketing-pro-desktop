@@ -109,6 +109,7 @@ export function TopBar({
               onChange={(e) => onRangeChange(Number(e.target.value))}
               className="appearance-none bg-[#17191f] hover:bg-[#1e2129] border border-zinc-800 rounded-lg pl-8 pr-8 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-zinc-600 cursor-pointer"
             >
+              <option value={1}>1 ngày (Hôm nay)</option>
               <option value={7}>7 ngày qua</option>
               <option value={14}>14 ngày qua</option>
               <option value={30}>30 ngày qua</option>

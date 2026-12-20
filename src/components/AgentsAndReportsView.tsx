@@ -100,7 +100,7 @@ export function ReportsView({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <div className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-4">
           <div className="text-xs text-zinc-400">
-            Tổng lượt tiếp cận ({overview.reachSeries.length} ngày)
+            Tổng lượt tiếp cận ({overview.reachSeries.length === 1 ? 'Hôm nay' : `${overview.reachSeries.length} ngày`})
           </div>
           <div className="text-2xl font-bold text-zinc-100 mt-1">
             {formatNumber(overview.kpis.totalReach.value)}
