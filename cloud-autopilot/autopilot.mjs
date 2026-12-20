@@ -52,7 +52,7 @@ async function generatePostWithGemini(apiKey, config, item) {
   });
 
   const phone = (process.env.BRAND_PHONE || config.brandPhone || '0765361431').trim();
-  const websiteUrl = 'https://sadec735-ship-it.github.io/ai-marketing-pro-desktop/';
+  const websiteUrl = 'https://banhgionhalam.com';
   const systemInstruction = [
     'Bạn là chuyên gia Copywriting Facebook ẩm thực Việt Nam cho thương hiệu Bánh Nhà Làm (chuyên Bánh Giò Nóng).',
     `Thương hiệu: ${config.brandName} — ${config.brandDescription}`,

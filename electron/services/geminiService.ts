@@ -102,10 +102,10 @@ export class GeminiService {
     }
 
     const parsed = this.parseJsonOutput(rawText, input.topic);
-    const websiteUrl = 'https://sadec735-ship-it.github.io/ai-marketing-pro-desktop/';
+    const websiteUrl = 'https://banhgionhalam.com';
     const normalizedPhone = phone.replace(/[\s.-]/g, '');
     const bodyHasPhone = normalizedPhone && parsed.body.replace(/[\s.-]/g, '').includes(normalizedPhone);
-    const bodyHasWebsite = parsed.body.includes('sadec735-ship-it.github.io');
+    const bodyHasWebsite = parsed.body.includes('banhgionhalam.com');
     const footerParts: string[] = [];
     if (phone && !bodyHasPhone) {
       footerParts.push(`📞 Hotline / Zalo đặt bánh nhanh: ${phone}`);

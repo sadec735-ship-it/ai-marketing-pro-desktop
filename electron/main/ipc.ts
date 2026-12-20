@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 
 const execFileAsync = promisify(execFile);
-const WEBSITE_LIVE_URL = 'https://sadec735-ship-it.github.io/ai-marketing-pro-desktop/';
+const WEBSITE_LIVE_URL = 'https://banhgionhalam.com';
 import { AI_AGENTS } from '../../shared/agents';
 import { LocalDatabase } from '../services/database';
 import { SecretStore } from '../services/secretStore';
