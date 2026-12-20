@@ -91,6 +91,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
   const [busyPostId, setBusyPostId] = useState<string | null>(null);
+  const [syncingLive, setSyncingLive] = useState(false);
+  const [didInitialSync, setDidInitialSync] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
@@ -128,6 +130,35 @@ export default function App() {
   useEffect(() => {
     void refreshAll();
   }, [refreshAll]);
+
+  const handleSyncLive = useCallback(
+    async (silent = false) => {
+      setSyncingLive(true);
+      try {
+        const api = getDesktopApi();
+        const res = await api.dashboard.syncLive();
+        await refreshAll();
+        if (!silent) {
+          showToast(res.message);
+        }
+      } catch (err) {
+        if (!silent) {
+          showToast(err instanceof Error ? err.message : 'Lỗi khi đồng bộ dữ liệu thật.');
+        }
+      } finally {
+        setSyncingLive(false);
+      }
+    },
+    [refreshAll, showToast]
+  );
+
+  // Auto-sync live Facebook data once on app launch when Live mode is configured
+  useEffect(() => {
+    if (!didInitialSync && settings && settings.facebookMode === 'live' && settings.hasFacebookToken) {
+      setDidInitialSync(true);
+      void handleSyncLive(true);
+    }
+  }, [didInitialSync, settings, handleSyncLive]);
 
   // Keyboard shortcut Ctrl+K / Cmd+K
   useEffect(() => {
@@ -275,6 +306,8 @@ export default function App() {
           onOpenLogs={() => setActiveTab('logs')}
           facebookMode={settings.facebookMode}
           schedulerEnabled={settings.schedulerEnabled}
+          syncingLive={syncingLive}
+          onSyncLive={() => void handleSyncLive(false)}
         />
 
         <main className="flex-1 overflow-y-auto px-6 pb-6 pt-2">

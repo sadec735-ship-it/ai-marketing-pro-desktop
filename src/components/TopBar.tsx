@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Calendar, ChevronDown, Minus, Square, User, X } from 'lucide-react';
+import { Bell, Calendar, ChevronDown, Minus, RefreshCw, Square, User, X } from 'lucide-react';
 import { getDesktopApi } from '../lib/api';
 
 interface TopBarProps {
@@ -11,6 +11,8 @@ interface TopBarProps {
   onOpenLogs: () => void;
   facebookMode: 'mock' | 'live';
   schedulerEnabled: boolean;
+  syncingLive?: boolean;
+  onSyncLive?: () => void;
 }
 
 export function TopBar({
@@ -22,6 +24,8 @@ export function TopBar({
   onOpenLogs,
   facebookMode,
   schedulerEnabled,
+  syncingLive = false,
+  onSyncLive,
 }: TopBarProps) {
   const handleWindowAction = (action: 'minimize' | 'maximize' | 'close') => {
     try {
@@ -83,6 +87,20 @@ export function TopBar({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          {/* Live sync button */}
+          {onSyncLive && (
+            <button
+              type="button"
+              disabled={syncingLive}
+              onClick={onSyncLive}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#17191f] hover:bg-[#1e2129] border border-zinc-800 hover:border-emerald-500/40 text-xs text-zinc-200 transition-colors disabled:opacity-60"
+              title="Đồng bộ bài viết & số liệu thật từ Facebook Fanpage"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-emerald-400 ${syncingLive ? 'animate-spin' : ''}`} />
+              <span>{syncingLive ? 'Đang đồng bộ...' : 'Đồng bộ thật'}</span>
+            </button>
+          )}
+
           {/* Date filter */}
           <div className="relative flex items-center">
             <Calendar className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />

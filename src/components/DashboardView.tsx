@@ -94,9 +94,9 @@ export function DashboardView({
                 <div className="text-xl font-bold text-zinc-100 leading-tight mt-0.5">
                   {formatNumber(kpi.value)}
                 </div>
-                <div className="text-[11px] font-medium text-emerald-400 mt-0.5 flex items-center gap-0.5">
-                  <TrendingUp className="w-3 h-3" />
-                  <span>{kpi.delta}</span>
+                <div className="text-[11px] font-medium text-zinc-400 mt-0.5 flex items-center gap-1 truncate">
+                  <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span className="truncate">{kpi.delta}</span>
                 </div>
               </div>
             </div>
@@ -157,15 +157,17 @@ export function DashboardView({
                         <div className="text-lg font-bold text-zinc-100 leading-none">
                           {formatNumber(ch.reach)}
                         </div>
-                        <div className="text-[11px] text-zinc-500 mt-1">Lượt tiếp cận</div>
+                        <div className="text-[11px] text-zinc-500 mt-1">
+                          {ch.metricLabel || 'Lượt tiếp cận'}
+                        </div>
                       </div>
                       {/* Mini bar sparkline */}
                       <div className="flex items-end gap-0.5 h-7">
                         {ch.sparkline.map((v, idx) => (
                           <span
                             key={idx}
-                            style={{ height: `${Math.max(20, v)}%` }}
-                            className="w-1 rounded-sm bg-zinc-400/70"
+                            style={{ height: v > 0 ? `${Math.max(20, v)}%` : '12%' }}
+                            className={`w-1 rounded-sm ${v > 0 ? 'bg-emerald-400/75' : 'bg-zinc-700/50'}`}
                           />
                         ))}
                       </div>
@@ -249,27 +251,58 @@ export function DashboardView({
                         fontSize: '12px',
                         color: '#f4f4f5',
                       }}
-                      formatter={(val) => [formatNumber(Number(val)), 'Lượt tiếp cận']}
+                      formatter={(val, name) => [
+                        formatNumber(Number(val)),
+                        name === 'reach' ? 'Lượt tiếp cận' : 'Lượt tương tác',
+                      ]}
                     />
                     <Line
                       type="monotone"
                       dataKey="reach"
+                      name="reach"
                       stroke="#e4e4e7"
                       strokeWidth={2}
-                      dot={{ r: 3.5, fill: '#f4f4f5', strokeWidth: 0 }}
+                      dot={{ r: 3, fill: '#f4f4f5', strokeWidth: 0 }}
+                      activeDot={{ r: 5, fill: '#f4f4f5' }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="engagement"
+                      name="engagement"
+                      stroke="#34d399"
+                      strokeWidth={2}
+                      dot={{ r: 3, fill: '#34d399', strokeWidth: 0 }}
                       activeDot={{ r: 5, fill: '#34d399' }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              <div className="md:col-span-4 bg-[#1c1f26] border border-zinc-800/90 rounded-xl p-4">
-                <div className="text-xs text-zinc-400">Tổng lượt tiếp cận</div>
-                <div className="text-2xl font-bold text-zinc-100 mt-1">
-                  {formatNumber(overview.kpis.totalReach.value)}
+              <div className="md:col-span-4 bg-[#1c1f26] border border-zinc-800/90 rounded-xl p-4 space-y-2">
+                <div>
+                  <div className="text-xs text-zinc-400">
+                    {overview.kpis.totalReach.value > 0 ? 'Tổng lượt tiếp cận' : 'Tổng lượt tương tác thật'}
+                  </div>
+                  <div className="text-2xl font-bold text-zinc-100 mt-1">
+                    {formatNumber(
+                      overview.kpis.totalReach.value > 0
+                        ? overview.kpis.totalReach.value
+                        : overview.kpis.totalEngagement.value
+                    )}
+                  </div>
                 </div>
-                <div className="text-xs font-medium text-emerald-400 mt-2 flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>{overview.kpis.totalReach.delta} so với tuần trước</span>
+                <div className="text-[11px] text-zinc-400 space-y-1 pt-1 border-t border-zinc-800">
+                  {overview.fbFollowers !== null && overview.fbFollowers !== undefined && (
+                    <div className="flex items-center justify-between">
+                      <span>Người theo dõi Page</span>
+                      <span className="font-semibold text-zinc-200">{formatNumber(overview.fbFollowers)}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between">
+                    <span>Đồng bộ lần cuối</span>
+                    <span className="text-emerald-400">
+                      {overview.lastSyncedAt ? formatRelativeTime(overview.lastSyncedAt) : 'Chưa đồng bộ'}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

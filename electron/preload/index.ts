@@ -9,6 +9,7 @@ const desktopApi: DesktopApi = {
   },
   dashboard: {
     getOverview: (rangeDays?: number) => ipcRenderer.invoke('dashboard:getOverview', rangeDays),
+    syncLive: () => ipcRenderer.invoke('dashboard:syncLive'),
   },
   agents: {
     list: () => ipcRenderer.invoke('agents:list'),

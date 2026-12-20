@@ -92,38 +92,44 @@ export function ReportsView({
   posts: ContentPost[];
 }) {
   const published = posts
-    .filter((p) => p.status === 'published')
-    .sort((a, b) => b.reach - a.reach);
+    .filter((p) => p.status === 'published' && p.publishMode !== 'mock')
+    .sort((a, b) => b.engagement - a.engagement || b.reach - a.reach);
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <div className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400">Tổng lượt tiếp cận (7 ngày)</div>
+          <div className="text-xs text-zinc-400">
+            Tổng lượt tiếp cận ({overview.reachSeries.length} ngày)
+          </div>
           <div className="text-2xl font-bold text-zinc-100 mt-1">
             {formatNumber(overview.kpis.totalReach.value)}
           </div>
-          <div className="text-xs text-emerald-400 mt-1 inline-flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5" /> {overview.kpis.totalReach.delta}
+          <div className="text-xs text-zinc-400 mt-1 inline-flex items-center gap-1">
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" /> {overview.kpis.totalReach.delta}
           </div>
         </div>
         <div className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400">Tổng lượt tương tác</div>
+          <div className="text-xs text-zinc-400">Tổng lượt tương tác thật</div>
           <div className="text-2xl font-bold text-zinc-100 mt-1">
             {formatNumber(overview.kpis.totalEngagement.value)}
           </div>
-          <div className="text-xs text-emerald-400 mt-1 inline-flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5" /> {overview.kpis.totalEngagement.delta}
+          <div className="text-xs text-zinc-400 mt-1 inline-flex items-center gap-1">
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" /> {overview.kpis.totalEngagement.delta}
           </div>
         </div>
         <div className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400">Tỷ lệ tương tác trung bình</div>
+          <div className="text-xs text-zinc-400">
+            {overview.kpis.totalReach.value > 0 ? 'Tỷ lệ tương tác trung bình' : 'Người theo dõi Fanpage'}
+          </div>
           <div className="text-2xl font-bold text-zinc-100 mt-1">
             {overview.kpis.totalReach.value > 0
               ? `${((overview.kpis.totalEngagement.value / overview.kpis.totalReach.value) * 100).toFixed(1)}%`
-              : '0%'}
+              : formatNumber(overview.fbFollowers ?? 0)}
           </div>
-          <div className="text-xs text-zinc-500 mt-1">Tính trên bài đăng Facebook</div>
+          <div className="text-xs text-zinc-500 mt-1">
+            {overview.kpis.totalReach.value > 0 ? 'Tính trên bài đăng Facebook' : 'Dữ liệu thật từ Facebook Graph API'}
+          </div>
         </div>
       </div>
 
@@ -151,31 +157,39 @@ export function ReportsView({
       </section>
 
       <section className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-4">
-        <h2 className="text-sm font-semibold text-zinc-100 mb-3">Top bài đăng Facebook hiệu quả nhất</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-zinc-800 text-zinc-500">
-                <th className="py-2 pr-3 font-medium">Tiêu đề</th>
-                <th className="py-2 px-3 font-medium">Agent</th>
-                <th className="py-2 px-3 font-medium text-right">Tiếp cận</th>
-                <th className="py-2 px-3 font-medium text-right">Tương tác</th>
-                <th className="py-2 pl-3 font-medium text-right">Đơn dự kiến</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/60">
-              {published.map((p) => (
-                <tr key={p.id} className="hover:bg-[#1c1f26]">
-                  <td className="py-2.5 pr-3 text-zinc-200 font-medium">{p.title}</td>
-                  <td className="py-2.5 px-3 text-zinc-400">{p.agentName}</td>
-                  <td className="py-2.5 px-3 text-right text-zinc-200">{formatNumber(p.reach)}</td>
-                  <td className="py-2.5 px-3 text-right text-emerald-400">{formatNumber(p.engagement)}</td>
-                  <td className="py-2.5 pl-3 text-right text-zinc-200">{p.ordersEstimated}</td>
+        <h2 className="text-sm font-semibold text-zinc-100 mb-3">
+          Bài đăng Facebook thật ({published.length})
+        </h2>
+        {published.length === 0 ? (
+          <div className="text-center py-8 text-xs text-zinc-400">
+            Chưa có bài đăng nào được đồng bộ. Hãy bấm nút <strong className="text-zinc-200">"Đồng bộ thật"</strong> ở góc trên để tải dữ liệu từ Fanpage.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-zinc-800 text-zinc-500">
+                  <th className="py-2 pr-3 font-medium">Tiêu đề</th>
+                  <th className="py-2 px-3 font-medium">Nguồn</th>
+                  <th className="py-2 px-3 font-medium text-right">Tiếp cận</th>
+                  <th className="py-2 px-3 font-medium text-right">Tương tác</th>
+                  <th className="py-2 pl-3 font-medium text-right">Bình luận</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/60">
+                {published.map((p) => (
+                  <tr key={p.id} className="hover:bg-[#1c1f26]">
+                    <td className="py-2.5 pr-3 text-zinc-200 font-medium max-w-md truncate">{p.title}</td>
+                    <td className="py-2.5 px-3 text-zinc-400">{p.agentName}</td>
+                    <td className="py-2.5 px-3 text-right text-zinc-200">{formatNumber(p.reach)}</td>
+                    <td className="py-2.5 px-3 text-right text-emerald-400">{formatNumber(p.engagement)}</td>
+                    <td className="py-2.5 pl-3 text-right text-zinc-200">{formatNumber(p.commentsCount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

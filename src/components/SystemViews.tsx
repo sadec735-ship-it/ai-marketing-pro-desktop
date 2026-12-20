@@ -352,10 +352,10 @@ export function DataView({ onDataChanged }: { onDataChanged: (msg: string) => Pr
 
       <div className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-5 space-y-3">
         <div className="flex items-center gap-2 text-zinc-100 font-semibold text-sm">
-          <RotateCcw className="w-4 h-4 text-amber-400" /> Khôi phục dữ liệu mẫu ban đầu
+          <RotateCcw className="w-4 h-4 text-amber-400" /> Xóa sạch dữ liệu mẫu demo
         </div>
         <p className="text-xs text-zinc-400 leading-relaxed">
-          Đặt lại danh sách bài viết mẫu ("Bánh Nhà Làm") và chỉ số biểu đồ về trạng thái demo ban đầu. Không xóa Gemini API Key hay Token Facebook.
+          Dọn sạch toàn bộ bài viết mẫu hoặc số liệu giả lập còn sót lại để bảng điều khiển chỉ hiển thị 100% dữ liệu thật. Không xóa Gemini API Key hay Token Facebook/TikTok.
         </p>
         <button
           type="button"
@@ -363,7 +363,7 @@ export function DataView({ onDataChanged }: { onDataChanged: (msg: string) => Pr
           onClick={() => void handleReset()}
           className="px-4 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-xs font-semibold inline-flex items-center gap-1.5"
         >
-          <RotateCcw className="w-3.5 h-3.5" /> Reset dữ liệu mẫu
+          <RotateCcw className="w-3.5 h-3.5" /> Xóa dữ liệu demo
         </button>
       </div>
     </div>

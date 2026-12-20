@@ -74,6 +74,7 @@ export interface ChannelSummary {
   mode: 'live' | 'mock' | 'coming_soon';
   pageName?: string;
   reach: number;
+  metricLabel?: string;
   sparkline: number[];
 }
 
@@ -81,6 +82,17 @@ export interface ReachPoint {
   date: string;
   reach: number;
   engagement: number;
+}
+
+export interface SyncLiveResult {
+  ok: boolean;
+  syncedPosts: number;
+  followersCount: number | null;
+  totalEngagement: number;
+  totalComments: number;
+  totalReach: number;
+  message: string;
+  lastSyncedAt: string;
 }
 
 export interface DashboardOverview {
@@ -97,6 +109,8 @@ export interface DashboardOverview {
   recentActivities: ActivityLog[];
   pendingApprovals: ContentPost[];
   schedulerEnabled: boolean;
+  lastSyncedAt?: string | null;
+  fbFollowers?: number | null;
 }
 
 export interface AppSettings {
@@ -229,6 +243,7 @@ export interface DesktopApi {
   };
   dashboard: {
     getOverview: (rangeDays?: number) => Promise<DashboardOverview>;
+    syncLive: () => Promise<SyncLiveResult>;
   };
   agents: {
     list: () => Promise<AiAgentDefinition[]>;

@@ -91,8 +91,13 @@ export function registerIpcHandlers(deps: {
   });
 
   // Dashboard
-  ipcMain.handle('dashboard:getOverview', () => {
-    return db.getDashboardOverview();
+  ipcMain.handle('dashboard:getOverview', (_event, rangeDays?: unknown) => {
+    const days = typeof rangeDays === 'number' && rangeDays > 0 ? rangeDays : 7;
+    return db.getDashboardOverview(days);
+  });
+
+  ipcMain.handle('dashboard:syncLive', async () => {
+    return facebook.syncLiveInsights();
   });
 
   // AI Agents
@@ -298,7 +303,7 @@ export function registerIpcHandlers(deps: {
 
   ipcMain.handle('system:resetSeed', () => {
     db.resetSeedData();
-    return { ok: true, message: 'Đã khôi phục dữ liệu mẫu ban đầu.' };
+    return { ok: true, message: 'Đã xóa sạch dữ liệu mẫu demo. Hệ thống chỉ hiển thị dữ liệu thật.' };
   });
 
   ipcMain.handle('system:revealFile', (_event, filePath: unknown) => {

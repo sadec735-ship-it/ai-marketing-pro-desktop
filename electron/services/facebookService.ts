@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { PublishResult, TestFacebookResult } from '../../shared/types';
+import type { PublishResult, SyncLiveResult, TestFacebookResult } from '../../shared/types';
 import { LocalDatabase } from './database';
 import { SecretStore } from './secretStore';
 
@@ -102,6 +102,223 @@ export class FacebookService {
       // Fall back to original token
     }
     return token;
+  }
+
+  public async syncLiveInsights(): Promise<SyncLiveResult> {
+    const nowIso = new Date().toISOString();
+    const settings = this.db.getSettings();
+
+    if (settings.facebookMode !== 'live') {
+      return {
+        ok: false,
+        syncedPosts: 0,
+        followersCount: null,
+        totalEngagement: 0,
+        totalComments: 0,
+        totalReach: 0,
+        message: 'Facebook đang ở chế độ Test/Mock. Hãy bật chế độ Live (Graph API) để đồng bộ dữ liệu thật.',
+        lastSyncedAt: nowIso,
+      };
+    }
+
+    const pageId = settings.facebookPageId.trim();
+    const token = this.secretStore.getSecret('facebook_access_token');
+    if (!pageId || !token) {
+      return {
+        ok: false,
+        syncedPosts: 0,
+        followersCount: null,
+        totalEngagement: 0,
+        totalComments: 0,
+        totalReach: 0,
+        message: 'Thiếu Facebook Page ID hoặc Page Access Token để đồng bộ.',
+        lastSyncedAt: nowIso,
+      };
+    }
+
+    try {
+      const effectiveToken = await this.resolvePageAccessToken(pageId, token);
+
+      // 1. Fetch real Page followers & name
+      let followersCount: number | null = null;
+      const pageRes = await fetch(
+        `${GRAPH_API_BASE}/${encodeURIComponent(pageId)}?fields=id,name,followers_count,fan_count&access_token=${encodeURIComponent(effectiveToken)}`
+      );
+      const pageData = (await pageRes.json()) as {
+        id?: string;
+        name?: string;
+        followers_count?: number;
+        fan_count?: number;
+        error?: { message?: string };
+      };
+
+      if (!pageRes.ok || pageData.error) {
+        const errMsg = pageData.error?.message ?? `HTTP ${pageRes.status}`;
+        this.db.logActivity('Đồng bộ Facebook thất bại', errMsg, 'facebook', 'error');
+        return {
+          ok: false,
+          syncedPosts: 0,
+          followersCount: null,
+          totalEngagement: 0,
+          totalComments: 0,
+          totalReach: 0,
+          message: `Không thể đồng bộ Facebook: ${errMsg}`,
+          lastSyncedAt: nowIso,
+        };
+      }
+
+      if (pageData.name) {
+        this.db.setSetting('facebookPageName', pageData.name);
+      }
+      this.db.setSetting('facebookConnected', 'true');
+      if (typeof pageData.followers_count === 'number') {
+        followersCount = pageData.followers_count;
+      } else if (typeof pageData.fan_count === 'number') {
+        followersCount = pageData.fan_count;
+      }
+      if (followersCount !== null) {
+        this.db.setSetting('facebookFollowersCount', String(followersCount));
+      }
+
+      // 2. Fetch real published posts & engagement (likes + comments + shares)
+      const postsUrl = `${GRAPH_API_BASE}/${encodeURIComponent(pageId)}/posts?fields=id,message,created_time,full_picture,shares,likes.summary(true),comments.summary(true)&limit=50&access_token=${encodeURIComponent(effectiveToken)}`;
+      const postsRes = await fetch(postsUrl);
+      const postsJson = (await postsRes.json()) as {
+        data?: Array<{
+          id: string;
+          message?: string;
+          created_time?: string;
+          full_picture?: string;
+          shares?: { count?: number };
+          likes?: { summary?: { total_count?: number } };
+          comments?: { summary?: { total_count?: number } };
+        }>;
+        error?: { message?: string };
+      };
+
+      const dailyEngFromPosts = new Map<string, number>();
+      let syncedPosts = 0;
+      let totalEngagement = 0;
+      let totalComments = 0;
+
+      if (postsRes.ok && Array.isArray(postsJson.data)) {
+        for (const p of postsJson.data) {
+          const likes = p.likes?.summary?.total_count ?? 0;
+          const comments = p.comments?.summary?.total_count ?? 0;
+          const shares = p.shares?.count ?? 0;
+          const engagement = likes + comments + shares;
+
+          const rawMsg = (p.message || '').trim();
+          const firstLine = rawMsg.split(/\r?\n/).find((l) => l.trim().length > 0) || `Bài đăng Fanpage (${p.id.slice(-6)})`;
+          const title = firstLine.length > 90 ? `${firstLine.slice(0, 87)}...` : firstLine;
+          const hashtagMatches = rawMsg.match(/#[\p{L}\p{N}_]+/gu) ?? [];
+          const hashtags = hashtagMatches.join(' ');
+          const publishedAt = p.created_time ? new Date(p.created_time).toISOString() : nowIso;
+
+          this.db.upsertSyncedFacebookPost({
+            externalPostId: p.id,
+            title,
+            body: rawMsg || '(Bài đăng hình ảnh / video trên Fanpage)',
+            hashtags,
+            imageUrl: p.full_picture ?? null,
+            publishedAt,
+            reach: 0,
+            engagement,
+            commentsCount: comments,
+          });
+
+          const d = new Date(publishedAt);
+          const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          dailyEngFromPosts.set(dateKey, (dailyEngFromPosts.get(dateKey) ?? 0) + engagement);
+
+          syncedPosts += 1;
+          totalEngagement += engagement;
+          totalComments += comments;
+        }
+      }
+
+      // 3. Optionally fetch Page daily Insights (gracefully skipped if page <100 fans or no read_insights scope)
+      const dailyReachFromInsights = new Map<string, number>();
+      const dailyEngFromInsights = new Map<string, number>();
+      try {
+        const untilUnix = Math.floor(Date.now() / 1000);
+        const sinceUnix = untilUnix - 30 * 86_400;
+        const insightsUrl = `${GRAPH_API_BASE}/${encodeURIComponent(pageId)}/insights?metric=page_impressions_unique,page_post_engagements&period=day&since=${sinceUnix}&until=${untilUnix}&access_token=${encodeURIComponent(effectiveToken)}`;
+        const insRes = await fetch(insightsUrl);
+        const insJson = (await insRes.json()) as {
+          data?: Array<{
+            name: string;
+            values?: Array<{ value?: number; end_time?: string }>;
+          }>;
+        };
+        if (insRes.ok && Array.isArray(insJson.data)) {
+          for (const metric of insJson.data) {
+            for (const v of metric.values ?? []) {
+              if (!v.end_time) continue;
+              const d = new Date(v.end_time);
+              const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+              const num = typeof v.value === 'number' ? v.value : 0;
+              if (metric.name === 'page_impressions_unique') {
+                dailyReachFromInsights.set(dateKey, num);
+              } else if (metric.name === 'page_post_engagements') {
+                dailyEngFromInsights.set(dateKey, num);
+              }
+            }
+          }
+        }
+      } catch {
+        // Page Insights is optional; keep 0 reach instead of fabricating values
+      }
+
+      // 4. Rebuild 30-day real daily_metrics table
+      const rows: Array<{ metricDate: string; label: string; reach: number; engagement: number }> = [];
+      let totalReach = 0;
+      const today = new Date();
+      for (let i = 29; i >= 0; i -= 1) {
+        const d = new Date(today.getTime() - i * 86_400_000);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const metricDate = `${yyyy}-${mm}-${dd}`;
+        const label = `${dd}/${mm}`;
+        const reach = dailyReachFromInsights.get(metricDate) ?? 0;
+        const engagement = Math.max(
+          dailyEngFromInsights.get(metricDate) ?? 0,
+          dailyEngFromPosts.get(metricDate) ?? 0
+        );
+        totalReach += reach;
+        rows.push({ metricDate, label, reach, engagement });
+      }
+      this.db.replaceDailyMetrics(rows);
+      this.db.setSetting('lastLiveSyncAt', nowIso);
+
+      const summaryMsg = `Đã đồng bộ thật từ Fanpage "${pageData.name || settings.facebookPageName}": ${syncedPosts} bài viết, ${totalEngagement} tương tác, ${totalComments} bình luận${followersCount !== null ? `, ${followersCount} người theo dõi` : ''}.`;
+      this.db.logActivity('Đồng bộ dữ liệu thật từ Facebook', summaryMsg, 'facebook', 'success');
+
+      return {
+        ok: true,
+        syncedPosts,
+        followersCount,
+        totalEngagement,
+        totalComments,
+        totalReach,
+        message: summaryMsg,
+        lastSyncedAt: nowIso,
+      };
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Lỗi mạng khi đồng bộ Facebook Graph API';
+      this.db.logActivity('Đồng bộ Facebook thất bại', errMsg, 'facebook', 'error');
+      return {
+        ok: false,
+        syncedPosts: 0,
+        followersCount: null,
+        totalEngagement: 0,
+        totalComments: 0,
+        totalReach: 0,
+        message: errMsg,
+        lastSyncedAt: nowIso,
+      };
+    }
   }
 
   public async publishPost(postId: string): Promise<PublishResult> {

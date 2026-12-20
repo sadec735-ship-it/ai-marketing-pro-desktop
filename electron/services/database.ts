@@ -28,13 +28,13 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   brandPhone: '0765361431',
   targetAudience: 'Khách hàng văn phòng, học sinh sinh viên và gia đình thích ăn sáng/xế chiều với bánh giò nóng chất lượng',
   geminiModel: 'gemini-4-hydrogen',
-  facebookMode: 'mock',
-  facebookPageId: '109283746500123',
-  facebookPageName: 'Bánh Nhà Làm - Thủ Công Mỗi Ngày',
-  facebookConnected: 'true',
-  tiktokMode: 'mock',
+  facebookMode: 'live',
+  facebookPageId: '',
+  facebookPageName: 'Bánh Nhà Làm',
+  facebookConnected: 'false',
+  tiktokMode: 'live',
   tiktokUsername: '@banhnhalam.banhgionong',
-  tiktokConnected: 'true',
+  tiktokConnected: 'false',
   tiktokDirectPost: 'false',
   schedulerEnabled: 'true',
   autoApproveAi: 'false',
@@ -152,275 +152,42 @@ export class LocalDatabase {
       this.db.run(`INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)`, [key, value]);
     }
 
-    const postCountRes = this.db.exec(`SELECT COUNT(*) as c FROM posts`);
-    const postCount = Number(postCountRes[0]?.values[0]?.[0] ?? 0);
-    if (postCount === 0) {
-      this.seedSampleData();
+    // One-time cleanup of legacy fake demo posts & hardcoded Jan 2026 metrics
+    // Preserves all user settings, encrypted secrets, and real user/live posts.
+    if (this.getSetting('demoDataPurged_v1') !== 'true') {
+      this.purgeLegacyDemoData();
+      this.db.run(`INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)`, ['demoDataPurged_v1', 'true']);
     }
+  }
+
+  private purgeLegacyDemoData(): void {
+    this.db.run(`
+      DELETE FROM posts
+      WHERE id IN (
+        'post-approve-1', 'post-approve-2', 'post-approve-3',
+        'post-sched-1', 'post-pub-1', 'post-pub-2', 'post-pub-3', 'post-draft-1'
+      ) OR publish_mode = 'mock';
+    `);
+    this.db.run(`
+      DELETE FROM activity_logs
+      WHERE id IN ('log-1', 'log-2', 'log-3', 'log-4');
+    `);
+    this.db.run(`
+      DELETE FROM daily_metrics
+      WHERE metric_date LIKE '2026-01-%';
+    `);
   }
 
   public resetSeedData(): void {
-    this.db.run(`DELETE FROM posts; DELETE FROM activity_logs; DELETE FROM daily_metrics;`);
-    this.seedSampleData();
-    this.logActivity('Khôi phục dữ liệu mẫu', 'Hệ thống đã tạo lại bộ dữ liệu mẫu cho workspace.', 'system', 'info');
+    this.purgeLegacyDemoData();
+    this.db.run(`DELETE FROM daily_metrics;`);
+    this.logActivity(
+      'Đã xóa dữ liệu mẫu demo',
+      'Hệ thống đã dọn sạch dữ liệu giả lập. Mọi chỉ số hiện hiển thị 100% dữ liệu thật.',
+      'system',
+      'info'
+    );
     this.persist();
-  }
-
-  private seedSampleData(): void {
-    const now = Date.now();
-    const iso = (offsetMin: number) => new Date(now + offsetMin * 60_000).toISOString();
-
-    const samplePosts: Array<Omit<ContentPost, 'id'> & { id: string }> = [
-      {
-        id: 'post-approve-1',
-        title: 'Bài giới thiệu: Bánh bông lan dâu tươi',
-        body: '🍓 SÁNG NAY BẾP VỪA RA LÒ MẺ BÁNH BÔNG LAN DÂU TƯƠI ĐÀ LẠT!\n\nCốt bánh mềm ẩm tan nhẹ trong miệng, kết hợp lớp kem tươi ít ngọt béo thanh và những lát dâu tây chín mọng cắt tươi mỗi sáng.\n\n✨ Cam kết làm mới 100% trong ngày — không chất bảo quản.\n🚚 Giao hỏa tốc nội thành trong 45 phút.\n\n👉 Nhắn tin ngay cho Bánh Nhà Làm để giữ suất mẻ bánh 10h sáng nhé!',
-        hashtags: '#BanhNhaLam #BanhBongLanDauTuoi #BanhNgotItNgot #GiaoNhanh',
-        platform: 'facebook',
-        format: 'facebook_post',
-        status: 'pending_approval',
-        agentId: 'social-writer',
-        agentName: 'Viết bài mạng xã hội',
-        imageUrl: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=600&q=80',
-        scheduledAt: iso(90),
-        publishedAt: null,
-        externalPostId: null,
-        publishMode: null,
-        errorMessage: null,
-        reach: 0,
-        engagement: 0,
-        commentsCount: 0,
-        ordersEstimated: 0,
-        createdAt: iso(-10),
-        updatedAt: iso(-10),
-      },
-      {
-        id: 'post-approve-2',
-        title: 'Bài khuyến mãi cuối tuần',
-        body: '🎉 CUỐI TUẦN NGỌT NGÀO — GIẢM NGAY 20% KHI ĐẶT COMBO 2 BÁNH!\n\nCuối tuần này bạn đã có kế hoạch tụ tập cùng gia đình hay bạn bè chưa? Để Bánh Nhà Làm chuẩn bị tiệc trà thật chỉn chu cho bạn nhé!\n\n🍫 Bánh Mousse Socola Bỉ đắng nhẹ tinh tế\n🍓 Bánh Kem Dâu Tươi thanh mát\n🎁 Tặng kèm hộp quà & thiệp viết tay miễn phí.\n\n⏰ Áp dụng duy nhất Thứ 7 & Chủ Nhật tuần này. Comment "COMBO" để nhận ưu đãi ngay!',
-        hashtags: '#KhuyenMaiCuoiTuan #BanhNhaLam #ComboTiecTra #MousseSocola',
-        platform: 'facebook',
-        format: 'promo_post',
-        status: 'pending_approval',
-        agentId: 'promo-ideator',
-        agentName: 'Ý tưởng khuyến mãi',
-        imageUrl: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80',
-        scheduledAt: iso(240),
-        publishedAt: null,
-        externalPostId: null,
-        publishMode: null,
-        errorMessage: null,
-        reach: 0,
-        engagement: 0,
-        commentsCount: 0,
-        ordersEstimated: 0,
-        createdAt: iso(-15),
-        updatedAt: iso(-15),
-      },
-      {
-        id: 'post-approve-3',
-        title: 'Ý tưởng nội dung: Top 5 bánh bán chạy',
-        body: '🏆 TOP 5 MÓN BÁNH ĐƯỢC KHÁCH ĐẶT LẠI NHIỀU NHẤT THÁNG NÀY!\n\nNếu bạn lần đầu ghé Bánh Nhà Làm và đang phân vân chưa biết chọn vị nào, lưu ngay danh sách best-seller này nhé:\n\n1️⃣ Bông lan trứng muối sốt dầu trứng nhà làm\n2️⃣ Mousse Socola Bỉ 70% ít ngọt\n3️⃣ Bánh kem dâu tươi Đà Lạt\n4️⃣ Cupcake Red Velvet kem phô mai\n5️⃣ Tiramisu cà phê rang xay nguyên chất\n\n💬 Bạn đã thử mấy món trong danh sách trên rồi? Comment số thứ tự món bạn thích nhất nhé!',
-        hashtags: '#Top5BanChay #BanhNhaLam #BestSeller #BanhThuCong',
-        platform: 'facebook',
-        format: 'storytelling',
-        status: 'pending_approval',
-        agentId: 'content-strategy',
-        agentName: 'Chiến lược nội dung',
-        imageUrl: 'https://images.unsplash.com/photo-1587668178277-295251f900ce?auto=format&fit=crop&w=600&q=80',
-        scheduledAt: iso(420),
-        publishedAt: null,
-        externalPostId: null,
-        publishMode: null,
-        errorMessage: null,
-        reach: 0,
-        engagement: 0,
-        commentsCount: 0,
-        ordersEstimated: 0,
-        createdAt: iso(-20),
-        updatedAt: iso(-20),
-      },
-      {
-        id: 'post-sched-1',
-        title: 'Kịch bản Reels 30s: Cận cảnh đổ kem phô mai tan chảy',
-        body: '[0-3s | HOOK] Quay cận cảnh slow-motion dòng kem phô mai béo mịn phủ lên cốt bánh nóng hổi. Text: "Cảnh báo: Xem xong là thèm ngay!"\n[3-18s | BODY] 3 góc cắt nhanh: đập trứng gà tươi -> đánh kem bông mịn -> rắc chà bông gà thơm lừng. Voiceover: "Mỗi chiếc bánh tại Bánh Nhà Làm đều được nướng mới lúc 6h sáng..."\n[18-30s | CTA] Cắt lát bánh mềm ẩm kéo phô mai. Text: "Nhắn tin đặt ngay — Freeship đơn từ 250K!"',
-        hashtags: '#ReelsBanhNgot #BanhNhaLam #HauTruongLamBanh #FacebookReels',
-        platform: 'facebook',
-        format: 'video_script',
-        status: 'scheduled',
-        agentId: 'short-video-script',
-        agentName: 'Tạo video ngắn',
-        imageUrl: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80',
-        scheduledAt: iso(180),
-        publishedAt: null,
-        externalPostId: null,
-        publishMode: null,
-        errorMessage: null,
-        reach: 0,
-        engagement: 0,
-        commentsCount: 0,
-        ordersEstimated: 0,
-        createdAt: iso(-120),
-        updatedAt: iso(-60),
-      },
-      {
-        id: 'post-pub-1',
-        title: 'Hậu trường 5h sáng: Chuẩn bị mẻ bánh mới cho khách văn phòng',
-        body: '☀️ 5H SÁNG TẠI BẾP BÁNH NHÀ LÀM CÓ GÌ?\n\nMùi bơ Pháp thơm lừng cả gian bếp, những khay bánh bông lan vàng ươm vừa ra lò để kịp chuyến giao 8h30 cho anh chị văn phòng ăn sáng.\n\nCảm ơn cả nhà đã luôn tin tưởng và đặt bánh mỗi tuần! 💛',
-        hashtags: '#BanhNhaLam #HauTruongBepBanh #BuaSangVanPhong',
-        platform: 'facebook',
-        format: 'storytelling',
-        status: 'published',
-        agentId: 'social-writer',
-        agentName: 'Viết bài mạng xã hội',
-        imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80',
-        scheduledAt: iso(-300),
-        publishedAt: iso(-5),
-        externalPostId: 'fb_mock_1797691900',
-        publishMode: 'mock',
-        errorMessage: null,
-        reach: 2840,
-        engagement: 392,
-        commentsCount: 34,
-        ordersEstimated: 8,
-        createdAt: iso(-400),
-        updatedAt: iso(-5),
-      },
-      {
-        id: 'post-pub-2',
-        title: 'Set bánh sinh nhật tối giản phong cách Hàn Quốc',
-        body: '🎂 SINH NHẬT ẤM ÁP VỚI BÁNH KEM HÀN QUỐC TỐI GIẢN\n\nNhận vẽ chữ & phối màu theo yêu cầu riêng chỉ trong 3 giờ đặt trước. Cốt bánh vani hoặc socola ít ngọt ăn không ngấy.\n\n📩 Inbox ngay để xem bảng mẫu mới nhất tháng này!',
-        hashtags: '#BanhSinhNhatHanQuoc #BanhNhaLam #BanhKemItNgot',
-        platform: 'facebook',
-        format: 'facebook_post',
-        status: 'published',
-        agentId: 'caption-creator',
-        agentName: 'Sáng tạo caption',
-        imageUrl: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80',
-        scheduledAt: iso(-1440),
-        publishedAt: iso(-1435),
-        externalPostId: 'fb_mock_1797605000',
-        publishMode: 'mock',
-        errorMessage: null,
-        reach: 1480,
-        engagement: 265,
-        commentsCount: 28,
-        ordersEstimated: 7,
-        createdAt: iso(-1600),
-        updatedAt: iso(-1435),
-      },
-      {
-        id: 'post-pub-3',
-        title: 'Ưu đãi trà chiều văn phòng — Đặt nhóm 5 hộp giảm 15%',
-        body: '☕ CHIỀU 3H BUỒN NGỦ? LẬP TEAM ĐẶT TRÀ CHIỀU NGAY!\n\nHộp bánh mix 4 vị siêu tiện lợi, đóng gói riêng từng phần sạch sẽ cho cả phòng. Đặt từ 5 hộp giảm ngay 15% + Freeship bán kính 5km.',
-        hashtags: '#TraChieuVanPhong #BanhNhaLam #UuDaiNhom',
-        platform: 'facebook',
-        format: 'promo_post',
-        status: 'published',
-        agentId: 'promo-ideator',
-        agentName: 'Ý tưởng khuyến mãi',
-        imageUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80',
-        scheduledAt: iso(-2880),
-        publishedAt: iso(-2870),
-        externalPostId: 'fb_mock_1797510000',
-        publishMode: 'mock',
-        errorMessage: null,
-        reach: 3120,
-        engagement: 411,
-        commentsCount: 21,
-        ordersEstimated: 6,
-        createdAt: iso(-3000),
-        updatedAt: iso(-2870),
-      },
-      {
-        id: 'post-draft-1',
-        title: 'Gợi ý quà tặng 20/10 & sinh nhật cho khách hàng doanh nghiệp',
-        body: '🎀 HỘP QUÀ BÁNH THỦ CÔNG CAO CẤP CHO DOANH NGHIỆP\n\nThiết kế hộp riêng theo nhận diện thương hiệu, xuất hóa đơn VAT đầy đủ, chiết khấu hấp dẫn cho đơn từ 30 hộp.',
-        hashtags: '#QuaTangDoanhNghiep #BanhNhaLam',
-        platform: 'facebook',
-        format: 'facebook_post',
-        status: 'draft',
-        agentId: 'content-strategy',
-        agentName: 'Chiến lược nội dung',
-        imageUrl: null,
-        scheduledAt: null,
-        publishedAt: null,
-        externalPostId: null,
-        publishMode: null,
-        errorMessage: null,
-        reach: 0,
-        engagement: 0,
-        commentsCount: 0,
-        ordersEstimated: 0,
-        createdAt: iso(-60),
-        updatedAt: iso(-60),
-      },
-    ];
-
-    const insertPost = this.db.prepare(`
-      INSERT OR IGNORE INTO posts (
-        id, title, body, hashtags, platform, format, status, agent_id, agent_name,
-        image_url, scheduled_at, published_at, external_post_id, publish_mode, error_message,
-        reach, engagement, comments_count, orders_estimated, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    for (const p of samplePosts) {
-      insertPost.run([
-        p.id,
-        p.title,
-        p.body,
-        p.hashtags,
-        p.platform,
-        p.format,
-        p.status,
-        p.agentId,
-        p.agentName,
-        p.imageUrl ?? null,
-        p.scheduledAt ?? null,
-        p.publishedAt ?? null,
-        p.externalPostId ?? null,
-        p.publishMode ?? null,
-        p.errorMessage ?? null,
-        p.reach,
-        p.engagement,
-        p.commentsCount,
-        p.ordersEstimated,
-        p.createdAt,
-        p.updatedAt,
-      ]);
-    }
-    insertPost.free();
-
-    const sampleMetrics: Array<[string, string, number, number]> = [
-      ['2026-01-17', '17/01', 2800, 310],
-      ['2026-01-18', '18/01', 4200, 440],
-      ['2026-01-19', '19/01', 5900, 620],
-      ['2026-01-20', '20/01', 8100, 890],
-      ['2026-01-21', '21/01', 9400, 1020],
-      ['2026-01-22', '22/01', 11050, 1210],
-      ['2026-01-23', '23/01', 12480, 1368],
-    ];
-    for (const m of sampleMetrics) {
-      this.db.run(
-        `INSERT OR REPLACE INTO daily_metrics (metric_date, label, reach, engagement) VALUES (?, ?, ?, ?)`,
-        m
-      );
-    }
-
-    const sampleLogs: Array<[string, string, string, ActivityLog['category'], ActivityLog['status'], string]> = [
-      ['log-1', 'Đã tạo 3 nội dung mới bằng AI', 'AI Agents đã hoàn tất 3 bản nháp chờ phê duyệt.', 'ai', 'success', iso(-2)],
-      ['log-2', 'Đã đăng bài lên Facebook', 'Bài "Hậu trường 5h sáng" đã đăng thành công lên Fanpage.', 'facebook', 'success', iso(-5)],
-      ['log-3', 'Có 4 bình luận mới cần phản hồi', 'Agent Phản hồi bình luận sẵn sàng gợi ý câu trả lời.', 'facebook', 'info', iso(-12)],
-      ['log-4', 'Lên lịch 5 bài đăng cho ngày mai', 'Bộ lập lịch tự động đã khóa khung giờ vàng 09:00 & 19:30.', 'schedule', 'info', iso(-18)],
-    ];
-
-    for (const l of sampleLogs) {
-      this.db.run(
-        `INSERT OR IGNORE INTO activity_logs (id, action, description, category, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-        l
-      );
-    }
   }
 
   public getSetting(key: string): string {
@@ -616,9 +383,6 @@ export class LocalDatabase {
     initialReach = 0
   ): ContentPost {
     const now = new Date().toISOString();
-    const reachBoost = initialReach || (mode === 'mock' ? Math.floor(450 + Math.random() * 650) : 120);
-    const engBoost = Math.floor(reachBoost * 0.12);
-    const commentBoost = Math.floor(engBoost * 0.08);
 
     this.db.run(
       `UPDATE posts SET
@@ -627,23 +391,92 @@ export class LocalDatabase {
         external_post_id = ?,
         publish_mode = ?,
         error_message = NULL,
-        reach = reach + ?,
-        engagement = engagement + ?,
-        comments_count = comments_count + ?,
+        reach = ?,
         updated_at = ?
       WHERE id = ?`,
-      [now, externalPostId, mode, reachBoost, engBoost, commentBoost, now, id]
-    );
-
-    // Bump latest daily metric point so dashboard chart reacts live
-    this.db.run(
-      `UPDATE daily_metrics SET reach = reach + ?, engagement = engagement + ?
-       WHERE metric_date = (SELECT MAX(metric_date) FROM daily_metrics)`,
-      [reachBoost, engBoost]
+      [now, externalPostId, mode, initialReach, now, id]
     );
 
     this.persist();
     return this.getPostById(id)!;
+  }
+
+  public upsertSyncedFacebookPost(input: {
+    externalPostId: string;
+    title: string;
+    body: string;
+    hashtags: string;
+    imageUrl: string | null;
+    publishedAt: string;
+    reach: number;
+    engagement: number;
+    commentsCount: number;
+  }): void {
+    const now = new Date().toISOString();
+    const existingRes = this.db.exec(`SELECT id FROM posts WHERE external_post_id = ? LIMIT 1`, [
+      input.externalPostId,
+    ]);
+    const existingId = existingRes[0]?.values[0]?.[0];
+
+    if (typeof existingId === 'string' && existingId) {
+      this.db.run(
+        `UPDATE posts SET
+          status = 'published',
+          publish_mode = 'live',
+          published_at = COALESCE(published_at, ?),
+          image_url = COALESCE(image_url, ?),
+          reach = ?,
+          engagement = ?,
+          comments_count = ?,
+          updated_at = ?
+        WHERE id = ?`,
+        [
+          input.publishedAt,
+          input.imageUrl,
+          input.reach,
+          input.engagement,
+          input.commentsCount,
+          now,
+          existingId,
+        ]
+      );
+      return;
+    }
+
+    const syncedId = `fb_${input.externalPostId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`;
+    this.db.run(
+      `INSERT OR REPLACE INTO posts (
+        id, title, body, hashtags, platform, format, status, agent_id, agent_name,
+        image_url, scheduled_at, published_at, external_post_id, publish_mode, error_message,
+        reach, engagement, comments_count, orders_estimated, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, 'facebook', 'facebook_post', 'published', 'facebook-sync', 'Facebook Fanpage', ?, NULL, ?, ?, 'live', NULL, ?, ?, ?, 0, ?, ?)`,
+      [
+        syncedId,
+        input.title,
+        input.body,
+        input.hashtags,
+        input.imageUrl,
+        input.publishedAt,
+        input.externalPostId,
+        input.reach,
+        input.engagement,
+        input.commentsCount,
+        input.publishedAt,
+        now,
+      ]
+    );
+  }
+
+  public replaceDailyMetrics(rows: Array<{ metricDate: string; label: string; reach: number; engagement: number }>): void {
+    this.db.run(`DELETE FROM daily_metrics;`);
+    const stmt = this.db.prepare(
+      `INSERT OR REPLACE INTO daily_metrics (metric_date, label, reach, engagement) VALUES (?, ?, ?, ?)`
+    );
+    for (const r of rows) {
+      stmt.run([r.metricDate, r.label, r.reach, r.engagement]);
+    }
+    stmt.free();
+    this.persist();
   }
 
   public markPostFailed(id: string, errorMessage: string): ContentPost {
@@ -698,82 +531,153 @@ export class LocalDatabase {
     }));
   }
 
-  public getReachSeries(): ReachPoint[] {
-    const res = this.db.exec(
-      `SELECT label, reach, engagement FROM daily_metrics ORDER BY metric_date ASC`
-    );
-    if (!res[0]) return [];
-    return res[0].values.map((row) => ({
-      date: String(row[0]),
-      reach: Number(row[1]),
-      engagement: Number(row[2]),
-    }));
+  public getReachSeries(rangeDays = 7): ReachPoint[] {
+    const days = Math.max(1, Math.min(rangeDays || 7, 30));
+    const res = this.db.exec(`SELECT metric_date, reach, engagement FROM daily_metrics`);
+    const metricMap = new Map<string, { reach: number; engagement: number }>();
+    if (res[0]) {
+      for (const row of res[0].values) {
+        metricMap.set(String(row[0]), {
+          reach: Number(row[1] ?? 0),
+          engagement: Number(row[2] ?? 0),
+        });
+      }
+    }
+
+    const points: ReachPoint[] = [];
+    const today = new Date();
+    for (let i = days - 1; i >= 0; i -= 1) {
+      const d = new Date(today.getTime() - i * 86_400_000);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const isoDate = `${yyyy}-${mm}-${dd}`;
+      const label = `${dd}/${mm}`;
+      const stored = metricMap.get(isoDate);
+      points.push({
+        date: label,
+        reach: stored?.reach ?? 0,
+        engagement: stored?.engagement ?? 0,
+      });
+    }
+    return points;
   }
 
-  public getDashboardOverview(): DashboardOverview {
-    const allPosts = this.listPosts();
+  public getDashboardOverview(rangeDays = 7): DashboardOverview {
+    const allPosts = this.listPosts().filter((p) => p.publishMode !== 'mock');
     const published = allPosts.filter((p) => p.status === 'published');
     const pendingApprovals = allPosts.filter((p) => p.status === 'pending_approval');
-    const reachSeries = this.getReachSeries();
-    const latestReach = reachSeries[reachSeries.length - 1]?.reach ?? 12480;
-    const latestEng = reachSeries[reachSeries.length - 1]?.engagement ?? 1368;
+    const reachSeries = this.getReachSeries(rangeDays);
 
-    const fbReach = published.reduce((acc, p) => acc + (p.platform === 'facebook' ? p.reach : 0), 0);
-    const totalComments = published.reduce((acc, p) => acc + p.commentsCount, 0) + 13;
+    const seriesReach = reachSeries.reduce((acc, pt) => acc + pt.reach, 0);
+    const postsReach = published.reduce((acc, p) => acc + p.reach, 0);
+    const totalReach = Math.max(seriesReach, postsReach);
+
+    const seriesEng = reachSeries.reduce((acc, pt) => acc + pt.engagement, 0);
+    const postsEng = published.reduce((acc, p) => acc + p.engagement, 0);
+    const totalEngagement = Math.max(postsEng, seriesEng);
+
+    const totalComments = published.reduce((acc, p) => acc + p.commentsCount, 0);
     const totalOrders = published.reduce((acc, p) => acc + p.ordersEstimated, 0);
 
     const settings = this.getSettings();
+    const rawFollowers = this.getSetting('facebookFollowersCount');
+    const fbFollowers = rawFollowers !== '' && !Number.isNaN(Number(rawFollowers)) ? Number(rawFollowers) : null;
+    const lastSyncedAt = this.getSetting('lastLiveSyncAt') || null;
+
+    // Count real TikTok videos published from logs
+    const ttLogsRes = this.db.exec(
+      `SELECT COUNT(*) FROM activity_logs WHERE action LIKE '%TikTok%' AND (action LIKE '%Đã đăng%' OR action LIKE '%Đăng Video%') AND status = 'success'`
+    );
+    const tiktokVideosPublished = Number(ttLogsRes[0]?.values[0]?.[0] ?? 0);
+
+    // Build real sparkline from last 6 days of reach/engagement
+    const last6 = reachSeries.slice(-6);
+    const maxVal = Math.max(1, ...last6.map((p) => (p.reach > 0 ? p.reach : p.engagement)));
+    const fbSparkline = last6.map((p) => {
+      const val = p.reach > 0 ? p.reach : p.engagement;
+      return val > 0 ? Math.max(15, Math.round((val / maxVal) * 100)) : 0;
+    });
+    while (fbSparkline.length < 6) fbSparkline.unshift(0);
+
+    const fbConnectedLive = settings.facebookConnected && settings.facebookMode === 'live';
+    const ttConnectedLive = settings.tiktokConnected && settings.tiktokMode === 'live';
 
     const channels: ChannelSummary[] = [
       {
         platform: 'facebook',
         name: 'Facebook',
-        connected: settings.facebookConnected,
+        connected: fbConnectedLive,
         mode: settings.facebookMode,
         pageName: settings.facebookPageName,
-        reach: Math.max(4320, fbReach),
-        sparkline: [25, 42, 35, 58, 72, 88],
+        reach: totalReach > 0 ? totalReach : fbFollowers ?? 0,
+        metricLabel: totalReach > 0 ? 'Lượt tiếp cận' : fbFollowers !== null ? 'Người theo dõi' : 'Chưa đồng bộ',
+        sparkline: fbSparkline,
       },
       {
         platform: 'tiktok',
         name: 'TikTok',
-        connected: true,
-        mode: 'coming_soon',
-        reach: 5640,
-        sparkline: [32, 48, 54, 66, 78, 95],
+        connected: ttConnectedLive,
+        mode: settings.tiktokMode,
+        pageName: settings.tiktokUsername,
+        reach: tiktokVideosPublished,
+        metricLabel: 'Video đã đăng',
+        sparkline: [0, 0, 0, 0, 0, 0],
       },
       {
         platform: 'instagram',
         name: 'Instagram',
-        connected: true,
+        connected: false,
         mode: 'coming_soon',
-        reach: 1920,
-        sparkline: [20, 30, 28, 45, 52, 61],
+        reach: 0,
+        metricLabel: 'Chưa kết nối',
+        sparkline: [0, 0, 0, 0, 0, 0],
       },
       {
         platform: 'threads',
         name: 'Threads',
         connected: false,
         mode: 'coming_soon',
-        reach: 600,
-        sparkline: [12, 18, 22, 24, 31, 38],
+        reach: 0,
+        metricLabel: 'Chưa kết nối',
+        sparkline: [0, 0, 0, 0, 0, 0],
       },
     ];
 
     return {
       kpis: {
-        contentCreated: { value: Math.max(24, allPosts.length + 16), delta: '+33%' },
-        postsPublished: { value: Math.max(18, published.length + 15), delta: '+20%' },
-        totalReach: { value: latestReach, delta: '+42%' },
-        totalEngagement: { value: latestEng, delta: '+37%' },
-        commentsMessages: { value: Math.max(96, totalComments), delta: '+28%' },
-        estimatedOrders: { value: Math.max(21, totalOrders), delta: '+50%' },
+        contentCreated: {
+          value: allPosts.length,
+          delta: 'Dữ liệu thật',
+        },
+        postsPublished: {
+          value: published.length,
+          delta: fbConnectedLive ? 'Đã đồng bộ Facebook' : 'Trên máy',
+        },
+        totalReach: {
+          value: totalReach,
+          delta: totalReach > 0 ? `${rangeDays} ngày qua` : 'Chưa có dữ liệu Insights',
+        },
+        totalEngagement: {
+          value: totalEngagement,
+          delta: 'Like + Bình luận + Chia sẻ',
+        },
+        commentsMessages: {
+          value: totalComments,
+          delta: 'Bình luận thật trên Page',
+        },
+        estimatedOrders: {
+          value: totalOrders,
+          delta: 'Chưa kết nối POS',
+        },
       },
       channels,
       reachSeries,
       recentActivities: this.listLogs(6),
       pendingApprovals: pendingApprovals.slice(0, 6),
       schedulerEnabled: settings.schedulerEnabled,
+      lastSyncedAt,
+      fbFollowers,
     };
   }
 }
