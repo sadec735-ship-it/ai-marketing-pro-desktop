@@ -1,7 +1,12 @@
 import { BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { z } from 'zod';
+
+const execFileAsync = promisify(execFile);
+const WEBSITE_LIVE_URL = 'https://sadec735-ship-it.github.io/ai-marketing-pro-desktop/';
 import { AI_AGENTS } from '../../shared/agents';
 import { LocalDatabase } from '../services/database';
 import { SecretStore } from '../services/secretStore';
@@ -385,5 +390,97 @@ export function registerIpcHandlers(deps: {
       }
     }
     return { ok: false };
+  });
+
+  // Website & Menu Manager (synced to docs/menu-config.json -> GitHub Pages)
+  const resolveMenuConfigPath = (): { repoRoot: string; configPath: string } => {
+    const candidates = [
+      process.cwd(),
+      path.resolve(__dirname, '..', '..', '..'),
+    ];
+    for (const root of candidates) {
+      const p = path.join(root, 'docs', 'menu-config.json');
+      if (fs.existsSync(p)) {
+        return { repoRoot: root, configPath: p };
+      }
+    }
+    return {
+      repoRoot: process.cwd(),
+      configPath: path.join(process.cwd(), 'docs', 'menu-config.json'),
+    };
+  };
+
+  ipcMain.handle('website:getConfig', () => {
+    const { configPath } = resolveMenuConfigPath();
+    const raw = fs.readFileSync(configPath, 'utf-8');
+    return { config: JSON.parse(raw), liveUrl: WEBSITE_LIVE_URL };
+  });
+
+  ipcMain.handle('website:saveAndPublish', async (_event, rawConfig: unknown) => {
+    const schema = z.object({
+      brandName: z.string().min(1),
+      tagline: z.string(),
+      phone: z.string().min(6),
+      zaloUrl: z.string(),
+      facebookUrl: z.string(),
+      messengerUrl: z.string(),
+      tiktokUrl: z.string(),
+      area: z.string(),
+      openHours: z.string(),
+      shippingNote: z.string(),
+      promoBanner: z.string(),
+      items: z.array(
+        z.object({
+          id: z.string().min(1),
+          name: z.string().min(1),
+          price: z.number().nonnegative(),
+          badge: z.string(),
+          description: z.string(),
+          image: z.string(),
+        })
+      ),
+    });
+    const config = schema.parse(rawConfig);
+    const { repoRoot, configPath } = resolveMenuConfigPath();
+    fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf-8');
+
+    try {
+      await execFileAsync('git', ['add', 'docs/menu-config.json'], { cwd: repoRoot });
+      await execFileAsync('git', ['commit', '-m', 'chore: update website menu & prices from Desktop App'], {
+        cwd: repoRoot,
+      }).catch(() => {
+        // Ignore if nothing changed
+      });
+      await execFileAsync('git', ['push', 'origin', 'main'], { cwd: repoRoot });
+      db.logActivity(
+        'Cập nhật Website & Menu thành công',
+        `Đã đồng bộ ${config.items.length} món lên GitHub Pages (${WEBSITE_LIVE_URL})`,
+        'system',
+        'success'
+      );
+      return {
+        ok: true,
+        liveUrl: WEBSITE_LIVE_URL,
+        message: 'Đã lưu & đẩy Menu mới lên Website thật (GitHub Pages cập nhật sau ~30 giây)!',
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Lỗi đẩy Git';
+      db.logActivity('Lưu Menu cục bộ (chưa push Git)', msg, 'system', 'warning');
+      return {
+        ok: true,
+        liveUrl: WEBSITE_LIVE_URL,
+        message: `Đã lưu menu cục bộ thành công (chưa đẩy Git được: ${msg.slice(0, 80)}).`,
+      };
+    }
+  });
+
+  ipcMain.handle('website:openLive', async () => {
+    await shell.openExternal(WEBSITE_LIVE_URL);
+    return { ok: true };
+  });
+
+  ipcMain.handle('website:copyUrl', () => {
+    clipboard.writeText(WEBSITE_LIVE_URL);
+    return { ok: true, url: WEBSITE_LIVE_URL };
   });
 }

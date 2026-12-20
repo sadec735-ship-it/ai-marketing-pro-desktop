@@ -17,6 +17,7 @@ import { ScheduleView } from './components/ScheduleView';
 import { AgentsView, ReportsView } from './components/AgentsAndReportsView';
 import { ComingSoonChannelView, FacebookChannelView, TikTokChannelView } from './components/ChannelViews';
 import { GroupAssistantView } from './components/GroupAssistantView';
+import { WebsiteManagerView } from './components/WebsiteManagerView';
 import { DataView, LogsView, SettingsView, UsersView } from './components/SystemViews';
 
 const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
@@ -47,6 +48,10 @@ const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
   groups: {
     title: 'Trợ lý đăng nhóm 1-Click',
     subtitle: 'AI tự viết bài biến tấu độc nhất cho từng hội nhóm Facebook — Copy & Mở nhóm nhanh, an toàn 100%.',
+  },
+  website: {
+    title: 'Website & Thực đơn Online',
+    subtitle: 'Quản lý bảng giá, combo và đẩy cập nhật trực tiếp lên Website đặt Bánh Giò Nóng Sa Đéc.',
   },
   'channel-facebook': {
     title: 'Kênh Facebook',
@@ -372,6 +377,8 @@ export default function App() {
           )}
 
           {activeTab === 'groups' && <GroupAssistantView onNotify={showToast} />}
+
+          {activeTab === 'website' && <WebsiteManagerView onNotify={showToast} />}
 
           {activeTab === 'channel-facebook' && (
             <FacebookChannelView

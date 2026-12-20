@@ -102,12 +102,19 @@ export class GeminiService {
     }
 
     const parsed = this.parseJsonOutput(rawText, input.topic);
+    const websiteUrl = 'https://sadec735-ship-it.github.io/ai-marketing-pro-desktop/';
     const normalizedPhone = phone.replace(/[\s.-]/g, '');
     const bodyHasPhone = normalizedPhone && parsed.body.replace(/[\s.-]/g, '').includes(normalizedPhone);
+    const bodyHasWebsite = parsed.body.includes('sadec735-ship-it.github.io');
+    const footerParts: string[] = [];
+    if (phone && !bodyHasPhone) {
+      footerParts.push(`📞 Hotline / Zalo đặt bánh nhanh: ${phone}`);
+    }
+    if (!bodyHasWebsite) {
+      footerParts.push(`🌐 Xem thực đơn & Đặt bánh online: ${websiteUrl}`);
+    }
     const finalBody =
-      phone && !bodyHasPhone
-        ? `${parsed.body.trim()}\n\n📞 Hotline / Zalo đặt bánh nhanh: ${phone}`
-        : parsed.body;
+      footerParts.length > 0 ? `${parsed.body.trim()}\n\n${footerParts.join('\n')}` : parsed.body;
 
     this.db.logActivity(
       `AI tạo nội dung (${agent.name})`,

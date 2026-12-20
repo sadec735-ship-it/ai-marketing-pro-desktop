@@ -52,10 +52,11 @@ async function generatePostWithGemini(apiKey, config, item) {
   });
 
   const phone = (process.env.BRAND_PHONE || config.brandPhone || '0765361431').trim();
+  const websiteUrl = 'https://sadec735-ship-it.github.io/ai-marketing-pro-desktop/';
   const systemInstruction = [
     'Bạn là chuyên gia Copywriting Facebook ẩm thực Việt Nam cho thương hiệu Bánh Nhà Làm (chuyên Bánh Giò Nóng).',
     `Thương hiệu: ${config.brandName} — ${config.brandDescription}`,
-    `Hotline / Zalo đặt hàng BẮT BUỘC: ${phone}. Luôn kết thúc bài bằng dòng: "Hotline / Zalo đặt hàng: ${phone}".`,
+    `Hotline / Zalo đặt hàng BẮT BUỘC: ${phone}. Luôn kết thúc bài bằng 2 dòng:\n"Hotline / Zalo đặt hàng: ${phone}"\n"Đặt bánh online & Xem thực đơn: ${websiteUrl}".`,
     `Giọng điệu: ${config.brandTone}`,
     `Khách hàng mục tiêu: ${config.targetAudience}`,
     'Phong cách viết CHUẨN MẪU:',

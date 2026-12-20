@@ -95,6 +95,30 @@ export interface SyncLiveResult {
   lastSyncedAt: string;
 }
 
+export interface WebsiteMenuItem {
+  id: string;
+  name: string;
+  price: number;
+  badge: string;
+  description: string;
+  image: string;
+}
+
+export interface WebsiteConfig {
+  brandName: string;
+  tagline: string;
+  phone: string;
+  zaloUrl: string;
+  facebookUrl: string;
+  messengerUrl: string;
+  tiktokUrl: string;
+  area: string;
+  openHours: string;
+  shippingNote: string;
+  promoBanner: string;
+  items: WebsiteMenuItem[];
+}
+
 export interface TargetGroup {
   id: string;
   name: string;
@@ -324,5 +348,11 @@ export interface DesktopApi {
     generateVariant: (input: GenerateGroupVariantInput) => Promise<GenerateGroupVariantResult>;
     openAndCopy: (groupId: string, content: string) => Promise<{ ok: boolean; group?: TargetGroup; message: string }>;
     openImagesFolder: () => Promise<{ ok: boolean; path?: string }>;
+  };
+  website: {
+    getConfig: () => Promise<{ config: WebsiteConfig; liveUrl: string }>;
+    saveAndPublish: (config: WebsiteConfig) => Promise<{ ok: boolean; message: string; liveUrl: string }>;
+    openLive: () => Promise<{ ok: boolean }>;
+    copyUrl: () => Promise<{ ok: boolean; url: string }>;
   };
 }

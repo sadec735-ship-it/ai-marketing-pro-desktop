@@ -57,6 +57,12 @@ const desktopApi: DesktopApi = {
     openAndCopy: (groupId, content) => ipcRenderer.invoke('groups:openAndCopy', groupId, content),
     openImagesFolder: () => ipcRenderer.invoke('groups:openImagesFolder'),
   },
+  website: {
+    getConfig: () => ipcRenderer.invoke('website:getConfig'),
+    saveAndPublish: (config) => ipcRenderer.invoke('website:saveAndPublish', config),
+    openLive: () => ipcRenderer.invoke('website:openLive'),
+    copyUrl: () => ipcRenderer.invoke('website:copyUrl'),
+  },
 };
 
 contextBridge.exposeInMainWorld('desktopApi', desktopApi);

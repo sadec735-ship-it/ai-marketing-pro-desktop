@@ -1,0 +1,47 @@
+{
+  "brandName": "Bánh Nhà Làm",
+  "tagline": "Bánh Giò Nóng Thủ Công Sa Đéc · Nhân Đầy Thịt Nấm Mèo & 2 Trứng Cút",
+  "phone": "0765361431",
+  "zaloUrl": "https://zalo.me/0765361431",
+  "facebookUrl": "https://www.facebook.com/1879155952414011",
+  "messengerUrl": "https://m.me/1879155952414011",
+  "tiktokUrl": "https://www.tiktok.com/@banhnhalam.banhgionong",
+  "area": "Nội ô TP. Sa Đéc, Đồng Tháp",
+  "openHours": "06:00 – 20:00 mỗi ngày",
+  "shippingNote": "Giao nóng 15–25 phút · Freeship nội ô Sa Đéc cho đơn từ 5 bánh",
+  "promoBanner": "🔥 Bếp đang hấp mẻ mới nóng hổi — Đặt Combo 5 bánh Freeship nội ô Sa Đéc!",
+  "items": [
+    {
+      "id": "banh-gio-truyen-thong",
+      "name": "Bánh Giò Nóng 2 Trứng Cút",
+      "price": 20000,
+      "badge": "Bán chạy nhất",
+      "description": "Vỏ bột gạo xay mịn mềm tan thơm mùi lá chuối tươi, nhân đầy thịt heo băm xào nấm mèo + nguyên 2 trứng cút béo bùi.",
+      "image": "./assets/banh-gio-1.jpg"
+    },
+    {
+      "id": "banh-gio-dac-biet",
+      "name": "Bánh Giò Đặc Biệt (Thêm Chả Lụa)",
+      "price": 25000,
+      "badge": "No căng bụng",
+      "description": "Bánh giò nóng 2 trứng cút ăn kèm chả lụa dai ngon + tương ớt nhà làm, cực kỳ hợp bữa sáng hoặc xế chiều.",
+      "image": "./assets/banh-gio-8.jpg"
+    },
+    {
+      "id": "combo-5-banh",
+      "name": "Combo 5 Bánh Giò Nóng (Freeship)",
+      "price": 95000,
+      "badge": "Tiết kiệm + Freeship",
+      "description": "5 chiếc Bánh Giò Nóng 2 trứng cút giao nóng hổi tận cửa, miễn phí giao hàng nội ô TP. Sa Đéc.",
+      "image": "./assets/banh-gio-10.jpg"
+    },
+    {
+      "id": "combo-10-banh",
+      "name": "Combo 10 Bánh Văn Phòng / Gia Đình",
+      "price": 185000,
+      "badge": "Ưu đãi nhóm",
+      "description": "10 chiếc Bánh Giò Nóng gói lá chuối tươi giữ nhiệt cực lâu, tặng thêm tương ớt + Freeship tận nơi.",
+      "image": "./assets/banh-gio-11.jpg"
+    }
+  ]
+}
