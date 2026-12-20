@@ -1,27 +1,90 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Privacy Policy — Banh Nha Lam</title>
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 48px auto; padding: 0 20px; line-height: 1.65; color: #18181b; }
-    </style>
-  </head>
-  <body>
-    <h1>Privacy Policy — AI Marketing Pro (Banh Nha Lam)</h1>
-    <p><strong>Last updated:</strong> December 20, 2026</p>
-    <h2>1. Data We Access</h2>
-    <p>When the owner authorizes AI Marketing Pro with TikTok Login Kit and Content Posting API, only minimal required scopes are requested:</p>
-    <ul>
-      <li><code>user.info.basic</code>: Display the connected TikTok account name inside the desktop application.</li>
-      <li><code>video.upload</code> and <code>video.publish</code>: Upload and publish short promotional food videos created by the owner to their own TikTok account.</li>
-    </ul>
-    <h2>2. Data Storage &amp; Security</h2>
-    <p>All OAuth access tokens and API keys are encrypted locally on the owner's Windows device via OS DPAPI (Electron safeStorage) or stored in encrypted GitHub Actions Repository Secrets. No data is sold or shared with third parties.</p>
-    <h2>3. Revocation &amp; Deletion</h2>
-    <p>The owner may revoke access anytime via TikTok App Settings or clear stored tokens inside the application settings.</p>
-    <h2>4. Contact</h2>
-    <p>Email: sadec735@gmail.com</p>
-  </body>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chính Sách Bảo Mật — Bánh Nhà Làm (banhgionhalam.com)</title>
+  <link rel="icon" type="image/webp" href="./assets/logo.webp" />
+  <style>
+    :root {
+      --bg: #1c0c10;
+      --surface: #2b141a;
+      --accent: #dc2626;
+      --gold: #fbbf24;
+      --text: #fffbeb;
+      --muted: #e7d5d8;
+      --border: #4c1d28;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 28px 16px 60px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .top-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--gold); font-weight: 800; font-size: 17px; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent); color: #fff; text-decoration: none;
+      font-weight: 700; font-size: 13.5px; padding: 9px 15px; border-radius: 11px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 26px 24px;
+    }
+    h1 { font-size: 24px; color: var(--gold); margin-bottom: 6px; }
+    .updated { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    h2 { font-size: 17px; color: var(--gold); margin: 22px 0 8px; }
+    p, li { font-size: 14.5px; color: var(--muted); margin-bottom: 8px; }
+    ul { padding-left: 20px; margin-bottom: 10px; }
+    code { background: #1c0c10; color: var(--gold); padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+    hr { border: none; border-top: 1px dashed var(--border); margin: 26px 0; }
+    a.link { color: var(--gold); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-nav">
+      <a href="./" class="brand">
+        <img src="./assets/logo.webp" alt="Bánh Nhà Làm" />
+        <span>Bánh Nhà Làm — Sa Đéc</span>
+      </a>
+      <a href="./" class="back-btn">← Quay lại đặt Bánh Giò Nóng</a>
+    </div>
+
+    <div class="card">
+      <h1>Chính Sách Bảo Mật (Privacy Policy)</h1>
+      <p class="updated">Cập nhật lần cuối: 20/12/2026 · Website chính thức: <a class="link" href="https://banhgionhalam.com">https://banhgionhalam.com</a></p>
+
+      <h2>1. Thông tin chúng tôi tiếp nhận</h2>
+      <p>Khi quý khách đặt bánh qua <strong>banhgionhalam.com</strong>, Zalo hoặc Messenger Fanpage <strong>Bánh Nhà Làm</strong>, chúng tôi chỉ tiếp nhận các thông tin cần thiết để giao bánh:</p>
+      <ul>
+        <li>Tên người nhận, số điện thoại liên hệ và địa chỉ giao hàng tại khu vực Sa Đéc.</li>
+        <li>Chi tiết món bánh (bánh mặn/chay, số lượng) và ghi chú giao hàng của quý khách.</li>
+      </ul>
+
+      <h2>2. Mục đích sử dụng thông tin</h2>
+      <ul>
+        <li>Xác nhận đơn hàng, chuẩn bị mẻ bánh nóng và giao đúng địa chỉ quý khách yêu cầu.</li>
+        <li>Hỗ trợ tư vấn thực đơn, giải đáp thắc mắc và chăm sóc khách hàng qua Messenger / Zalo.</li>
+        <li><strong>Cam kết tuyệt đối:</strong> Bánh Nhà Làm <strong>không bao giờ bán, trao đổi hay chia sẻ</strong> thông tin cá nhân của khách hàng cho bất kỳ bên thứ ba nào.</li>
+      </ul>
+
+      <h2>3. Yêu cầu xóa dữ liệu</h2>
+      <p>Quý khách có thể yêu cầu xóa toàn bộ thông tin liên hệ bất cứ lúc nào bằng cách nhắn Zalo/gọi Hotline <strong>0765361431</strong> hoặc gửi email tới <strong>sadec735@gmail.com</strong>.</p>
+
+      <hr />
+
+      <h2>English Summary (TikTok &amp; Meta API Data Policy)</h2>
+      <p>When the business owner authorizes <strong>AI Marketing Pro (Banh Nha Lam)</strong> with TikTok Login Kit, TikTok Content Posting API, or Meta Messenger/Graph API, only minimal required scopes are used (<code>user.info.basic</code>, <code>video.upload</code>, <code>video.publish</code>, <code>pages_messaging</code>). All OAuth tokens and API keys are encrypted locally via OS DPAPI or encrypted cloud secrets and are never sold or shared with third parties. Access can be revoked anytime via TikTok/Facebook settings or by contacting <strong>sadec735@gmail.com</strong>.</p>
+    </div>
+  </div>
+</body>
 </html>
