@@ -17,7 +17,7 @@
       "price": 20000,
       "badge": "Bán chạy nhất",
       "description": "Vỏ bột gạo xay mịn mềm tan thơm mùi lá chuối tươi, nhân đầy thịt heo băm xào nấm mèo + nguyên 2 trứng cút béo bùi.",
-      "image": "./assets/banh-gio-1.jpg"
+      "image": "./assets/banh-gio-1.webp"
     },
     {
       "id": "banh-gio-dac-biet",
@@ -25,7 +25,7 @@
       "price": 15000,
       "badge": "Dành cho người ăn kiêng",
       "description": "\nNhân nấm mèo + củ sắn rất hợp làm bánh giò chay. Vị giòn ngọt tự nhiên của củ sắn kết hợp với nấm mèo dai giòn, ăn không bị ngán.",
-      "image": "./assets/C-ch-l-m-c-u-ch-ng-th-t-b-m--0255.jpg"
+      "image": "./assets/C-ch-l-m-c-u-ch-ng-th-t-b-m--0255.webp"
     },
     {
       "id": "combo-5-banh",
@@ -33,7 +33,7 @@
       "price": 100000,
       "badge": "Tiết kiệm + Freeship",
       "description": "5 chiếc Bánh Giò Nóng 2 trứng cút giao nóng hổi tận cửa, miễn phí giao hàng nội ô TP. Sa Đéc.",
-      "image": "./assets/B-nh-Gi-N-ng-Nh-n-y-n-1--1366.jpg"
+      "image": "./assets/B-nh-Gi-N-ng-Nh-n-y-n-1--1366.webp"
     },
     {
       "id": "combo-10-banh",
@@ -41,38 +41,38 @@
       "price": 200000,
       "badge": "Ưu đãi nhóm",
       "description": "10 chiếc Bánh Giò Nóng gói lá chuối tươi giữ nhiệt cực lâu, tặng thêm tương ớt + Freeship tận nơi.",
-      "image": "./assets/B-nh-Gi-N-ng-Nh-L-m-1--0196.jpg"
+      "image": "./assets/B-nh-Gi-N-ng-Nh-L-m-1--0196.webp"
     }
   ],
   "gallery": [
     {
       "id": "gal-1",
-      "image": "./assets/banh-gio-1.jpg",
+      "image": "./assets/banh-gio-1.webp",
       "caption": "Bánh giò nóng cắt đôi — nhân đầy thịt băm nấm mèo & 2 trứng cút"
     },
     {
       "id": "gal-2",
-      "image": "./assets/banh-gio-2.jpg",
+      "image": "./assets/banh-gio-2.webp",
       "caption": "Gói lá chuối tươi thủ công, hấp mới bốc khói mỗi ngày"
     },
     {
       "id": "gal-3",
-      "image": "./assets/banh-gio-8.jpg",
+      "image": "./assets/banh-gio-8.webp",
       "caption": "Vỏ bột gạo mềm mịn, thơm lừng mùi lá chuối tươi"
     },
     {
       "id": "gal-4",
-      "image": "./assets/banh-gio-9.jpg",
+      "image": "./assets/banh-gio-9.webp",
       "caption": "Mẻ bánh nóng hổi sẵn sàng giao tận tay khách Sa Đéc"
     },
     {
       "id": "gal-5",
-      "image": "./assets/banh-gio-10.jpg",
+      "image": "./assets/banh-gio-10.webp",
       "caption": "Xẻ đôi bánh giò nóng nghi ngút khói, nhân ngập thịt & trứng cút"
     },
     {
       "id": "gal-6",
-      "image": "./assets/banh-gio-11.jpg",
+      "image": "./assets/banh-gio-11.webp",
       "caption": "Bữa xế chiều ấm bụng cùng Bánh Giò Nóng & tương ớt nhà làm"
     }
   ]

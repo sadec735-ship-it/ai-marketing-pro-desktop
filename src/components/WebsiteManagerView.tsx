@@ -13,12 +13,12 @@ import type { WebsiteConfig, WebsiteGalleryItem, WebsiteMenuItem } from '../../s
 import { getDesktopApi } from '../lib/api';
 
 const IMAGE_OPTIONS = [
-  { label: 'Bánh giò cắt đôi 2 trứng cút (banh-gio-1)', value: './assets/banh-gio-1.jpg' },
-  { label: 'Bánh giò gói lá chuối (banh-gio-2)', value: './assets/banh-gio-2.jpg' },
-  { label: 'Bánh giò đặc biệt (banh-gio-8)', value: './assets/banh-gio-8.jpg' },
-  { label: 'Bánh giò hấp nóng (banh-gio-9)', value: './assets/banh-gio-9.jpg' },
-  { label: 'Combo 5 bánh (banh-gio-10)', value: './assets/banh-gio-10.jpg' },
-  { label: 'Combo 10 bánh (banh-gio-11)', value: './assets/banh-gio-11.jpg' },
+  { label: 'Bánh giò cắt đôi 2 trứng cút (banh-gio-1)', value: './assets/banh-gio-1.webp' },
+  { label: 'Bánh giò gói lá chuối (banh-gio-2)', value: './assets/banh-gio-2.webp' },
+  { label: 'Bánh giò đặc biệt (banh-gio-8)', value: './assets/banh-gio-8.webp' },
+  { label: 'Bánh giò hấp nóng (banh-gio-9)', value: './assets/banh-gio-9.webp' },
+  { label: 'Combo 5 bánh (banh-gio-10)', value: './assets/banh-gio-10.webp' },
+  { label: 'Combo 10 bánh (banh-gio-11)', value: './assets/banh-gio-11.webp' },
 ];
 
 export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => void }) {

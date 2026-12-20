@@ -493,8 +493,8 @@ export function registerIpcHandlers(deps: {
       fs.mkdirSync(assetsDir, { recursive: true });
     }
 
-    // Auto-optimize uploaded images to lightweight <=760px JPEG so mobile loads fast
-    const optFileName = `${safeBase}-${Date.now().toString().slice(-4)}.jpg`;
+    // Auto-optimize uploaded images to ultra-lightweight <=640px WebP so mobile loads instantaneously
+    const optFileName = `${safeBase}-${Date.now().toString().slice(-4)}.webp`;
     const optDestPath = path.join(assetsDir, optFileName);
     let finalFileName = optFileName;
     try {
@@ -505,12 +505,16 @@ export function registerIpcHandlers(deps: {
         '-i',
         srcFile,
         '-vf',
-        "scale='min(760,iw)':-2",
-        '-q:v',
+        "scale='min(640,iw)':-2",
+        '-c:v',
+        'libwebp',
+        '-quality',
+        '76',
+        '-compression_level',
         '6',
         optDestPath,
       ]);
-      if (!fs.existsSync(optDestPath) || fs.statSync(optDestPath).size < 1000) {
+      if (!fs.existsSync(optDestPath) || fs.statSync(optDestPath).size < 500) {
         throw new Error('Optimized output empty');
       }
     } catch {

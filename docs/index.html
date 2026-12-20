@@ -8,10 +8,12 @@
   <meta property="og:title" content="Bánh Nhà Làm — Bánh Giò Nóng Sa Đéc 2 Trứng Cút" />
   <meta property="og:description" content="Hấp mới mỗi ngày, gói lá chuối tươi, nhân đầy thịt nấm mèo + 2 trứng cút. Đặt bánh giao nóng ngay tại Sa Đéc!" />
   <meta property="og:image" content="./assets/banh-gio-1.jpg" />
-  <link rel="icon" type="image/jpeg" href="./assets/logo.jpg" />
+  <link rel="icon" type="image/webp" href="./assets/logo.webp" />
+  <link rel="preload" as="image" href="./assets/banh-gio-1.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <style>
     :root {
       --bg: #1c0c10;
@@ -347,7 +349,7 @@
   <header>
     <div class="container nav-inner">
       <a href="#" class="brand">
-        <img src="./assets/logo.jpg" alt="Logo Bánh Nhà Làm" />
+        <img src="./assets/logo.webp" alt="Logo Bánh Nhà Làm" width="44" height="44" decoding="async" />
         <div>
           <div class="brand-title" id="brandName">Bánh Nhà Làm</div>
           <div class="brand-sub">Bánh Giò Nóng Sa Đéc · 2 Trứng Cút</div>
@@ -384,7 +386,7 @@
       </div>
 
       <div class="hero-media">
-        <img class="hero-img" src="./assets/banh-gio-1.jpg" alt="Bánh Giò Nóng 2 Trứng Cút Bánh Nhà Làm" fetchpriority="high" decoding="async" />
+        <img class="hero-img" src="./assets/banh-gio-1.webp" alt="Bánh Giò Nóng 2 Trứng Cút Bánh Nhà Làm" width="640" height="480" fetchpriority="high" decoding="async" />
         <div class="hero-float">
           <div>
             <strong style="color: var(--leaf-dark);">Giờ mở cửa:</strong>
@@ -519,7 +521,7 @@
       messengerUrl: 'https://m.me/1879155952414011',
       tiktokUrl: 'https://www.tiktok.com/@banhnhalam.banhgionong',
       area: 'Nội ô TP. Sa Đéc, Đồng Tháp',
-      openHours: '06:00 – 20:00 mỗi ngày',
+      openHours: '14:00 – 18:30 mỗi ngày',
       shippingNote: 'Giao nóng 15–25 phút · Freeship nội ô Sa Đéc cho đơn từ 5 bánh',
       promoBanner: '🔥 Bếp đang hấp mẻ mới nóng hổi — Đặt Combo 5 bánh Freeship nội ô Sa Đéc!',
       items: [
@@ -529,32 +531,40 @@
           price: 20000,
           badge: 'Bán chạy nhất',
           description: 'Vỏ bột gạo xay mịn mềm tan thơm mùi lá chuối tươi, nhân đầy thịt heo băm xào nấm mèo + nguyên 2 trứng cút béo bùi.',
-          image: './assets/banh-gio-1.jpg'
+          image: './assets/banh-gio-1.webp'
         },
         {
           id: 'banh-gio-dac-biet',
-          name: 'Bánh Giò Đặc Biệt (Thêm Chả Lụa)',
-          price: 25000,
-          badge: 'No căng bụng',
-          description: 'Bánh giò nóng 2 trứng cút ăn kèm chả lụa dai ngon + tương ớt nhà làm, cực kỳ hợp bữa sáng hoặc xế chiều.',
-          image: './assets/banh-gio-8.jpg'
+          name: 'Bánh Giò Chay',
+          price: 15000,
+          badge: 'Dành cho người ăn kiêng',
+          description: 'Nhân nấm mèo + củ sắn rất hợp làm bánh giò chay. Vị giòn ngọt tự nhiên của củ sắn kết hợp với nấm mèo dai giòn, ăn không bị ngán.',
+          image: './assets/C-ch-l-m-c-u-ch-ng-th-t-b-m--0255.webp'
         },
         {
           id: 'combo-5-banh',
           name: 'Combo 5 Bánh Giò Nóng (Freeship)',
-          price: 95000,
+          price: 100000,
           badge: 'Tiết kiệm + Freeship',
           description: '5 chiếc Bánh Giò Nóng 2 trứng cút giao nóng hổi tận cửa, miễn phí giao hàng nội ô TP. Sa Đéc.',
-          image: './assets/banh-gio-10.jpg'
+          image: './assets/B-nh-Gi-N-ng-Nh-n-y-n-1--1366.webp'
         },
         {
           id: 'combo-10-banh',
-          name: 'Combo 10 Bánh Văn Phòng / Gia Đình',
-          price: 185000,
+          name: 'Combo 10 Bánh Mặn / Gia Đình',
+          price: 200000,
           badge: 'Ưu đãi nhóm',
           description: '10 chiếc Bánh Giò Nóng gói lá chuối tươi giữ nhiệt cực lâu, tặng thêm tương ớt + Freeship tận nơi.',
-          image: './assets/banh-gio-11.jpg'
+          image: './assets/B-nh-Gi-N-ng-Nh-L-m-1--0196.webp'
         }
+      ],
+      gallery: [
+        { image: './assets/banh-gio-1.webp', caption: 'Bánh giò nóng cắt đôi — nhân đầy thịt băm nấm mèo & 2 trứng cút' },
+        { image: './assets/banh-gio-2.webp', caption: 'Gói lá chuối tươi thủ công, hấp mới bốc khói mỗi ngày' },
+        { image: './assets/banh-gio-8.webp', caption: 'Vỏ bột gạo mềm mịn, thơm lừng mùi lá chuối tươi' },
+        { image: './assets/banh-gio-9.webp', caption: 'Mẻ bánh nóng hổi sẵn sàng giao tận tay khách Sa Đéc' },
+        { image: './assets/banh-gio-10.webp', caption: 'Xẻ đôi bánh giò nóng nghi ngút khói, nhân ngập thịt & trứng cút' },
+        { image: './assets/banh-gio-11.webp', caption: 'Bữa xế chiều ấm bụng cùng Bánh Giò Nóng & tương ớt nhà làm' }
       ]
     };
 
@@ -763,17 +773,10 @@
       }
     }
 
-    async function init() {
-      try {
-        const res = await fetch('./menu-config.json?v=' + Date.now());
-        if (res.ok) {
-          CONFIG = await res.json();
-        }
-      } catch {}
-
+    function applyConfigToUi() {
       document.getElementById('promoBar').textContent = CONFIG.promoBanner || FALLBACK_CONFIG.promoBanner;
       document.getElementById('brandName').textContent = CONFIG.brandName || 'Bánh Nhà Làm';
-      document.getElementById('openHours').textContent = CONFIG.openHours || '06:00 – 20:00 mỗi ngày';
+      document.getElementById('openHours').textContent = CONFIG.openHours || '14:00 – 18:30 mỗi ngày';
       document.getElementById('shipNote').textContent = CONFIG.shippingNote || '';
       document.getElementById('footerArea').textContent = CONFIG.area || '';
       document.getElementById('footerPhone').textContent = CONFIG.phone || '0765361431';
@@ -782,10 +785,25 @@
       document.getElementById('zaloHeroBtn').href = CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`;
       if (CONFIG.facebookUrl) document.getElementById('fbLink').href = CONFIG.facebookUrl;
       if (CONFIG.tiktokUrl) document.getElementById('ttLink').href = CONFIG.tiktokUrl;
-
       renderMenu();
       renderGallery();
       renderCart();
+    }
+
+    async function init() {
+      // Render immediately (0ms) so menu & images start loading right away on mobile!
+      applyConfigToUi();
+      // Then refresh silently from live menu-config.json in background
+      try {
+        const res = await fetch('./menu-config.json', { cache: 'no-cache' });
+        if (res.ok) {
+          const fresh = await res.json();
+          if (JSON.stringify(fresh) !== JSON.stringify(CONFIG)) {
+            CONFIG = fresh;
+            applyConfigToUi();
+          }
+        }
+      } catch {}
     }
 
     init();
