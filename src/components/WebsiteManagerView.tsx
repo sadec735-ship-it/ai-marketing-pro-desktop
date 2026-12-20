@@ -3,6 +3,7 @@ import {
   Copy,
   ExternalLink,
   Globe,
+  ImagePlus,
   Loader2,
   Plus,
   Rocket,
@@ -23,6 +24,7 @@ const IMAGE_OPTIONS = [
 export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => void }) {
   const [config, setConfig] = useState<WebsiteConfig | null>(null);
   const [liveUrl, setLiveUrl] = useState('');
+  const [assets, setAssets] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -33,6 +35,7 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
         const res = await api.website.getConfig();
         setConfig(res.config);
         setLiveUrl(res.liveUrl);
+        setAssets(res.assets ?? []);
       } catch (err) {
         onNotify(err instanceof Error ? err.message : 'Không thể đọc cấu hình Website.');
       } finally {
@@ -41,6 +44,16 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
     };
     void load();
   }, [onNotify]);
+
+  const handlePickImage = async (idx: number) => {
+    const api = getDesktopApi();
+    const res = await api.website.pickImage();
+    if (res.ok && res.imagePath) {
+      updateItem(idx, { image: res.imagePath });
+      setAssets((prev) => (prev.includes(res.imagePath!) ? prev : [...prev, res.imagePath!]));
+      if (res.message) onNotify(res.message);
+    }
+  };
 
   const updateItem = (idx: number, patch: Partial<WebsiteMenuItem>) => {
     setConfig((prev) => {
@@ -262,17 +275,33 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
 
               <div>
                 <label className="block text-[10px] text-zinc-500 mb-0.5">Ảnh món</label>
-                <select
-                  value={item.image}
-                  onChange={(e) => updateItem(idx, { image: e.target.value })}
-                  className="w-full bg-[#14161b] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200"
-                >
-                  {IMAGE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={item.image}
+                    onChange={(e) => updateItem(idx, { image: e.target.value })}
+                    className="flex-1 min-w-0 bg-[#14161b] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200"
+                  >
+                    {Array.from(new Set([...IMAGE_OPTIONS.map((o) => o.value), ...assets, item.image]))
+                      .filter(Boolean)
+                      .map((val) => {
+                        const preset = IMAGE_OPTIONS.find((o) => o.value === val);
+                        const label = preset ? preset.label : val.replace('./assets/', '');
+                        return (
+                          <option key={val} value={val}>
+                            {label}
+                          </option>
+                        );
+                      })}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void handlePickImage(idx)}
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-medium inline-flex items-center gap-1 shrink-0 transition-colors"
+                    title="Tải ảnh mới từ máy tính của bạn"
+                  >
+                    <ImagePlus className="w-3.5 h-3.5" /> Chọn ảnh từ máy
+                  </button>
+                </div>
               </div>
 
               <div>

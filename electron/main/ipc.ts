@@ -411,9 +411,58 @@ export function registerIpcHandlers(deps: {
   };
 
   ipcMain.handle('website:getConfig', () => {
-    const { configPath } = resolveMenuConfigPath();
+    const { repoRoot, configPath } = resolveMenuConfigPath();
     const raw = fs.readFileSync(configPath, 'utf-8');
-    return { config: JSON.parse(raw), liveUrl: WEBSITE_LIVE_URL };
+    const assetsDir = path.join(repoRoot, 'docs', 'assets');
+    let assets: string[] = [];
+    if (fs.existsSync(assetsDir)) {
+      assets = fs
+        .readdirSync(assetsDir)
+        .filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f) && f.toLowerCase() !== 'logo.jpg')
+        .sort()
+        .map((f) => `./assets/${f}`);
+    }
+    return { config: JSON.parse(raw), liveUrl: WEBSITE_LIVE_URL, assets };
+  });
+
+  ipcMain.handle('website:pickImage', async () => {
+    const win = getMainWindow();
+    const openOptions: Electron.OpenDialogOptions = {
+      title: 'Chọn ảnh món ăn cho Website',
+      properties: ['openFile'],
+      filters: [{ name: 'Hình ảnh', extensions: ['jpg', 'jpeg', 'png', 'webp'] }],
+    };
+    const res = win
+      ? await dialog.showOpenDialog(win, openOptions)
+      : await dialog.showOpenDialog(openOptions);
+
+    if (res.canceled || res.filePaths.length === 0) {
+      return { ok: false, message: 'Đã hủy chọn ảnh.' };
+    }
+
+    const srcFile = res.filePaths[0];
+    const ext = path.extname(srcFile).toLowerCase() || '.jpg';
+    const safeBase = path
+      .basename(srcFile, ext)
+      .replace(/[^a-zA-Z0-9_-]/g, '-')
+      .replace(/-+/g, '-')
+      .slice(0, 28) || 'mon';
+    const fileName = `${safeBase}-${Date.now().toString().slice(-4)}${ext}`;
+
+    const { repoRoot } = resolveMenuConfigPath();
+    const assetsDir = path.join(repoRoot, 'docs', 'assets');
+    if (!fs.existsSync(assetsDir)) {
+      fs.mkdirSync(assetsDir, { recursive: true });
+    }
+    const destPath = path.join(assetsDir, fileName);
+    fs.copyFileSync(srcFile, destPath);
+
+    return {
+      ok: true,
+      imagePath: `./assets/${fileName}`,
+      fileName,
+      message: `Đã thêm ảnh "${fileName}"! Bấm "Lưu & Cập nhật lên Web" để đẩy lên banhgionhalam.com.`,
+    };
   });
 
   ipcMain.handle('website:saveAndPublish', async (_event, rawConfig: unknown) => {
@@ -445,7 +494,7 @@ export function registerIpcHandlers(deps: {
     fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf-8');
 
     try {
-      await execFileAsync('git', ['add', 'docs/menu-config.json'], { cwd: repoRoot });
+      await execFileAsync('git', ['add', 'docs/menu-config.json', 'docs/assets'], { cwd: repoRoot });
       await execFileAsync('git', ['commit', '-m', 'chore: update website menu & prices from Desktop App'], {
         cwd: repoRoot,
       }).catch(() => {

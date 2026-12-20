@@ -350,8 +350,9 @@ export interface DesktopApi {
     openImagesFolder: () => Promise<{ ok: boolean; path?: string }>;
   };
   website: {
-    getConfig: () => Promise<{ config: WebsiteConfig; liveUrl: string }>;
+    getConfig: () => Promise<{ config: WebsiteConfig; liveUrl: string; assets: string[] }>;
     saveAndPublish: (config: WebsiteConfig) => Promise<{ ok: boolean; message: string; liveUrl: string }>;
+    pickImage: () => Promise<{ ok: boolean; imagePath?: string; fileName?: string; message?: string }>;
     openLive: () => Promise<{ ok: boolean }>;
     copyUrl: () => Promise<{ ok: boolean; url: string }>;
   };
