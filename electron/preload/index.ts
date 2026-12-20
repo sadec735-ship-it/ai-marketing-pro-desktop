@@ -56,6 +56,8 @@ const desktopApi: DesktopApi = {
     generateVariant: (input) => ipcRenderer.invoke('groups:generateVariant', input),
     openAndCopy: (groupId, content) => ipcRenderer.invoke('groups:openAndCopy', groupId, content),
     openImagesFolder: () => ipcRenderer.invoke('groups:openImagesFolder'),
+    listImages: () => ipcRenderer.invoke('groups:listImages'),
+    copyImage: (filePath) => ipcRenderer.invoke('groups:copyImage', filePath),
   },
   website: {
     getConfig: () => ipcRenderer.invoke('website:getConfig'),

@@ -3,10 +3,12 @@ import {
   Copy,
   ExternalLink,
   FolderOpen,
+  Image as ImageIcon,
   Loader2,
   Plus,
   RefreshCw,
   ShieldCheck,
+  Shuffle,
   Sparkles,
   Trash2,
   Users,
@@ -36,18 +38,39 @@ export function GroupAssistantView({ onNotify }: GroupAssistantViewProps) {
   );
   const [style, setStyle] = useState<'local_market' | 'review' | 'promo' | 'video_script'>('local_market');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [images, setImages] = useState<Array<{ name: string; filePath: string; dataUrl: string }>>([]);
+  const [selectedImageIdx, setSelectedImageIdx] = useState<Record<string, number>>({});
   const [busyGroupId, setBusyGroupId] = useState<string | null>(null);
   const [generatingAll, setGeneratingAll] = useState(false);
 
   const loadGroups = useCallback(async () => {
     try {
       const api = getDesktopApi();
-      const list = await api.groups.list();
+      const [list, imgs] = await Promise.all([api.groups.list(), api.groups.listImages()]);
       setGroups(list);
+      setImages(imgs);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const getGroupImage = (groupId: string, groupIndex: number) => {
+    if (images.length === 0) return null;
+    const idx = selectedImageIdx[groupId] ?? groupIndex % images.length;
+    return images[idx % images.length];
+  };
+
+  const handleCycleImage = (groupId: string, groupIndex: number) => {
+    if (images.length <= 1) return;
+    const current = selectedImageIdx[groupId] ?? groupIndex % images.length;
+    setSelectedImageIdx((prev) => ({ ...prev, [groupId]: (current + 1) % images.length }));
+  };
+
+  const handleCopyImage = async (filePath: string) => {
+    const api = getDesktopApi();
+    const res = await api.groups.copyImage(filePath);
+    onNotify(res.message);
+  };
 
   useEffect(() => {
     void loadGroups();
@@ -291,9 +314,10 @@ export function GroupAssistantView({ onNotify }: GroupAssistantViewProps) {
           </div>
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
-            {groups.map((g) => {
+            {groups.map((g, gIdx) => {
               const isBusy = busyGroupId === g.id;
               const draft = drafts[g.id] ?? '';
+              const assignedImg = getGroupImage(g.id, gIdx);
               return (
                 <div
                   key={g.id}
@@ -319,8 +343,44 @@ export function GroupAssistantView({ onNotify }: GroupAssistantViewProps) {
                     </button>
                   </div>
 
+                  {/* Assigned rotating product image + 1-click Copy Image */}
+                  {assignedImg && (
+                    <div className="flex items-center gap-3 p-2 rounded-lg bg-[#1c1f26] border border-zinc-800/90">
+                      <img
+                        src={assignedImg.dataUrl}
+                        alt={assignedImg.name}
+                        className="w-14 h-14 rounded-lg object-cover shrink-0 border border-zinc-700"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-medium text-zinc-200 truncate">
+                          Ảnh kèm bài: {assignedImg.name}
+                        </div>
+                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                          Bấm "Copy Ảnh" rồi Ctrl+V thẳng vào bài đăng Facebook
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-1.5">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyImage(assignedImg.filePath)}
+                            className="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1"
+                          >
+                            <ImageIcon className="w-3 h-3" /> Copy Ảnh
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCycleImage(g.id, gIdx)}
+                            className="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] inline-flex items-center gap-1"
+                          >
+                            <Shuffle className="w-3 h-3" /> Đổi ảnh khác
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <textarea
                     rows={5}
+                    spellCheck={false}
                     value={draft}
                     onChange={(e) => setDrafts((prev) => ({ ...prev, [g.id]: e.target.value }))}
                     placeholder='Bấm "AI viết bài riêng" để AI tạo nội dung độc nhất cho nhóm này (không trùng với nhóm khác)...'

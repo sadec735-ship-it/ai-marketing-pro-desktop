@@ -355,6 +355,8 @@ export interface DesktopApi {
     generateVariant: (input: GenerateGroupVariantInput) => Promise<GenerateGroupVariantResult>;
     openAndCopy: (groupId: string, content: string) => Promise<{ ok: boolean; group?: TargetGroup; message: string }>;
     openImagesFolder: () => Promise<{ ok: boolean; path?: string }>;
+    listImages: () => Promise<Array<{ name: string; filePath: string; dataUrl: string }>>;
+    copyImage: (filePath: string) => Promise<{ ok: boolean; message: string }>;
   };
   website: {
     getConfig: () => Promise<{ config: WebsiteConfig; liveUrl: string; assets: string[] }>;

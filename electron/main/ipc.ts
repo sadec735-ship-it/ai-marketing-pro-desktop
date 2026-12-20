@@ -1,4 +1,4 @@
-import { BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron';
+import { BrowserWindow, clipboard, dialog, ipcMain, nativeImage, shell } from 'electron';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -380,8 +380,9 @@ export function registerIpcHandlers(deps: {
 
   ipcMain.handle('groups:openImagesFolder', async () => {
     const candidates = [
+      path.join(process.cwd(), 'docs', 'assets'),
       path.join(process.cwd(), 'cloud-autopilot', 'images'),
-      path.join(__dirname, '..', '..', '..', 'cloud-autopilot', 'images'),
+      path.join(__dirname, '..', '..', '..', 'docs', 'assets'),
     ];
     for (const dir of candidates) {
       if (fs.existsSync(dir)) {
@@ -390,6 +391,44 @@ export function registerIpcHandlers(deps: {
       }
     }
     return { ok: false };
+  });
+
+  ipcMain.handle('groups:listImages', () => {
+    const { repoRoot } = resolveMenuConfigPath();
+    const assetsDir = path.join(repoRoot, 'docs', 'assets');
+    if (!fs.existsSync(assetsDir)) return [];
+    const files = fs
+      .readdirSync(assetsDir)
+      .filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f) && f.toLowerCase() !== 'logo.jpg')
+      .sort();
+
+    return files.map((name) => {
+      const filePath = path.join(assetsDir, name);
+      const ext = path.extname(name).toLowerCase();
+      const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+      const b64 = fs.readFileSync(filePath).toString('base64');
+      return {
+        name,
+        filePath,
+        dataUrl: `data:${mime};base64,${b64}`,
+      };
+    });
+  });
+
+  ipcMain.handle('groups:copyImage', (_event, rawPath: unknown) => {
+    const fp = z.string().min(1).parse(rawPath);
+    if (!fs.existsSync(fp)) {
+      return { ok: false, message: 'Không tìm thấy file ảnh này.' };
+    }
+    const img = nativeImage.createFromPath(fp);
+    if (img.isEmpty()) {
+      return { ok: false, message: 'Không đọc được dữ liệu ảnh để copy.' };
+    }
+    clipboard.writeImage(img);
+    return {
+      ok: true,
+      message: `Đã copy ảnh "${path.basename(fp)}"! Quay sang ô đăng bài Facebook bấm Ctrl+V là ảnh tự dính vào bài ngay!`,
+    };
   });
 
   // Website & Menu Manager (synced to docs/menu-config.json -> GitHub Pages)
