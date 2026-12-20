@@ -33,7 +33,7 @@
       "price": 100000,
       "badge": "Tiết kiệm + Freeship",
       "description": "5 chiếc Bánh Giò Nóng 2 trứng cút giao nóng hổi tận cửa, miễn phí giao hàng nội ô TP. Sa Đéc.",
-      "image": "./assets/banh-gio-10.jpg"
+      "image": "./assets/B-nh-Gi-N-ng-Nh-n-y-n-1--1366.png"
     },
     {
       "id": "combo-10-banh",
@@ -41,15 +41,7 @@
       "price": 200000,
       "badge": "Ưu đãi nhóm",
       "description": "10 chiếc Bánh Giò Nóng gói lá chuối tươi giữ nhiệt cực lâu, tặng thêm tương ớt + Freeship tận nơi.",
-      "image": "./assets/banh-gio-11.jpg"
-    },
-    {
-      "id": "mon-35530",
-      "name": "Món bánh mới",
-      "price": 20000,
-      "badge": "Mới",
-      "description": "Bánh giò nóng thủ công gói lá chuối tươi...",
-      "image": "./assets/banh-gio-1.jpg"
+      "image": "./assets/B-nh-Gi-N-ng-Nh-L-m-1--0196.png"
     }
   ]
 }
