@@ -104,6 +104,12 @@ export interface WebsiteMenuItem {
   image: string;
 }
 
+export interface WebsiteGalleryItem {
+  id: string;
+  image: string;
+  caption: string;
+}
+
 export interface WebsiteConfig {
   brandName: string;
   tagline: string;
@@ -117,6 +123,7 @@ export interface WebsiteConfig {
   shippingNote: string;
   promoBanner: string;
   items: WebsiteMenuItem[];
+  gallery?: WebsiteGalleryItem[];
 }
 
 export interface TargetGroup {

@@ -9,7 +9,7 @@ import {
   Rocket,
   Trash2,
 } from 'lucide-react';
-import type { WebsiteConfig, WebsiteMenuItem } from '../../shared/types';
+import type { WebsiteConfig, WebsiteGalleryItem, WebsiteMenuItem } from '../../shared/types';
 import { getDesktopApi } from '../lib/api';
 
 const IMAGE_OPTIONS = [
@@ -50,6 +50,44 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
     const res = await api.website.pickImage();
     if (res.ok && res.imagePath) {
       updateItem(idx, { image: res.imagePath });
+      setAssets((prev) => (prev.includes(res.imagePath!) ? prev : [...prev, res.imagePath!]));
+      if (res.message) onNotify(res.message);
+    }
+  };
+
+  const updateGalleryItem = (idx: number, patch: Partial<WebsiteGalleryItem>) => {
+    setConfig((prev) => {
+      if (!prev) return prev;
+      const gallery = [...(prev.gallery ?? [])];
+      gallery[idx] = { ...gallery[idx], ...patch };
+      return { ...prev, gallery };
+    });
+  };
+
+  const addGalleryItem = () => {
+    setConfig((prev) => {
+      if (!prev) return prev;
+      const next: WebsiteGalleryItem = {
+        id: `gal-${Date.now().toString().slice(-5)}`,
+        image: './assets/banh-gio-1.jpg',
+        caption: 'Bánh giò nóng mới ra lò tại bếp Bánh Nhà Làm',
+      };
+      return { ...prev, gallery: [...(prev.gallery ?? []), next] };
+    });
+  };
+
+  const removeGalleryItem = (idx: number) => {
+    setConfig((prev) => {
+      if (!prev) return prev;
+      return { ...prev, gallery: (prev.gallery ?? []).filter((_, i) => i !== idx) };
+    });
+  };
+
+  const handlePickGalleryImage = async (idx: number) => {
+    const api = getDesktopApi();
+    const res = await api.website.pickImage();
+    if (res.ok && res.imagePath) {
+      updateGalleryItem(idx, { image: res.imagePath });
       setAssets((prev) => (prev.includes(res.imagePath!) ? prev : [...prev, res.imagePath!]));
       if (res.message) onNotify(res.message);
     }
@@ -311,6 +349,82 @@ export function WebsiteManagerView({ onNotify }: { onNotify: (msg: string) => vo
                   value={item.description}
                   onChange={(e) => updateItem(idx, { description: e.target.value })}
                   className="w-full bg-[#14161b] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300 resize-none"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      {/* Gallery Editor ("Hình Ảnh Bánh Thật Tại Bếp") */}
+      <section className="bg-[#16181d] border border-zinc-800/80 rounded-xl p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-zinc-100">
+              Thư viện "Hình Ảnh Bánh Thật Tại Bếp" ({(config.gallery ?? []).length} ảnh)
+            </h2>
+            <p className="text-[11px] text-zinc-400 mt-0.5">
+              Thêm, xóa, đổi ảnh từ máy tính và viết mô tả hiển thị ngay dưới mỗi ảnh trên Website.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addGalleryItem}
+            className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold inline-flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Thêm ảnh mới
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          {(config.gallery ?? []).map((g, idx) => (
+            <div key={g.id} className="bg-[#1c1f26] border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-zinc-300">Ảnh #{idx + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => removeGalleryItem(idx)}
+                  className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10"
+                  title="Xóa ảnh này"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={g.image}
+                  onChange={(e) => updateGalleryItem(idx, { image: e.target.value })}
+                  className="flex-1 min-w-0 bg-[#14161b] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200"
+                >
+                  {Array.from(new Set([...IMAGE_OPTIONS.map((o) => o.value), ...assets, g.image]))
+                    .filter(Boolean)
+                    .map((val) => {
+                      const preset = IMAGE_OPTIONS.find((o) => o.value === val);
+                      const label = preset ? preset.label : val.replace('./assets/', '');
+                      return (
+                        <option key={val} value={val}>
+                          {label}
+                        </option>
+                      );
+                    })}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => void handlePickGalleryImage(idx)}
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-medium inline-flex items-center gap-1 shrink-0 transition-colors"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" /> Chọn ảnh từ máy
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-500 mb-0.5">Mô tả hiển thị dưới ảnh</label>
+                <input
+                  type="text"
+                  value={g.caption}
+                  onChange={(e) => updateGalleryItem(idx, { caption: e.target.value })}
+                  placeholder="VD: Bánh giò nóng mới bóc lá chuối thơm lừng..."
+                  className="w-full bg-[#14161b] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200"
                 />
               </div>
             </div>

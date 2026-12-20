@@ -225,11 +225,18 @@
 
     /* Gallery */
     .gallery-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
     }
-    .gallery-grid img {
-      width: 100%; aspect-ratio: 1/1; object-fit: cover;
-      border-radius: 14px; border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    .gallery-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex; flex-direction: column;
+    }
+    .gallery-card img {
+      width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block;
+    }
+    .gallery-caption {
+      padding: 10px 12px; font-size: 13px; color: var(--muted); line-height: 1.45;
     }
 
     /* Footer */
@@ -386,14 +393,7 @@
         <h2>Hình Ảnh Bánh Thật Tại Bếp</h2>
         <p>Mỗi chiếc bánh đều được gói tay bằng lá chuối tươi và hấp nóng hổi trước khi giao</p>
       </div>
-      <div class="gallery-grid">
-        <img src="./assets/banh-gio-1.jpg" alt="Bánh giò nóng cắt đôi nhân đầy" loading="lazy" />
-        <img src="./assets/banh-gio-2.jpg" alt="Bánh giò nóng gói lá chuối" loading="lazy" />
-        <img src="./assets/banh-gio-8.jpg" alt="Bánh giò nhân thịt nấm mèo 2 trứng cút" loading="lazy" />
-        <img src="./assets/banh-gio-9.jpg" alt="Bánh giò hấp nóng hổi" loading="lazy" />
-        <img src="./assets/banh-gio-10.jpg" alt="Combo bánh giò nóng" loading="lazy" />
-        <img src="./assets/banh-gio-11.jpg" alt="Bánh nhà làm thủ công" loading="lazy" />
-      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
     </section>
   </main>
 
@@ -490,6 +490,7 @@
       cart[id] = Math.max(0, (cart[id] || 0) + delta);
       if (cart[id] === 0) delete cart[id];
       renderMenu();
+      renderGallery();
       renderCart();
     }
 
@@ -517,6 +518,26 @@
           </article>
         `;
       }).join('');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const list = Array.isArray(CONFIG.gallery) && CONFIG.gallery.length > 0
+        ? CONFIG.gallery
+        : [
+            { image: './assets/banh-gio-1.jpg', caption: 'Bánh giò nóng cắt đôi — nhân đầy thịt băm nấm mèo & 2 trứng cút' },
+            { image: './assets/banh-gio-2.jpg', caption: 'Gói lá chuối tươi thủ công, hấp mới bốc khói mỗi ngày' },
+            { image: './assets/banh-gio-8.jpg', caption: 'Vỏ bột gạo mềm mịn, thơm lừng mùi lá chuối tươi' },
+            { image: './assets/banh-gio-9.jpg', caption: 'Mẻ bánh nóng hổi sẵn sàng giao tận tay khách Sa Đéc' },
+            { image: './assets/banh-gio-10.jpg', caption: 'Xẻ đôi bánh giò nóng nghi ngút khói, nhân ngập thịt & trứng cút' },
+            { image: './assets/banh-gio-11.jpg', caption: 'Bữa xế chiều ấm bụng cùng Bánh Giò Nóng & tương ớt nhà làm' }
+          ];
+      grid.innerHTML = list.map(g => `
+        <figure class="gallery-card">
+          <img src="${g.image}" alt="${(g.caption || 'Bánh giò nóng').replace(/"/g, '&quot;')}" loading="lazy" decoding="async" />
+          ${g.caption ? `<figcaption class="gallery-caption">${g.caption}</figcaption>` : ''}
+        </figure>
+      `).join('');
     }
 
     function renderCart() {
@@ -617,6 +638,7 @@
       if (CONFIG.tiktokUrl) document.getElementById('ttLink').href = CONFIG.tiktokUrl;
 
       renderMenu();
+      renderGallery();
       renderCart();
     }
 

@@ -43,5 +43,37 @@
       "description": "10 chiếc Bánh Giò Nóng gói lá chuối tươi giữ nhiệt cực lâu, tặng thêm tương ớt + Freeship tận nơi.",
       "image": "./assets/B-nh-Gi-N-ng-Nh-L-m-1--0196.jpg"
     }
+  ],
+  "gallery": [
+    {
+      "id": "gal-1",
+      "image": "./assets/banh-gio-1.jpg",
+      "caption": "Bánh giò nóng cắt đôi — nhân đầy thịt băm nấm mèo & 2 trứng cút"
+    },
+    {
+      "id": "gal-2",
+      "image": "./assets/banh-gio-2.jpg",
+      "caption": "Gói lá chuối tươi thủ công, hấp mới bốc khói mỗi ngày"
+    },
+    {
+      "id": "gal-3",
+      "image": "./assets/banh-gio-8.jpg",
+      "caption": "Vỏ bột gạo mềm mịn, thơm lừng mùi lá chuối tươi"
+    },
+    {
+      "id": "gal-4",
+      "image": "./assets/banh-gio-9.jpg",
+      "caption": "Mẻ bánh nóng hổi sẵn sàng giao tận tay khách Sa Đéc"
+    },
+    {
+      "id": "gal-5",
+      "image": "./assets/banh-gio-10.jpg",
+      "caption": "Xẻ đôi bánh giò nóng nghi ngút khói, nhân ngập thịt & trứng cút"
+    },
+    {
+      "id": "gal-6",
+      "image": "./assets/banh-gio-11.jpg",
+      "caption": "Bữa xế chiều ấm bụng cùng Bánh Giò Nóng & tương ớt nhà làm"
+    }
   ]
 }

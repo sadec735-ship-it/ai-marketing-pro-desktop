@@ -510,6 +510,15 @@ export function registerIpcHandlers(deps: {
           image: z.string(),
         })
       ),
+      gallery: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            image: z.string().min(1),
+            caption: z.string(),
+          })
+        )
+        .optional(),
     });
     const config = schema.parse(rawConfig);
     const { repoRoot, configPath } = resolveMenuConfigPath();
