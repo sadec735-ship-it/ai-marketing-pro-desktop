@@ -203,6 +203,8 @@ export class TikTokService {
 
     const redirectUri = 'http://localhost:3456/callback';
     const state = crypto.randomBytes(12).toString('hex');
+    const codeVerifier = crypto.randomBytes(32).toString('hex');
+    const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('hex');
 
     return new Promise((resolve) => {
       let settled = false;
@@ -238,6 +240,7 @@ export class TikTokService {
           params.set('code', code);
           params.set('grant_type', 'authorization_code');
           params.set('redirect_uri', redirectUri);
+          params.set('code_verifier', codeVerifier);
 
           const tokenRes = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
             method: 'POST',
@@ -292,7 +295,8 @@ export class TikTokService {
         const authUrl =
           `https://www.tiktok.com/v2/auth/authorize/?client_key=${encodeURIComponent(key)}` +
           `&scope=${encodeURIComponent('user.info.basic,video.upload,video.publish')}` +
-          `&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+          `&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}` +
+          `&state=${state}&code_challenge=${codeChallenge}&code_challenge_method=S256`;
         void shell.openExternal(authUrl);
       });
     });
