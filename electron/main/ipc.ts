@@ -412,7 +412,7 @@ export function registerIpcHandlers(deps: {
 
   ipcMain.handle('website:getConfig', () => {
     const { repoRoot, configPath } = resolveMenuConfigPath();
-    const raw = fs.readFileSync(configPath, 'utf-8');
+    const raw = fs.readFileSync(configPath, 'utf-8').replace(/^\uFEFF/, '');
     const assetsDir = path.join(repoRoot, 'docs', 'assets');
     let assets: string[] = [];
     if (fs.existsSync(assetsDir)) {
