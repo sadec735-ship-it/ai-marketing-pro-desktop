@@ -9,12 +9,14 @@ import type {
   ChannelSummary,
   ContentPost,
   CreatePostInput,
+  CreateTargetGroupInput,
   DashboardOverview,
   GeminiModelId,
   PostStatus,
   ReachPoint,
   SaveBrandSettingsInput,
   SocialPlatform,
+  TargetGroup,
   UpdatePostInput,
 } from '../../shared/types';
 import { SecretStore } from './secretStore';
@@ -128,6 +130,17 @@ export class LocalDatabase {
         label TEXT NOT NULL,
         reach INTEGER NOT NULL DEFAULT 0,
         engagement INTEGER NOT NULL DEFAULT 0
+      );
+
+      CREATE TABLE IF NOT EXISTS target_groups (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        url TEXT NOT NULL,
+        area TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        last_posted_at TEXT,
+        post_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
       );
     `);
   }
@@ -561,6 +574,83 @@ export class LocalDatabase {
       });
     }
     return points;
+  }
+
+  public listTargetGroups(): TargetGroup[] {
+    const res = this.db.exec(
+      `SELECT id, name, url, area, notes, last_posted_at, post_count, created_at FROM target_groups ORDER BY datetime(created_at) DESC`
+    );
+    if (!res[0]) return [];
+    return res[0].values.map((row) => ({
+      id: String(row[0]),
+      name: String(row[1]),
+      url: String(row[2]),
+      area: String(row[3] ?? ''),
+      notes: String(row[4] ?? ''),
+      lastPostedAt: row[5] ? String(row[5]) : null,
+      postCount: Number(row[6] ?? 0),
+      createdAt: String(row[7]),
+    }));
+  }
+
+  public getTargetGroupById(id: string): TargetGroup | null {
+    const res = this.db.exec(
+      `SELECT id, name, url, area, notes, last_posted_at, post_count, created_at FROM target_groups WHERE id = ?`,
+      [id]
+    );
+    if (!res[0] || !res[0].values[0]) return null;
+    const row = res[0].values[0];
+    return {
+      id: String(row[0]),
+      name: String(row[1]),
+      url: String(row[2]),
+      area: String(row[3] ?? ''),
+      notes: String(row[4] ?? ''),
+      lastPostedAt: row[5] ? String(row[5]) : null,
+      postCount: Number(row[6] ?? 0),
+      createdAt: String(row[7]),
+    };
+  }
+
+  public createTargetGroup(input: CreateTargetGroupInput): TargetGroup {
+    const id = `grp-${crypto.randomUUID().slice(0, 8)}`;
+    const now = new Date().toISOString();
+    const cleanUrl = input.url.trim();
+    this.db.run(
+      `INSERT INTO target_groups (id, name, url, area, notes, last_posted_at, post_count, created_at)
+       VALUES (?, ?, ?, ?, ?, NULL, 0, ?)`,
+      [id, input.name.trim(), cleanUrl, (input.area ?? '').trim(), (input.notes ?? '').trim(), now]
+    );
+    this.logActivity('Thêm nhóm bán hàng mới', `"${input.name.trim()}" (${cleanUrl})`, 'facebook', 'info');
+    this.persist();
+    return this.getTargetGroupById(id)!;
+  }
+
+  public deleteTargetGroup(id: string): void {
+    const existing = this.getTargetGroupById(id);
+    this.db.run(`DELETE FROM target_groups WHERE id = ?`, [id]);
+    if (existing) {
+      this.logActivity('Xóa nhóm bán hàng', `Đã xóa nhóm "${existing.name}".`, 'system', 'warning');
+    }
+    this.persist();
+  }
+
+  public markTargetGroupPosted(id: string): TargetGroup | null {
+    const existing = this.getTargetGroupById(id);
+    if (!existing) return null;
+    const now = new Date().toISOString();
+    this.db.run(
+      `UPDATE target_groups SET last_posted_at = ?, post_count = post_count + 1 WHERE id = ?`,
+      [now, id]
+    );
+    this.logActivity(
+      'Mở nhóm & Copy bài 1-Click',
+      `Nhóm "${existing.name}" (Tổng lượt đăng: ${existing.postCount + 1})`,
+      'facebook',
+      'success'
+    );
+    this.persist();
+    return this.getTargetGroupById(id);
   }
 
   public getDashboardOverview(rangeDays = 7): DashboardOverview {

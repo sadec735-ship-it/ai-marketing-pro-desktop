@@ -1,5 +1,6 @@
-import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron';
 import fs from 'node:fs';
+import path from 'node:path';
 import { z } from 'zod';
 import { AI_AGENTS } from '../../shared/agents';
 import { LocalDatabase } from '../services/database';
@@ -310,5 +311,79 @@ export function registerIpcHandlers(deps: {
     const fp = z.string().min(1).parse(filePath);
     shell.showItemInFolder(fp);
     return { ok: true };
+  });
+
+  // Target Groups (1-Click Safe Group Posting Assistant)
+  ipcMain.handle('groups:list', () => db.listTargetGroups());
+
+  ipcMain.handle('groups:create', (_event, rawInput: unknown) => {
+    const input = z
+      .object({
+        name: z.string().min(2, 'Vui lòng nhập tên nhóm'),
+        url: z.string().url('Vui lòng dán đúng đường dẫn URL nhóm Facebook (https://...)'),
+        area: z.string().optional(),
+        notes: z.string().optional(),
+      })
+      .parse(rawInput);
+    return db.createTargetGroup(input);
+  });
+
+  ipcMain.handle('groups:delete', (_event, id: unknown) => {
+    const groupId = z.string().min(1).parse(id);
+    db.deleteTargetGroup(groupId);
+    return { ok: true };
+  });
+
+  ipcMain.handle('groups:generateVariant', async (_event, rawInput: unknown) => {
+    const input = z
+      .object({
+        groupId: z.string().min(1),
+        topic: z.string().min(2),
+        style: z.string().optional(),
+      })
+      .parse(rawInput);
+    const group = db.getTargetGroupById(input.groupId);
+    if (!group) throw new Error('Không tìm thấy nhóm mục tiêu.');
+    return gemini.generateGroupVariant({
+      groupId: group.id,
+      groupName: group.name,
+      area: group.area,
+      notes: group.notes,
+      topic: input.topic,
+      style: input.style,
+    });
+  });
+
+  ipcMain.handle('groups:openAndCopy', async (_event, groupId: unknown, content: unknown) => {
+    const id = z.string().min(1).parse(groupId);
+    const text = z.string().parse(content);
+    const group = db.getTargetGroupById(id);
+    if (!group) {
+      return { ok: false, message: 'Không tìm thấy nhóm Facebook này.' };
+    }
+    if (text.trim()) {
+      clipboard.writeText(text.trim());
+    }
+    await shell.openExternal(group.url);
+    const updated = db.markTargetGroupPosted(id);
+    return {
+      ok: true,
+      group: updated ?? group,
+      message: `Đã copy bài viết & mở nhóm "${group.name}"! Chỉ cần bấm Ctrl+V và đính kèm ảnh/video rồi Đăng.`,
+    };
+  });
+
+  ipcMain.handle('groups:openImagesFolder', async () => {
+    const candidates = [
+      path.join(process.cwd(), 'cloud-autopilot', 'images'),
+      path.join(__dirname, '..', '..', '..', 'cloud-autopilot', 'images'),
+    ];
+    for (const dir of candidates) {
+      if (fs.existsSync(dir)) {
+        await shell.openPath(dir);
+        return { ok: true, path: dir };
+      }
+    }
+    return { ok: false };
   });
 }

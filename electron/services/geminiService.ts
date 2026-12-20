@@ -10,6 +10,7 @@ import { AI_AGENTS } from '../../shared/agents';
 import type {
   GenerateContentInput,
   GenerateContentResult,
+  GenerateGroupVariantResult,
   GenerateVideoInput,
   GenerateVideoResult,
 } from '../../shared/types';
@@ -122,6 +123,57 @@ export class GeminiService {
       modelUsed: usedModel,
       usedMockFallback: false,
       latencyMs: Date.now() - start,
+    };
+  }
+
+  public async generateGroupVariant(input: {
+    groupId: string;
+    groupName: string;
+    area?: string;
+    notes?: string;
+    topic: string;
+    style?: string;
+  }): Promise<GenerateGroupVariantResult> {
+    const angles = [
+      'Kể chuyện mới hấp mẻ bánh giò nóng hổi thơm lừng mùi lá chuối tươi',
+      'Chia sẻ góc nhìn chân thật như hàng xóm mời nhau ăn sáng / ăn xế',
+      'Nhấn mạnh nhân bánh giò đầy ú ụ thịt băm nấm mèo + 2 trứng cút béo bùi',
+      'Gợi cảm giác thèm ăn trời mưa / chiều đói bụng, giao nóng tận nơi',
+      'Hỏi thăm ngắn gọn tự nhiên kèm ưu đãi đặt chung cho gia đình / văn phòng',
+    ];
+    const randomAngle = angles[Math.floor(Math.random() * angles.length)];
+    const uniqueSeed = Math.floor(1000 + Math.random() * 9000);
+
+    const styleNote =
+      input.style === 'video_script'
+        ? 'Viết kèm caption ngắn hấp dẫn để đăng kèm Video ngắn / Reels vào nhóm Facebook.'
+        : input.style === 'promo'
+          ? 'Nhấn mạnh sự tiện lợi, giá hợp lý, freeship/combo khi đặt nhiều bánh.'
+          : input.style === 'review'
+            ? 'Viết tự nhiên, chân thật như chủ bếp chia sẻ mẻ bánh nhà làm, KHÔNG dùng từ ngữ quảng cáo sáo rỗng.'
+            : 'Viết cực kỳ gần gũi, thân thiện như người bán hàng trong chợ cư dân / hội ăn vặt địa phương.';
+
+    const res = await this.generateContent({
+      agentId: 'social-writer',
+      platform: 'facebook',
+      format: input.style === 'video_script' ? 'video_script' : 'facebook_post',
+      topic: `${input.topic} (Đăng riêng cho nhóm Facebook: "${input.groupName}"${input.area ? ` - Khu vực: ${input.area}` : ''})`,
+      extraNotes: [
+        `Mã biến tấu độc nhất #${uniqueSeed}: BẮT BUỘC viết câu mở đầu và cách diễn đạt KHÁC HOÀN TOÀN mọi bài trước đó để tránh trùng lặp nội dung trên Facebook.`,
+        `Góc khai thác lần này: ${randomAngle}.`,
+        styleNote,
+        input.notes ? `Lưu ý riêng của nhóm: ${input.notes}` : '',
+        'Độ dài vừa phải (5–9 dòng), dễ đọc trên điện thoại, xuống dòng thoáng.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    });
+
+    return {
+      groupId: input.groupId,
+      body: res.body,
+      hashtags: res.hashtags,
+      modelUsed: res.modelUsed,
     };
   }
 

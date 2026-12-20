@@ -16,6 +16,7 @@ import { ContentLibraryView } from './components/ContentLibraryView';
 import { ScheduleView } from './components/ScheduleView';
 import { AgentsView, ReportsView } from './components/AgentsAndReportsView';
 import { ComingSoonChannelView, FacebookChannelView, TikTokChannelView } from './components/ChannelViews';
+import { GroupAssistantView } from './components/GroupAssistantView';
 import { DataView, LogsView, SettingsView, UsersView } from './components/SystemViews';
 
 const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
@@ -42,6 +43,10 @@ const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
   schedule: {
     title: 'Lịch đăng bài',
     subtitle: 'Bộ lập lịch nền tự động kiểm tra và đăng bài lên Facebook đúng khung giờ vàng.',
+  },
+  groups: {
+    title: 'Trợ lý đăng nhóm 1-Click',
+    subtitle: 'AI tự viết bài biến tấu độc nhất cho từng hội nhóm Facebook — Copy & Mở nhóm nhanh, an toàn 100%.',
   },
   'channel-facebook': {
     title: 'Kênh Facebook',
@@ -365,6 +370,8 @@ export default function App() {
               onCreateNew={() => setActiveTab('create')}
             />
           )}
+
+          {activeTab === 'groups' && <GroupAssistantView onNotify={showToast} />}
 
           {activeTab === 'channel-facebook' && (
             <FacebookChannelView

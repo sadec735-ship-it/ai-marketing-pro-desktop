@@ -95,6 +95,37 @@ export interface SyncLiveResult {
   lastSyncedAt: string;
 }
 
+export interface TargetGroup {
+  id: string;
+  name: string;
+  url: string;
+  area: string;
+  notes: string;
+  lastPostedAt: string | null;
+  postCount: number;
+  createdAt: string;
+}
+
+export interface CreateTargetGroupInput {
+  name: string;
+  url: string;
+  area?: string;
+  notes?: string;
+}
+
+export interface GenerateGroupVariantInput {
+  groupId: string;
+  topic: string;
+  style?: string;
+}
+
+export interface GenerateGroupVariantResult {
+  groupId: string;
+  body: string;
+  hashtags: string;
+  modelUsed: string;
+}
+
 export interface DashboardOverview {
   kpis: {
     contentCreated: { value: number; delta: string };
@@ -285,5 +316,13 @@ export interface DesktopApi {
     exportData: () => Promise<{ ok: boolean; filePath?: string; message: string }>;
     resetSeed: () => Promise<{ ok: boolean; message: string }>;
     revealFile: (filePath: string) => Promise<{ ok: boolean }>;
+  };
+  groups: {
+    list: () => Promise<TargetGroup[]>;
+    create: (input: CreateTargetGroupInput) => Promise<TargetGroup>;
+    delete: (id: string) => Promise<{ ok: boolean }>;
+    generateVariant: (input: GenerateGroupVariantInput) => Promise<GenerateGroupVariantResult>;
+    openAndCopy: (groupId: string, content: string) => Promise<{ ok: boolean; group?: TargetGroup; message: string }>;
+    openImagesFolder: () => Promise<{ ok: boolean; path?: string }>;
   };
 }

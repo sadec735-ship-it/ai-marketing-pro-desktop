@@ -49,6 +49,14 @@ const desktopApi: DesktopApi = {
     resetSeed: () => ipcRenderer.invoke('system:resetSeed'),
     revealFile: (filePath) => ipcRenderer.invoke('system:revealFile', filePath),
   },
+  groups: {
+    list: () => ipcRenderer.invoke('groups:list'),
+    create: (input) => ipcRenderer.invoke('groups:create', input),
+    delete: (id) => ipcRenderer.invoke('groups:delete', id),
+    generateVariant: (input) => ipcRenderer.invoke('groups:generateVariant', input),
+    openAndCopy: (groupId, content) => ipcRenderer.invoke('groups:openAndCopy', groupId, content),
+    openImagesFolder: () => ipcRenderer.invoke('groups:openImagesFolder'),
+  },
 };
 
 contextBridge.exposeInMainWorld('desktopApi', desktopApi);

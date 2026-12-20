@@ -27,6 +27,7 @@ export type NavTabId =
   | 'create'
   | 'library'
   | 'schedule'
+  | 'groups'
   | 'channel-facebook'
   | 'channel-tiktok'
   | 'channel-instagram'
@@ -82,6 +83,7 @@ export function Sidebar({
         { id: 'create', label: 'Tạo nội dung', icon: PenTool },
         { id: 'library', label: 'Kho nội dung', icon: FolderKanban, badge: pendingCount > 0 ? pendingCount : undefined },
         { id: 'schedule', label: 'Lịch đăng bài', icon: CalendarDays },
+        { id: 'groups', label: 'Đăng nhóm 1-Click', icon: Users },
       ],
     },
     {
