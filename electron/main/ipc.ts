@@ -752,6 +752,7 @@ export function registerIpcHandlers(deps: {
     const input = z
       .object({
         campaignName: z.string().min(2, 'Tên chiến dịch tối thiểu 2 ký tự'),
+        goal: z.enum(['messages', 'awareness']).optional(),
         dailyBudgetVnd: z.number().min(25000, 'Ngân sách tối thiểu 25.000đ/ngày'),
         radiusKm: z.number().min(1).max(80),
         ageMin: z.number().min(18).max(65),

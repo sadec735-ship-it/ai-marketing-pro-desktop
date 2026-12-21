@@ -56,6 +56,7 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
 
   // Create Full 3-Level Ad modal
   const [createOpen, setCreateOpen] = useState(false);
+  const [newGoal, setNewGoal] = useState<'messages' | 'awareness'>('messages');
   const [newName, setNewName] = useState('Bánh Giò Nóng Sa Đéc - Tin Nhắn');
   const [newBudget, setNewBudget] = useState(30000);
   const [newRadiusKm, setNewRadiusKm] = useState(7);
@@ -180,6 +181,7 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
       const api = getDesktopApi();
       const res = await api.ads.launchFullAd({
         campaignName: newName.trim(),
+        goal: newGoal,
         dailyBudgetVnd: Math.max(25000, Number(newBudget) || 30000),
         radiusKm: Number(newRadiusKm) || 7,
         ageMin: Math.max(18, Number(newAgeMin) || 18),
@@ -629,6 +631,55 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
             </div>
 
             <div className="space-y-3.5">
+              {/* Goal Switcher: Messages vs Awareness */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewGoal('messages');
+                    if (newName === 'Bánh Giò Nóng Sa Đéc - Nhận Biết') {
+                      setNewName('Bánh Giò Nóng Sa Đéc - Tin Nhắn');
+                    }
+                  }}
+                  className={`p-3 rounded-xl border text-left transition-colors ${
+                    newGoal === 'messages'
+                      ? 'bg-orange-500/15 border-orange-500/60 text-zinc-100'
+                      : 'bg-[#1c1f26]/60 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold flex items-center justify-between">
+                    <span>💬 Chạy Tin Nhắn Messenger</span>
+                    {newGoal === 'messages' && <span className="text-[10px] text-orange-300">Đang chọn</span>}
+                  </div>
+                  <div className="text-[11px] text-zinc-400 mt-0.5">
+                    Tối ưu người bấm nút Gửi tin nhắn chốt đơn ngay
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewGoal('awareness');
+                    if (newName === 'Bánh Giò Nóng Sa Đéc - Tin Nhắn') {
+                      setNewName('Bánh Giò Nóng Sa Đéc - Nhận Biết');
+                    }
+                  }}
+                  className={`p-3 rounded-xl border text-left transition-colors ${
+                    newGoal === 'awareness'
+                      ? 'bg-sky-500/15 border-sky-500/60 text-zinc-100'
+                      : 'bg-[#1c1f26]/60 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold flex items-center justify-between">
+                    <span>📢 Nhận Biết Khu Vực Sa Đéc</span>
+                    {newGoal === 'awareness' && <span className="text-[10px] text-sky-300">Đang chọn</span>}
+                  </div>
+                  <div className="text-[11px] text-zinc-400 mt-0.5">
+                    Phủ sóng tối đa người quanh Sa Đéc (giá tiếp cận rẻ nhất)
+                  </div>
+                </button>
+              </div>
+
               {/* Row 1: Name & Daily Budget */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div className="sm:col-span-7">
@@ -672,7 +723,8 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
                     <option value={7}>7 km (Khuyên dùng · Toàn TP. Sa Đéc)</option>
                     <option value={9}>9 km (Sa Đéc + vùng ven)</option>
                     <option value={12}>12 km (Mở rộng)</option>
-                    <option value={15}>15 km (Rộng)</option>
+                    <option value={15}>15 km (Rộng · Vùng ven Sa Đéc)</option>
+                    <option value={20}>20 km (Toàn vùng lân cận)</option>
                   </select>
                 </div>
 

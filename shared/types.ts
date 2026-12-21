@@ -159,6 +159,7 @@ export interface CreateAdsCampaignInput {
 
 export interface LaunchFullAdInput {
   campaignName: string;
+  goal?: 'messages' | 'awareness';
   dailyBudgetVnd: number;
   radiusKm: number;
   ageMin: number;

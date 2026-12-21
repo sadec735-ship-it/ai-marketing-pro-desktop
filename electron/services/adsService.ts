@@ -475,11 +475,13 @@ export class AdsService {
         };
       }
 
+      const isAwareness = input.goal === 'awareness';
+
       // 2. Create Campaign (Level 1)
       const campParams = new URLSearchParams();
       campParams.set('access_token', token);
       campParams.set('name', input.campaignName.trim());
-      campParams.set('objective', 'OUTCOME_ENGAGEMENT');
+      campParams.set('objective', isAwareness ? 'OUTCOME_AWARENESS' : 'OUTCOME_ENGAGEMENT');
       campParams.set('status', input.status);
       campParams.set('special_ad_categories', '[]');
       campParams.set('is_adset_budget_sharing_enabled', 'false');
@@ -516,12 +518,19 @@ export class AdsService {
 
       const adSetParams = new URLSearchParams();
       adSetParams.set('access_token', token);
-      adSetParams.set('name', `Nhóm QC Sa Đéc (${input.radiusKm}km) - Messenger`);
+      adSetParams.set(
+        'name',
+        isAwareness
+          ? `Nhóm QC Sa Đéc (${input.radiusKm}km) - Nhận biết`
+          : `Nhóm QC Sa Đéc (${input.radiusKm}km) - Messenger`
+      );
       adSetParams.set('campaign_id', campaignId);
       adSetParams.set('daily_budget', String(Math.max(25000, Math.round(input.dailyBudgetVnd || 30000))));
       adSetParams.set('billing_event', 'IMPRESSIONS');
-      adSetParams.set('optimization_goal', 'CONVERSATIONS');
-      adSetParams.set('destination_type', 'MESSENGER');
+      adSetParams.set('optimization_goal', isAwareness ? 'REACH' : 'CONVERSATIONS');
+      if (!isAwareness) {
+        adSetParams.set('destination_type', 'MESSENGER');
+      }
       adSetParams.set('bid_strategy', 'LOWEST_COST_WITHOUT_CAP');
       adSetParams.set('promoted_object', JSON.stringify({ page_id: pageId }));
       adSetParams.set('targeting', JSON.stringify(targeting));
@@ -542,7 +551,7 @@ export class AdsService {
       }
       const adSetId = adSetJson.id;
 
-      // 4. Create Ad Creative (Messenger Send Message CTA + uploaded photo)
+      // 4. Create Ad Creative (Messenger Send Message CTA or Awareness Learn More CTA + uploaded photo)
       const objectStorySpec = {
         page_id: pageId,
         link_data: {
@@ -550,11 +559,18 @@ export class AdsService {
           link: 'https://banhgionhalam.com',
           message: input.primaryText.trim(),
           name: input.headline.trim() || 'Bánh Giò Nóng 2 Trứng Cút - Giao Nóng Sa Đéc',
-          description: 'Nhắn tin đặt ngay · Hotline/Zalo 0765361431',
-          call_to_action: {
-            type: 'MESSAGE_PAGE',
-            value: { app_destination: 'MESSENGER' },
-          },
+          description: isAwareness
+            ? 'Xem thực đơn & đặt nóng tại banhgionhalam.com · Zalo 0765361431'
+            : 'Nhắn tin đặt ngay · Hotline/Zalo 0765361431',
+          call_to_action: isAwareness
+            ? {
+                type: 'LEARN_MORE',
+                value: { link: 'https://banhgionhalam.com' },
+              }
+            : {
+                type: 'MESSAGE_PAGE',
+                value: { app_destination: 'MESSENGER' },
+              },
         },
       };
 
