@@ -1,10 +1,13 @@
 import { shell } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
 import type {
   AdsAccountSummary,
   AdsCampaignItem,
   AdsDatePreset,
   AdsOverviewResult,
   CreateAdsCampaignInput,
+  LaunchFullAdInput,
   SaveAdsConfigInput,
 } from '../../shared/types';
 import { LocalDatabase } from './database';
@@ -384,5 +387,242 @@ export class AdsService {
     });
 
     return { ok: true, advice: res.body };
+  }
+
+  public async generateAdCopy(topic?: string): Promise<{
+    ok: boolean;
+    primaryText: string;
+    headline: string;
+    message?: string;
+  }> {
+    const res = await this.gemini.generateContent({
+      agentId: 'social-writer',
+      platform: 'facebook',
+      format: 'promo_post',
+      topic:
+        topic?.trim() ||
+        'Bài chạy quảng cáo Facebook Ads Tin nhắn cho Bánh Giò Nóng Sa Đéc (Bánh Mặn 2 Trứng Cút 20k, Bánh Chay 15k, Combo 5 bánh 100k Freeship nội ô Sa Đéc, bán tại đối diện bánh mì Hồng Ngọc Chợ Sa Đéc 14h–18h30 trừ Chủ Nhật)',
+      extraNotes:
+        'Viết cực kỳ thu hút trong 2 dòng đầu để khách bấm nút Gửi tin nhắn đặt ngay. Ngắn gọn, có gạch đầu dòng rõ giá 20k/15k, Freeship từ 5 bánh, địa chỉ đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc), Hotline/Zalo 0765361431 và website https://banhgionhalam.com.',
+    });
+
+    return {
+      ok: true,
+      primaryText: res.body,
+      headline: res.title.slice(0, 60) || 'Bánh Giò Nóng 2 Trứng Cút - Giao Nóng Sa Đéc',
+    };
+  }
+
+  private resolveDefaultAdImage(): string | null {
+    const candidates = [
+      path.join(process.cwd(), 'cloud-autopilot', 'images', 'banh-gio-10.jpg'),
+      path.join(process.cwd(), 'cloud-autopilot', 'images', 'banh-gio-1.jpg'),
+      path.join(__dirname, '..', '..', '..', 'cloud-autopilot', 'images', 'banh-gio-10.jpg'),
+      path.join(__dirname, '..', '..', '..', 'docs', 'assets', 'og-share.jpg'),
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) return p;
+    }
+    return null;
+  }
+
+  public async launchFullAd(input: LaunchFullAdInput): Promise<{
+    ok: boolean;
+    campaignId?: string;
+    adSetId?: string;
+    adId?: string;
+    message: string;
+  }> {
+    const cfg = this.getConfig();
+    const token = this.secretStore.getSecret('meta_ads_token');
+    const settings = this.db.getSettings();
+    const pageId = settings.facebookPageId.trim() || '1879155952414011';
+
+    if (!cfg.adAccountId || !token) {
+      return { ok: false, message: 'Chưa cấu hình Ad Account ID hoặc Token Ads.' };
+    }
+
+    const imageFile =
+      input.imagePath && fs.existsSync(input.imagePath) ? input.imagePath : this.resolveDefaultAdImage();
+    if (!imageFile) {
+      return { ok: false, message: 'Chưa chọn ảnh quảng cáo. Hãy bấm "Chọn ảnh từ máy".' };
+    }
+
+    const actId = `act_${encodeURIComponent(cfg.adAccountId)}`;
+
+    try {
+      // 1. Upload Ad Image -> image_hash
+      const imgBuf = fs.readFileSync(imageFile);
+      const ext = path.extname(imageFile).toLowerCase();
+      const mime = ext === '.png' ? 'image/png' : 'image/jpeg';
+      const imgForm = new FormData();
+      imgForm.append('access_token', token);
+      imgForm.append('filename', new Blob([imgBuf], { type: mime }), path.basename(imageFile));
+
+      const imgRes = await fetch(`${GRAPH_API_BASE}/${actId}/adimages`, {
+        method: 'POST',
+        body: imgForm,
+      });
+      const imgJson = (await imgRes.json()) as {
+        images?: Record<string, { hash?: string }>;
+        error?: { message?: string };
+      };
+      const imageHash = imgJson.images ? Object.values(imgJson.images)[0]?.hash : undefined;
+      if (!imgRes.ok || imgJson.error || !imageHash) {
+        return {
+          ok: false,
+          message: `Bước 1 (Tải ảnh lên Meta) thất bại: ${imgJson.error?.message || `HTTP ${imgRes.status}`}`,
+        };
+      }
+
+      // 2. Create Campaign (Level 1)
+      const campParams = new URLSearchParams();
+      campParams.set('access_token', token);
+      campParams.set('name', input.campaignName.trim());
+      campParams.set('objective', 'OUTCOME_ENGAGEMENT');
+      campParams.set('status', input.status);
+      campParams.set('special_ad_categories', '[]');
+      campParams.set('is_adset_budget_sharing_enabled', 'false');
+
+      const campRes = await fetch(`${GRAPH_API_BASE}/${actId}/campaigns`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: campParams.toString(),
+      });
+      const campJson = (await campRes.json()) as { id?: string; error?: { message?: string } };
+      if (!campRes.ok || campJson.error || !campJson.id) {
+        return {
+          ok: false,
+          message: `Bước 2 (Tạo Chiến dịch) thất bại: ${campJson.error?.message || `HTTP ${campRes.status}`}`,
+        };
+      }
+      const campaignId = campJson.id;
+
+      // 3. Create Ad Set (Level 2 - Sa Dec pin + radius + Messenger destination)
+      const targeting = {
+        geo_locations: {
+          custom_locations: [
+            {
+              latitude: 10.297,
+              longitude: 105.7659,
+              radius: Math.max(2, Math.min(50, Math.round(input.radiusKm || 7))),
+              distance_unit: 'kilometer',
+            },
+          ],
+        },
+        age_min: Math.max(18, Math.min(65, input.ageMin || 18)),
+        age_max: Math.max(18, Math.min(65, input.ageMax || 55)),
+      };
+
+      const adSetParams = new URLSearchParams();
+      adSetParams.set('access_token', token);
+      adSetParams.set('name', `Nhóm QC Sa Đéc (${input.radiusKm}km) - Messenger`);
+      adSetParams.set('campaign_id', campaignId);
+      adSetParams.set('daily_budget', String(Math.max(25000, Math.round(input.dailyBudgetVnd || 30000))));
+      adSetParams.set('billing_event', 'IMPRESSIONS');
+      adSetParams.set('optimization_goal', 'CONVERSATIONS');
+      adSetParams.set('destination_type', 'MESSENGER');
+      adSetParams.set('bid_strategy', 'LOWEST_COST_WITHOUT_CAP');
+      adSetParams.set('promoted_object', JSON.stringify({ page_id: pageId }));
+      adSetParams.set('targeting', JSON.stringify(targeting));
+      adSetParams.set('status', input.status);
+
+      const adSetRes = await fetch(`${GRAPH_API_BASE}/${actId}/adsets`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: adSetParams.toString(),
+      });
+      const adSetJson = (await adSetRes.json()) as { id?: string; error?: { message?: string; error_user_msg?: string } };
+      if (!adSetRes.ok || adSetJson.error || !adSetJson.id) {
+        return {
+          ok: false,
+          campaignId,
+          message: `Bước 3 (Tạo Nhóm QC Sa Đéc) thất bại: ${adSetJson.error?.error_user_msg || adSetJson.error?.message || `HTTP ${adSetRes.status}`}`,
+        };
+      }
+      const adSetId = adSetJson.id;
+
+      // 4. Create Ad Creative (Messenger Send Message CTA + uploaded photo)
+      const objectStorySpec = {
+        page_id: pageId,
+        link_data: {
+          image_hash: imageHash,
+          link: 'https://banhgionhalam.com',
+          message: input.primaryText.trim(),
+          name: input.headline.trim() || 'Bánh Giò Nóng 2 Trứng Cút - Giao Nóng Sa Đéc',
+          description: 'Nhắn tin đặt ngay · Hotline/Zalo 0765361431',
+          call_to_action: {
+            type: 'MESSAGE_PAGE',
+            value: { app_destination: 'MESSENGER' },
+          },
+        },
+      };
+
+      const creativeParams = new URLSearchParams();
+      creativeParams.set('access_token', token);
+      creativeParams.set('name', `Creative - ${input.campaignName.trim()}`);
+      creativeParams.set('object_story_spec', JSON.stringify(objectStorySpec));
+
+      const creativeRes = await fetch(`${GRAPH_API_BASE}/${actId}/adcreatives`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: creativeParams.toString(),
+      });
+      const creativeJson = (await creativeRes.json()) as { id?: string; error?: { message?: string; error_user_msg?: string } };
+      if (!creativeRes.ok || creativeJson.error || !creativeJson.id) {
+        return {
+          ok: false,
+          campaignId,
+          adSetId,
+          message: `Bước 4 (Tạo Nội dung Quảng cáo) thất bại: ${creativeJson.error?.error_user_msg || creativeJson.error?.message || `HTTP ${creativeRes.status}`}`,
+        };
+      }
+
+      // 5. Create Ad (Level 3)
+      const adParams = new URLSearchParams();
+      adParams.set('access_token', token);
+      adParams.set('name', `QC - ${input.campaignName.trim()}`);
+      adParams.set('adset_id', adSetId);
+      adParams.set('creative', JSON.stringify({ creative_id: creativeJson.id }));
+      adParams.set('status', input.status);
+
+      const adRes = await fetch(`${GRAPH_API_BASE}/${actId}/ads`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: adParams.toString(),
+      });
+      const adJson = (await adRes.json()) as { id?: string; error?: { message?: string; error_user_msg?: string } };
+      if (!adRes.ok || adJson.error || !adJson.id) {
+        return {
+          ok: false,
+          campaignId,
+          adSetId,
+          message: `Bước 5 (Tạo Quảng cáo) thất bại: ${adJson.error?.error_user_msg || adJson.error?.message || `HTTP ${adRes.status}`}`,
+        };
+      }
+
+      this.db.logActivity(
+        'Tạo & Chạy Quảng cáo Full 3 Cấp thành công',
+        `"${input.campaignName.trim()}" · ${input.dailyBudgetVnd.toLocaleString('vi-VN')}đ/ngày · Bán kính ${input.radiusKm}km Sa Đéc`,
+        'facebook',
+        'success'
+      );
+
+      return {
+        ok: true,
+        campaignId,
+        adSetId,
+        adId: adJson.id,
+        message:
+          input.status === 'ACTIVE'
+            ? `🎉 Đã tạo FULL 3 cấp và gửi Meta xét duyệt chạy ngay (Campaign ID: ${campaignId})!`
+            : `✅ Đã tạo FULL 3 cấp (Chế độ Tạm dừng an toàn, ID: ${campaignId}) — bấm "Chạy tiếp" bất cứ lúc nào!`,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : 'Lỗi mạng khi tạo Quảng cáo Full 3 cấp',
+      };
+    }
   }
 }

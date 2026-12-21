@@ -157,6 +157,18 @@ export interface CreateAdsCampaignInput {
   status: 'PAUSED' | 'ACTIVE';
 }
 
+export interface LaunchFullAdInput {
+  campaignName: string;
+  dailyBudgetVnd: number;
+  radiusKm: number;
+  ageMin: number;
+  ageMax: number;
+  primaryText: string;
+  headline: string;
+  imagePath?: string;
+  status: 'PAUSED' | 'ACTIVE';
+}
+
 export interface WebsiteMenuItem {
   id: string;
   name: string;
@@ -443,6 +455,9 @@ export interface DesktopApi {
     getOverview: (datePreset?: AdsDatePreset) => Promise<AdsOverviewResult>;
     toggleCampaign: (campaignId: string, nextStatus: 'ACTIVE' | 'PAUSED') => Promise<{ ok: boolean; message: string }>;
     createCampaign: (input: CreateAdsCampaignInput) => Promise<{ ok: boolean; campaignId?: string; message: string }>;
+    generateAdCopy: (topic?: string) => Promise<{ ok: boolean; primaryText: string; headline: string; message?: string }>;
+    pickAdImage: () => Promise<{ ok: boolean; filePath?: string; fileName?: string }>;
+    launchFullAd: (input: LaunchFullAdInput) => Promise<{ ok: boolean; campaignId?: string; adSetId?: string; adId?: string; message: string }>;
     openBilling: () => Promise<{ ok: boolean }>;
     openAdsManager: () => Promise<{ ok: boolean }>;
     analyzeWithAi: (datePreset?: AdsDatePreset) => Promise<{ ok: boolean; advice: string }>;

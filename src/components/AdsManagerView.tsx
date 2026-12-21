@@ -3,13 +3,16 @@ import {
   AlertCircle,
   CreditCard,
   ExternalLink,
+  FolderOpen,
   KeyRound,
   Loader2,
+  MapPin,
   Megaphone,
   Pause,
   Play,
   Plus,
   RefreshCw,
+  Rocket,
   Search,
   Sparkles,
   Wallet,
@@ -51,12 +54,21 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
   const [tokenPreview, setTokenPreview] = useState('');
   const [savingConfig, setSavingConfig] = useState(false);
 
-  // Create campaign modal
+  // Create Full 3-Level Ad modal
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('Bánh Giò Nóng Sa Đéc - Tin Nhắn');
-  const [newObjective, setNewObjective] = useState<'OUTCOME_ENGAGEMENT' | 'OUTCOME_TRAFFIC' | 'OUTCOME_AWARENESS'>('OUTCOME_ENGAGEMENT');
-  const [newBudget, setNewBudget] = useState(50000);
+  const [newBudget, setNewBudget] = useState(30000);
+  const [newRadiusKm, setNewRadiusKm] = useState(7);
+  const [newAgeMin, setNewAgeMin] = useState(18);
+  const [newAgeMax, setNewAgeMax] = useState(55);
   const [newStatus, setNewStatus] = useState<'PAUSED' | 'ACTIVE'>('PAUSED');
+  const [newPrimaryText, setNewPrimaryText] = useState(
+    '🥟 BÁNH GIÒ NÓNG 2 TRỨNG CÚT — NÓNG HỔI MỖI CHIỀU TẠI CHỢ SA ĐÉC!\n\n✨ Vỏ bánh mềm mịn thơm mùi lá chuối tươi, nhân thịt bằm mộc nhĩ đậm đà kèm 2 trứng cút béo bùi.\n💰 Bánh Giò Mặn 2 Trứng Cút: 20.000đ | Bánh Giò Chay: 15.000đ\n🚚 Đặt từ 5 bánh FREESHIP nội ô Sa Đéc!\n\n📍 Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc) · 14h–18h30 (trừ CN)\n📞 Zalo/Hotline: 0765361431 · Đặt nhanh: https://banhgionhalam.com\n👉 Bấm "Gửi tin nhắn" bên dưới để bếp giữ bánh nóng giao ngay nhé!'
+  );
+  const [newHeadline, setNewHeadline] = useState('Bánh Giò Nóng 2 Trứng Cút - Giao Nóng Sa Đéc');
+  const [newImagePath, setNewImagePath] = useState<string | undefined>(undefined);
+  const [newImageName, setNewImageName] = useState<string>('');
+  const [generatingCopy, setGeneratingCopy] = useState(false);
   const [creating, setCreating] = useState(false);
 
   // AI Advice
@@ -128,16 +140,53 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
     }
   };
 
-  const handleCreateCampaign = async (e: React.FormEvent) => {
+  const handleGenerateAdCopy = async () => {
+    setGeneratingCopy(true);
+    try {
+      const api = getDesktopApi();
+      const res = await api.ads.generateAdCopy(newName);
+      if (res.ok) {
+        setNewPrimaryText(res.primaryText);
+        setNewHeadline(res.headline);
+        onNotify('✨ AI đã viết xong bài quảng cáo Bánh Giò chuẩn chốt đơn!');
+      } else {
+        onNotify(res.message || 'Không thể tạo bài Ads bằng AI.');
+      }
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi gọi AI viết bài Ads.');
+    } finally {
+      setGeneratingCopy(false);
+    }
+  };
+
+  const handlePickAdImage = async () => {
+    try {
+      const api = getDesktopApi();
+      const res = await api.ads.pickAdImage();
+      if (res.ok && res.filePath) {
+        setNewImagePath(res.filePath);
+        setNewImageName(res.fileName || res.filePath);
+      }
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Không thể chọn ảnh quảng cáo.');
+    }
+  };
+
+  const handleLaunchFullAd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
+    if (!newName.trim() || !newPrimaryText.trim() || !newHeadline.trim()) return;
     setCreating(true);
     try {
       const api = getDesktopApi();
-      const res = await api.ads.createCampaign({
-        name: newName.trim(),
-        objective: newObjective,
-        dailyBudgetVnd: Number(newBudget) || 50000,
+      const res = await api.ads.launchFullAd({
+        campaignName: newName.trim(),
+        dailyBudgetVnd: Math.max(25000, Number(newBudget) || 30000),
+        radiusKm: Number(newRadiusKm) || 7,
+        ageMin: Math.max(18, Number(newAgeMin) || 18),
+        ageMax: Math.min(65, Math.max(Number(newAgeMin) || 18, Number(newAgeMax) || 55)),
+        primaryText: newPrimaryText.trim(),
+        headline: newHeadline.trim(),
+        imagePath: newImagePath,
         status: newStatus,
       });
       onNotify(res.message);
@@ -145,6 +194,8 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
         setCreateOpen(false);
         await loadData(datePreset, false);
       }
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Lỗi tạo quảng cáo 3 cấp.');
     } finally {
       setCreating(false);
     }
@@ -434,9 +485,9 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
               type="button"
               disabled={!acc?.connected}
               onClick={() => setCreateOpen(true)}
-              className="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
+              className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm shadow-orange-500/20 disabled:opacity-40"
             >
-              <Plus className="w-3.5 h-3.5" /> Tạo chiến dịch
+              <Plus className="w-3.5 h-3.5" /> Tạo &amp; Chạy Quảng Cáo
             </button>
           </div>
         </div>
@@ -551,76 +602,193 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
         )}
       </section>
 
-      {/* Create Campaign Modal */}
+      {/* Full 3-Level Ad Launcher Modal */}
       {createOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setCreateOpen(false)}
         >
           <form
             onClick={(e) => e.stopPropagation()}
-            onSubmit={(e) => void handleCreateCampaign(e)}
-            className="bg-[#16181d] border border-zinc-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl"
+            onSubmit={(e) => void handleLaunchFullAd(e)}
+            className="bg-[#16181d] border border-zinc-700 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-zinc-100">+ Tạo chiến dịch Facebook Ads mới</h3>
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
+                  <Rocket className="w-4 h-4 text-orange-400" />
+                  Tạo &amp; Chạy Quảng Cáo Trọn Gói (Full 3 Cấp)
+                </h3>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Tự động tạo Chiến dịch → Nhóm QC (Ghim Chợ Sa Đéc + Nút Nhắn Tin Messenger) → Bài Quảng Cáo có ảnh &amp; nội dung AI
+                </p>
+              </div>
               <button type="button" onClick={() => setCreateOpen(false)} className="text-zinc-400 hover:text-zinc-100">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1">Tên chiến dịch</label>
-                <input
-                  type="text"
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1">Mục tiêu chiến dịch</label>
-                <select
-                  value={newObjective}
-                  onChange={(e) => setNewObjective(e.target.value as typeof newObjective)}
-                  className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
-                >
-                  <option value="OUTCOME_ENGAGEMENT">Lượt tương tác / Tin nhắn Messenger (Khuyên dùng)</option>
-                  <option value="OUTCOME_TRAFFIC">Lưu lượng truy cập Website (banhgionhalam.com)</option>
-                  <option value="OUTCOME_AWARENESS">Mức độ nhận biết quanh Sa Đéc</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Ngân sách / ngày (VNĐ)</label>
+            <div className="space-y-3.5">
+              {/* Row 1: Name & Daily Budget */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div className="sm:col-span-7">
+                  <label className="block text-xs text-zinc-400 mb-1">Tên chiến dịch</label>
+                  <input
+                    type="text"
+                    required
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="VD: Bánh Giò Nóng Sa Đéc - Tin Nhắn"
+                    className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-orange-500/60"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="block text-xs text-zinc-400 mb-1">Ngân sách / ngày (VNĐ, tối thiểu 25.000đ)</label>
                   <input
                     type="number"
                     min={25000}
                     step={5000}
+                    required
                     value={newBudget}
                     onChange={(e) => setNewBudget(Number(e.target.value) || 0)}
-                    className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-orange-300 font-semibold"
+                    className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-orange-300 font-bold focus:outline-none focus:border-orange-500/60"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1">Trạng thái ban đầu</label>
+              </div>
+
+              {/* Row 2: Sa Dec Radius, Age, Status */}
+              <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 bg-[#1c1f26]/60 border border-zinc-800/80 rounded-xl p-3">
+                <div className="col-span-2 sm:col-span-4">
+                  <label className="text-[11px] text-zinc-400 mb-1 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-rose-400" /> Bán kính quanh Chợ Sa Đéc
+                  </label>
+                  <select
+                    value={newRadiusKm}
+                    onChange={(e) => setNewRadiusKm(Number(e.target.value))}
+                    className="w-full bg-[#16181d] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-zinc-100"
+                  >
+                    <option value={3}>3 km (Gần Chợ Sa Đéc)</option>
+                    <option value={5}>5 km (Nội ô Sa Đéc)</option>
+                    <option value={7}>7 km (Khuyên dùng · Toàn TP. Sa Đéc)</option>
+                    <option value={9}>9 km (Sa Đéc + vùng ven)</option>
+                    <option value={12}>12 km (Mở rộng)</option>
+                    <option value={15}>15 km (Rộng)</option>
+                  </select>
+                </div>
+
+                <div className="col-span-1 sm:col-span-2">
+                  <label className="block text-[11px] text-zinc-400 mb-1">Tuổi từ</label>
+                  <input
+                    type="number"
+                    min={18}
+                    max={65}
+                    value={newAgeMin}
+                    onChange={(e) => setNewAgeMin(Number(e.target.value) || 18)}
+                    className="w-full bg-[#16181d] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-zinc-100"
+                  />
+                </div>
+
+                <div className="col-span-1 sm:col-span-2">
+                  <label className="block text-[11px] text-zinc-400 mb-1">Đến tuổi</label>
+                  <input
+                    type="number"
+                    min={18}
+                    max={65}
+                    value={newAgeMax}
+                    onChange={(e) => setNewAgeMax(Number(e.target.value) || 55)}
+                    className="w-full bg-[#16181d] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-zinc-100"
+                  />
+                </div>
+
+                <div className="col-span-2 sm:col-span-4">
+                  <label className="block text-[11px] text-zinc-400 mb-1">Trạng thái sau khi tạo</label>
                   <select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as typeof newStatus)}
-                    className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100"
+                    className="w-full bg-[#16181d] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-zinc-100"
                   >
-                    <option value="PAUSED">Tạm dừng (An toàn — kiểm tra trước)</option>
-                    <option value="ACTIVE">Bật chạy ngay</option>
+                    <option value="PAUSED">Tạm dừng (Kiểm tra rồi bật)</option>
+                    <option value="ACTIVE">Bật chạy ngay lập tức</option>
                   </select>
+                </div>
+              </div>
+
+              {/* Row 3: Primary Text + AI Writer Button */}
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-xs font-medium text-zinc-300">Nội dung bài quảng cáo (Primary Text)</label>
+                  <button
+                    type="button"
+                    disabled={generatingCopy}
+                    onClick={() => void handleGenerateAdCopy()}
+                    className="px-3 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-[11px] font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    {generatingCopy ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+                    )}
+                    {generatingCopy ? 'AI đang viết bài Ads...' : '✨ AI tự viết bài Ads'}
+                  </button>
+                </div>
+                <textarea
+                  rows={5}
+                  required
+                  value={newPrimaryText}
+                  onChange={(e) => setNewPrimaryText(e.target.value)}
+                  placeholder="Nhập nội dung quảng cáo hoặc bấm nút ✨ AI tự viết bài Ads ở góc phải..."
+                  className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 leading-relaxed focus:outline-none focus:border-purple-500/60"
+                />
+              </div>
+
+              {/* Row 4: Headline */}
+              <div>
+                <label className="block text-xs text-zinc-400 mb-1">Tiêu đề dưới ảnh (Headline · kế bên nút Gửi tin nhắn)</label>
+                <input
+                  type="text"
+                  required
+                  value={newHeadline}
+                  onChange={(e) => setNewHeadline(e.target.value)}
+                  placeholder="VD: Bánh Giò Nóng 2 Trứng Cút - Giao Nóng Sa Đéc"
+                  className="w-full bg-[#1c1f26] border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-orange-500/60"
+                />
+              </div>
+
+              {/* Row 5: Ad Image Picker */}
+              <div className="bg-[#1c1f26]/60 border border-zinc-800/80 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] text-zinc-400">Ảnh chạy quảng cáo (tự động upload lên Meta Ads)</div>
+                  <div className="text-xs font-medium text-zinc-200 truncate mt-0.5">
+                    {newImageName
+                      ? `🖼️ ${newImageName}`
+                      : '🥟 banh-gio-10.jpg — Ảnh Bánh Giò cắt đôi 2 trứng cút (Mặc định)'}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {newImagePath && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewImagePath(undefined);
+                        setNewImageName('');
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+                    >
+                      Dùng ảnh mặc định
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handlePickAdImage()}
+                    className="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" /> Chọn ảnh từ máy
+                  </button>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
@@ -631,10 +799,10 @@ export function AdsManagerView({ onNotify }: { onNotify: (msg: string) => void }
               <button
                 type="submit"
                 disabled={creating}
-                className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
               >
-                {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                Tạo chiến dịch thật
+                {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
+                {creating ? 'Đang tạo 3 cấp trên Meta...' : 'Tạo & Chạy Quảng Cáo (Full 3 Cấp)'}
               </button>
             </div>
           </form>

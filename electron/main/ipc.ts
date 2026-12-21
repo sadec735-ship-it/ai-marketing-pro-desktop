@@ -728,6 +728,43 @@ export function registerIpcHandlers(deps: {
     return ads.createCampaign(input);
   });
 
+  ipcMain.handle('ads:generateAdCopy', async (_event, rawTopic?: unknown) => {
+    const topic = z.string().optional().parse(rawTopic);
+    return ads.generateAdCopy(topic);
+  });
+
+  ipcMain.handle('ads:pickAdImage', async () => {
+    const win = BrowserWindow.getFocusedWindow();
+    const dialogOpts: Electron.OpenDialogOptions = {
+      title: 'Chọn ảnh chạy Quảng Cáo Facebook (JPG/PNG)',
+      properties: ['openFile'],
+      filters: [{ name: 'Ảnh quảng cáo', extensions: ['jpg', 'jpeg', 'png'] }],
+    };
+    const res = win ? await dialog.showOpenDialog(win, dialogOpts) : await dialog.showOpenDialog(dialogOpts);
+    if (res.canceled || !res.filePaths[0]) {
+      return { ok: false };
+    }
+    const filePath = res.filePaths[0];
+    return { ok: true, filePath, fileName: path.basename(filePath) };
+  });
+
+  ipcMain.handle('ads:launchFullAd', async (_event, rawInput: unknown) => {
+    const input = z
+      .object({
+        campaignName: z.string().min(2, 'Tên chiến dịch tối thiểu 2 ký tự'),
+        dailyBudgetVnd: z.number().min(25000, 'Ngân sách tối thiểu 25.000đ/ngày'),
+        radiusKm: z.number().min(1).max(80),
+        ageMin: z.number().min(18).max(65),
+        ageMax: z.number().min(18).max(65),
+        primaryText: z.string().min(10, 'Nội dung bài quảng cáo tối thiểu 10 ký tự'),
+        headline: z.string().min(3, 'Tiêu đề tối thiểu 3 ký tự'),
+        imagePath: z.string().optional(),
+        status: z.enum(['PAUSED', 'ACTIVE']),
+      })
+      .parse(rawInput);
+    return ads.launchFullAd(input);
+  });
+
   ipcMain.handle('ads:openBilling', () => ads.openBilling());
   ipcMain.handle('ads:openAdsManager', () => ads.openAdsManager());
 
