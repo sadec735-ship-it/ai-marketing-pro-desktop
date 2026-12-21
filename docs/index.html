@@ -801,7 +801,6 @@
       </div>
       <div class="footer-links">
         <a href="https://www.facebook.com/1879155952414011" target="_blank" rel="noopener" id="fbLink">Facebook Fanpage</a>
-        <a href="https://www.tiktok.com/@banhnhalam.banhgionong" target="_blank" rel="noopener" id="ttLink">TikTok</a>
         <a href="./terms.html?v=4">Điều khoản</a>
         <a href="./privacy.html?v=4">Chính sách bảo mật</a>
       </div>
@@ -1143,7 +1142,8 @@
       document.getElementById('callBtn').textContent = `📞 ${CONFIG.phone}`;
       document.getElementById('zaloHeroBtn').href = CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`;
       if (CONFIG.facebookUrl) document.getElementById('fbLink').href = CONFIG.facebookUrl;
-      if (CONFIG.tiktokUrl) document.getElementById('ttLink').href = CONFIG.tiktokUrl;
+      const ttEl = document.getElementById('ttLink');
+      if (ttEl && CONFIG.tiktokUrl) ttEl.href = CONFIG.tiktokUrl;
       renderMenu();
       renderVideo();
       renderGallery();
