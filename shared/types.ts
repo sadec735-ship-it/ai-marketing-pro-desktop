@@ -95,6 +95,68 @@ export interface SyncLiveResult {
   lastSyncedAt: string;
 }
 
+export type AdsDatePreset = 'today' | 'last_7d' | 'last_14d' | 'last_30d' | 'maximum';
+
+export interface AdsAccountSummary {
+  adAccountId: string;
+  accountName: string;
+  currency: string;
+  accountStatus: number | null;
+  amountSpent: number;
+  balance: number;
+  spendCap: number;
+  hasToken: boolean;
+  tokenPreview: string;
+  connected: boolean;
+  lastSyncedAt: string | null;
+}
+
+export interface AdsCampaignItem {
+  id: string;
+  name: string;
+  objective: string;
+  status: string;
+  effectiveStatus: string;
+  dailyBudget: number;
+  lifetimeBudget: number;
+  spend: number;
+  impressions: number;
+  reach: number;
+  clicks: number;
+  results: number;
+  costPerResult: number;
+  createdTime: string | null;
+}
+
+export interface AdsOverviewResult {
+  ok: boolean;
+  message: string;
+  account: AdsAccountSummary;
+  campaigns: AdsCampaignItem[];
+  totals: {
+    totalCampaigns: number;
+    activeCampaigns: number;
+    pausedCampaigns: number;
+    totalSpend: number;
+    totalResults: number;
+    totalReach: number;
+    totalImpressions: number;
+    avgCostPerResult: number;
+  };
+}
+
+export interface SaveAdsConfigInput {
+  adAccountId: string;
+  accessToken?: string;
+}
+
+export interface CreateAdsCampaignInput {
+  name: string;
+  objective: 'OUTCOME_ENGAGEMENT' | 'OUTCOME_TRAFFIC' | 'OUTCOME_AWARENESS';
+  dailyBudgetVnd: number;
+  status: 'PAUSED' | 'ACTIVE';
+}
+
 export interface WebsiteMenuItem {
   id: string;
   name: string;
@@ -374,5 +436,15 @@ export interface DesktopApi {
     pickVideo: () => Promise<{ ok: boolean; videoPath?: string; fileName?: string; sizeMb?: string; message?: string }>;
     openLive: () => Promise<{ ok: boolean }>;
     copyUrl: () => Promise<{ ok: boolean; url: string }>;
+  };
+  ads: {
+    getConfig: () => Promise<{ adAccountId: string; hasToken: boolean; tokenPreview: string }>;
+    saveConfig: (input: SaveAdsConfigInput) => Promise<{ ok: boolean; adAccountId: string; hasToken: boolean; tokenPreview: string; message: string }>;
+    getOverview: (datePreset?: AdsDatePreset) => Promise<AdsOverviewResult>;
+    toggleCampaign: (campaignId: string, nextStatus: 'ACTIVE' | 'PAUSED') => Promise<{ ok: boolean; message: string }>;
+    createCampaign: (input: CreateAdsCampaignInput) => Promise<{ ok: boolean; campaignId?: string; message: string }>;
+    openBilling: () => Promise<{ ok: boolean }>;
+    openAdsManager: () => Promise<{ ok: boolean }>;
+    analyzeWithAi: (datePreset?: AdsDatePreset) => Promise<{ ok: boolean; advice: string }>;
   };
 }

@@ -67,6 +67,16 @@ const desktopApi: DesktopApi = {
     openLive: () => ipcRenderer.invoke('website:openLive'),
     copyUrl: () => ipcRenderer.invoke('website:copyUrl'),
   },
+  ads: {
+    getConfig: () => ipcRenderer.invoke('ads:getConfig'),
+    saveConfig: (input) => ipcRenderer.invoke('ads:saveConfig', input),
+    getOverview: (datePreset) => ipcRenderer.invoke('ads:getOverview', datePreset),
+    toggleCampaign: (campaignId, nextStatus) => ipcRenderer.invoke('ads:toggleCampaign', campaignId, nextStatus),
+    createCampaign: (input) => ipcRenderer.invoke('ads:createCampaign', input),
+    openBilling: () => ipcRenderer.invoke('ads:openBilling'),
+    openAdsManager: () => ipcRenderer.invoke('ads:openAdsManager'),
+    analyzeWithAi: (datePreset) => ipcRenderer.invoke('ads:analyzeWithAi', datePreset),
+  },
 };
 
 contextBridge.exposeInMainWorld('desktopApi', desktopApi);

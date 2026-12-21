@@ -18,6 +18,7 @@ import { AgentsView, ReportsView } from './components/AgentsAndReportsView';
 import { ComingSoonChannelView, FacebookChannelView, TikTokChannelView } from './components/ChannelViews';
 import { GroupAssistantView } from './components/GroupAssistantView';
 import { WebsiteManagerView } from './components/WebsiteManagerView';
+import { AdsManagerView } from './components/AdsManagerView';
 import { DataView, LogsView, SettingsView, UsersView } from './components/SystemViews';
 
 const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
@@ -52,6 +53,10 @@ const PAGE_META: Record<NavTabId, { title: string; subtitle: string }> = {
   website: {
     title: 'Website & Thực đơn Online',
     subtitle: 'Quản lý bảng giá, combo và đẩy cập nhật trực tiếp lên Website đặt Bánh Giò Nóng Sa Đéc.',
+  },
+  ads: {
+    title: 'Chạy Ads (Meta Marketing API)',
+    subtitle: 'Theo dõi chi tiêu thật, bật/tắt chiến dịch, nạp tiền Meta Billing và phân tích tối ưu bằng AI.',
   },
   'channel-facebook': {
     title: 'Kênh Facebook',
@@ -379,6 +384,8 @@ export default function App() {
           {activeTab === 'groups' && <GroupAssistantView onNotify={showToast} />}
 
           {activeTab === 'website' && <WebsiteManagerView onNotify={showToast} />}
+
+          {activeTab === 'ads' && <AdsManagerView onNotify={showToast} />}
 
           {activeTab === 'channel-facebook' && (
             <FacebookChannelView

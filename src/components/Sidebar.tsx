@@ -13,6 +13,7 @@ import {
   Globe,
   Home,
   Instagram,
+  Megaphone,
   Music2,
   PenTool,
   Search,
@@ -30,6 +31,7 @@ export type NavTabId =
   | 'schedule'
   | 'groups'
   | 'website'
+  | 'ads'
   | 'channel-facebook'
   | 'channel-tiktok'
   | 'channel-instagram'
@@ -87,6 +89,7 @@ export function Sidebar({
         { id: 'schedule', label: 'Lịch đăng bài', icon: CalendarDays },
         { id: 'groups', label: 'Đăng nhóm 1-Click', icon: Users },
         { id: 'website', label: 'Website & Menu', icon: Globe },
+        { id: 'ads', label: 'Chạy Ads', icon: Megaphone },
       ],
     },
     {

@@ -13,6 +13,7 @@ import { SecretStore } from '../services/secretStore';
 import { GeminiService } from '../services/geminiService';
 import { FacebookService } from '../services/facebookService';
 import { TikTokService } from '../services/tiktokService';
+import { AdsService } from '../services/adsService';
 
 const GenerateSchema = z.object({
   agentId: z.string().min(1),
@@ -79,8 +80,9 @@ export function registerIpcHandlers(deps: {
   gemini: GeminiService;
   facebook: FacebookService;
   tiktok: TikTokService;
+  ads: AdsService;
 }): void {
-  const { getMainWindow, db, secretStore, gemini, facebook, tiktok } = deps;
+  const { getMainWindow, db, secretStore, gemini, facebook, tiktok, ads } = deps;
 
   // Window controls
   ipcMain.handle('window:minimize', () => {
@@ -685,5 +687,55 @@ export function registerIpcHandlers(deps: {
   ipcMain.handle('website:copyUrl', () => {
     clipboard.writeText(WEBSITE_LIVE_URL);
     return { ok: true, url: WEBSITE_LIVE_URL };
+  });
+
+  // Meta Marketing API (Chạy Ads trực tiếp trên App Desktop)
+  ipcMain.handle('ads:getConfig', () => ads.getConfig());
+
+  ipcMain.handle('ads:saveConfig', (_event, rawInput: unknown) => {
+    const input = z
+      .object({
+        adAccountId: z.string().min(4, 'Vui lòng nhập Ad Account ID hợp lệ'),
+        accessToken: z.string().optional(),
+      })
+      .parse(rawInput);
+    return ads.saveConfig(input);
+  });
+
+  ipcMain.handle('ads:getOverview', async (_event, rawPreset?: unknown) => {
+    const preset = z
+      .enum(['today', 'last_7d', 'last_14d', 'last_30d', 'maximum'])
+      .optional()
+      .parse(rawPreset);
+    return ads.fetchOverview(preset ?? 'last_7d');
+  });
+
+  ipcMain.handle('ads:toggleCampaign', async (_event, campaignId: unknown, nextStatus: unknown) => {
+    const id = z.string().min(1).parse(campaignId);
+    const st = z.enum(['ACTIVE', 'PAUSED']).parse(nextStatus);
+    return ads.toggleCampaign(id, st);
+  });
+
+  ipcMain.handle('ads:createCampaign', async (_event, rawInput: unknown) => {
+    const input = z
+      .object({
+        name: z.string().min(2, 'Tên chiến dịch tối thiểu 2 ký tự'),
+        objective: z.enum(['OUTCOME_ENGAGEMENT', 'OUTCOME_TRAFFIC', 'OUTCOME_AWARENESS']),
+        dailyBudgetVnd: z.number().min(0),
+        status: z.enum(['PAUSED', 'ACTIVE']),
+      })
+      .parse(rawInput);
+    return ads.createCampaign(input);
+  });
+
+  ipcMain.handle('ads:openBilling', () => ads.openBilling());
+  ipcMain.handle('ads:openAdsManager', () => ads.openAdsManager());
+
+  ipcMain.handle('ads:analyzeWithAi', async (_event, rawPreset?: unknown) => {
+    const preset = z
+      .enum(['today', 'last_7d', 'last_14d', 'last_30d', 'maximum'])
+      .optional()
+      .parse(rawPreset);
+    return ads.analyzeWithAi(preset ?? 'last_7d');
   });
 }

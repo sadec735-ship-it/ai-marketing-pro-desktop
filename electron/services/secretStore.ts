@@ -5,6 +5,7 @@ import path from 'node:path';
 export type SecretKeyName =
   | 'gemini_api_key'
   | 'facebook_access_token'
+  | 'meta_ads_token'
   | 'tiktok_access_token'
   | 'tiktok_refresh_token'
   | 'tiktok_client_key'
