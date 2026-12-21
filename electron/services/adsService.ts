@@ -498,13 +498,13 @@ export class AdsService {
       }
       const campaignId = campJson.id;
 
-      // 3. Create Ad Set (Level 2 - Sa Dec pin + radius + Messenger destination)
+      // 3. Create Ad Set (Level 2 - Sa Dec pin at Cho Sa Dec / Banh Mi Hong Ngoc + radius + Messenger destination)
       const targeting = {
         geo_locations: {
           custom_locations: [
             {
-              latitude: 10.297,
-              longitude: 105.7659,
+              latitude: 10.2915,
+              longitude: 105.7672,
               radius: Math.max(2, Math.min(50, Math.round(input.radiusKm || 7))),
               distance_unit: 'kilometer',
             },
