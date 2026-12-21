@@ -443,6 +443,163 @@
       .order-btns { grid-template-columns: 1fr; }
       .nav-actions .btn-outline { display: none; }
     }
+
+    /* Compact Floating Chatbot (scrolls smoothly, never blocks mobile content) */
+    .chat-fab {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      z-index: 65;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--leaf-dark);
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fffbeb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, bottom 0.2s ease, opacity 0.2s ease;
+    }
+    .chat-fab:hover { transform: scale(1.06); }
+    .chat-fab:active { transform: scale(0.95); }
+    .chat-fab .chat-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #2b141a;
+    }
+    body.has-cart .chat-fab { bottom: 86px; }
+
+    .chat-panel {
+      position: fixed;
+      right: 14px;
+      bottom: 72px;
+      z-index: 70;
+      width: min(330px, calc(100vw - 24px));
+      max-height: min(440px, 68vh);
+      background: #231015;
+      border: 1.5px solid #7f1d1d;
+      border-radius: 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-panel.open { display: flex; }
+    body.has-cart .chat-panel { bottom: 140px; }
+
+    .chat-head {
+      background: linear-gradient(90deg, #7f1d1d, #991b1b);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+    }
+    .chat-head-left { display: flex; align-items: center; gap: 8px; }
+    .chat-head-left img {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--leaf-dark);
+    }
+    .chat-head-title { font-size: 13px; font-weight: 700; color: #fffbeb; line-height: 1.2; }
+    .chat-head-sub { font-size: 10.5px; color: #fde68a; }
+    .chat-close {
+      background: rgba(0,0,0,0.25); color: #fffbeb; border: none;
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+      font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center;
+    }
+
+    .chat-body {
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      font-size: 12.5px;
+      line-height: 1.48;
+    }
+    .chat-msg {
+      max-width: 88%;
+      padding: 8px 11px;
+      border-radius: 13px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: #341820;
+      border: 1px solid #572330;
+      color: #fffbeb;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: #dc2626;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 10px 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      background: #1c0c10;
+    }
+    .chat-chip {
+      background: #2b141a;
+      color: #fde68a;
+      border: 1px solid #6b2131;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chat-chip:hover { background: #3f1d26; }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #180a0e;
+      border-top: 1px solid var(--border);
+    }
+    .chat-form input {
+      flex: 1;
+      min-width: 0;
+      background: #2b141a;
+      border: 1px solid #572330;
+      color: #fffbeb;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .chat-form input:focus { border-color: var(--leaf-dark); }
+    .chat-form button {
+      background: var(--leaf);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
   </style>
 </head>
 <body>
@@ -820,6 +977,7 @@
         cartEl.innerHTML = '<p style="font-size: 13.5px; color: var(--muted);">Chưa chọn món nào. Hãy bấm dấu <strong>+</strong> ở thực đơn phía trên nhé!</p>';
         totalEl.textContent = '0đ';
         floatBar.classList.add('hidden');
+        document.body.classList.remove('has-cart');
         return;
       }
 
@@ -838,6 +996,7 @@
       floatCount.textContent = `${count} món đã chọn`;
       floatTotal.textContent = formatVnd(total);
       floatBar.classList.remove('hidden');
+      document.body.classList.add('has-cart');
     }
 
     function copyTextReliably(text) {
@@ -1008,6 +1167,120 @@
     }
 
     init();
+
+    // Compact Floating Chatbot Logic
+    let chatGreeted = false;
+
+    function addChatMsg(text, who) {
+      const chatBody = document.getElementById('chatBody');
+      if (!chatBody) return;
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + who;
+      div.textContent = text;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function toggleChat() {
+      const chatPanel = document.getElementById('chatPanel');
+      const chatInput = document.getElementById('chatInput');
+      if (!chatPanel) return;
+      const isOpen = chatPanel.classList.toggle('open');
+      if (isOpen && !chatGreeted) {
+        chatGreeted = true;
+        addChatMsg(
+          'Dạ Bánh Nhà Làm chào anh/chị ạ! 🥟\nAnh/chị cần xem giá bánh, địa chỉ Chợ Sa Đéc hay đặt giao nóng cứ bấm nút gợi ý bên dưới hoặc nhắn trực tiếp nhé!',
+          'bot'
+        );
+      }
+      if (isOpen && chatInput) setTimeout(() => chatInput.focus(), 120);
+    }
+
+    function getBotReply(raw) {
+      const q = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (q.includes('gia') || q.includes('bao nhieu') || q.includes('menu') || q.includes('thuc don') || q.includes('tien')) {
+        return '🥟 Bảng giá Bánh Giò Nóng hôm nay:\n• Bánh Giò Mặn 2 Trứng Cút: 20.000đ/cái\n• Bánh Giò Chay thanh đạm: 15.000đ/cái\n• Combo 5 bánh mặn: 100.000đ (Freeship nội ô Sa Đéc)\n• Combo 10 bánh gia đình: 200.000đ (Freeship)\n\nAnh/chị bấm dấu + ở Thực đơn để đặt nhanh nhé!';
+      }
+      if (q.includes('dia chi') || q.includes('o dau') || q.includes('cho nao') || q.includes('gio') || q.includes('may gio') || q.includes('mo cua') || q.includes('map')) {
+        return '📍 Địa chỉ: Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc, Phường 2, TP. Sa Đéc).\n🕒 Giờ bán: 14h00 – 18h30 mỗi ngày (nghỉ Chủ Nhật).\n📞 Hotline/Zalo: 0765361431';
+      }
+      if (q.includes('ship') || q.includes('giao') || q.includes('freeship') || q.includes('phi')) {
+        return '🚚 Bếp giao bánh nóng tận nơi quanh Sa Đéc trong 15–25 phút!\n🎁 Đặt từ 5 bánh trở lên được FREESHIP nội ô TP. Sa Đéc ạ.\nDưới 5 bánh phí ship nội ô rất nhẹ (tùy xa gần), nhắn Zalo 0765361431 bếp báo ngay nhé!';
+      }
+      if (q.includes('chay')) {
+        return '🌱 Dạ có Bánh Giò Chay nha anh/chị! Giá 15.000đ/cái — nhân nấm mèo, nấm hương, củ sắn xào thơm bùi thanh đạm, gói lá chuối tươi hấp nóng mỗi ngày.';
+      }
+      if (q.includes('dat') || q.includes('mua') || q.includes('order') || q.includes('zalo')) {
+        setTimeout(() => {
+          const el = document.getElementById('menu');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 350);
+        return '🛒 Dạ anh/chị chọn số lượng bánh ở mục Thực đơn (mình vừa cuộn tới giúp rồi đó), hoặc nhắn trực tiếp Zalo 0765361431 để bếp giữ bánh nóng giao ngay ạ!';
+      }
+      if (q.includes('bao quan') || q.includes('hap') || q.includes('tu lanh') || q.includes('de duoc')) {
+        return '♨️ Bánh giò không hàn the nên ăn nóng trong ngày ngon nhất ạ. Nếu để ngăn mát tủ lạnh được 1–2 ngày, khi ăn chỉ cần hấp cách thủy 5–7 phút hoặc quay lò vi sóng 1–2 phút là mềm nóng như mới!';
+      }
+      if (q.includes('si') || q.includes('nhieu') || q.includes('tiec') || q.includes('so luong')) {
+        return '🎉 Bếp có nhận đặt số lượng lớn cho cơ quan, tiệc, ăn xế văn phòng tại Sa Đéc ạ! Anh/chị nhắn trước qua Zalo/Hotline 0765361431 để bếp chuẩn bị mẻ bánh nóng hổi đúng giờ nhé.';
+      }
+      return 'Dạ em đã nhận câu hỏi của anh/chị ạ! 🥟\n• Giá: Bánh mặn 2 trứng cút 20k | Bánh chay 15k (Freeship từ 5 bánh nội ô Sa Đéc)\n• Địa chỉ: Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc) · 14h–18h30 (trừ CN)\n• Cần bếp tư vấn trực tiếp, anh/chị gọi hoặc nhắn Zalo: 0765361431 nhé!';
+    }
+
+    function sendQuickChat(text) {
+      addChatMsg(text, 'user');
+      setTimeout(() => addChatMsg(getBotReply(text), 'bot'), 220);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const chatInput = document.getElementById('chatInput');
+      if (!chatInput) return;
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatInput.value = '';
+      sendQuickChat(text);
+    }
   </script>
+
+  <!-- Compact Floating Chatbot Button & Panel -->
+  <button
+    type="button"
+    class="chat-fab"
+    id="chatFab"
+    onclick="toggleChat()"
+    aria-label="Mở trợ lý tư vấn Bánh Nhà Làm"
+    title="Hỏi nhanh Bánh Nhà Làm"
+  >
+    💬
+    <span class="chat-dot"></span>
+  </button>
+
+  <aside class="chat-panel" id="chatPanel" aria-label="Trợ lý Bánh Nhà Làm">
+    <div class="chat-head">
+      <div class="chat-head-left">
+        <img src="./assets/logo.webp" alt="Bánh Nhà Làm" width="28" height="28" />
+        <div>
+          <div class="chat-head-title">Trợ Lý Bánh Nhà Làm</div>
+          <div class="chat-head-sub">● Trả lời ngay · Zalo 0765361431</div>
+        </div>
+      </div>
+      <button type="button" class="chat-close" onclick="toggleChat()" aria-label="Đóng chat">✕</button>
+    </div>
+
+    <div class="chat-body" id="chatBody"></div>
+
+    <div class="chat-quick">
+      <button type="button" class="chat-chip" onclick="sendQuickChat('Bảng giá bánh?')">💰 Giá bánh</button>
+      <button type="button" class="chat-chip" onclick="sendQuickChat('Địa chỉ & giờ bán?')">📍 Địa chỉ</button>
+      <button type="button" class="chat-chip" onclick="sendQuickChat('Phí ship & Freeship?')">🚚 Freeship</button>
+      <button type="button" class="chat-chip" onclick="sendQuickChat('Có bánh chay không?')">🌱 Bánh chay</button>
+      <button type="button" class="chat-chip" onclick="sendQuickChat('Đặt bánh ngay')">🛒 Đặt bánh</button>
+    </div>
+
+    <form class="chat-form" onsubmit="handleChatSubmit(event)">
+      <input id="chatInput" type="text" placeholder="Hỏi giá, địa chỉ, giao hàng..." autocomplete="off" />
+      <button type="submit">Gửi</button>
+    </form>
+  </aside>
 </body>
 </html>
