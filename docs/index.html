@@ -1212,8 +1212,8 @@
       </div>
       <div class="modal-hint" id="modalHint"></div>
       <textarea id="orderPreviewText" class="modal-preview" rows="9" readonly></textarea>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-light" onclick="copyOrderTextAgain()">Copy lại đơn</button>
+      <div class="modal-actions" id="modalActions">
+        <button type="button" id="modalLeftBtn" class="btn btn-light" onclick="copyOrderTextAgain()">Copy lại đơn</button>
         <a id="openChannelLink" href="https://zalo.me/0765361431" target="_blank" rel="noopener" class="btn btn-zalo" onclick="copyOrderTextAgain()">Mở Zalo &amp; Dán Gửi</a>
       </div>
     </div>
@@ -1573,6 +1573,7 @@
       const modal = document.getElementById('orderModal');
       const ta = document.getElementById('orderPreviewText');
       const link = document.getElementById('openChannelLink');
+      const leftBtn = document.getElementById('modalLeftBtn');
       const title = document.getElementById('modalTitle');
       const hint = document.getElementById('modalHint');
 
@@ -1594,10 +1595,16 @@
             ta.value = message;
             title.textContent = '🎉 Đặt bánh thành công!';
             hint.innerHTML =
-              '<div style="color:#065f46;"><strong>✅ Đơn hàng đã được gửi thẳng tới Zalo của bếp Bánh Nhà Làm!</strong><br/>Bếp sẽ kiểm tra và giao bánh nóng tới bạn trong 15–25 phút. Hotline hỗ trợ: <strong>0765361431</strong>.</div>';
-            link.href = CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`;
-            link.textContent = 'Nhắn thêm qua Zalo';
-            link.className = 'btn btn-zalo';
+              '<div style="color:#065f46;"><strong>✅ Đơn hàng đã gửi thẳng tới Zalo của bếp Bánh Nhà Làm!</strong><br/>Bạn <strong>không cần làm thêm gì nữa</strong> — bếp sẽ giao bánh nóng trong 15–25 phút (Hotline: <strong>0765361431</strong>).</div>';
+            if (leftBtn) {
+              leftBtn.textContent = 'Đóng (Hoàn tất)';
+              leftBtn.onclick = closeOrderModal;
+            }
+            link.href = `tel:${CONFIG.phone || '0765361431'}`;
+            link.removeAttribute('target');
+            link.onclick = null;
+            link.textContent = `Gọi bếp ${CONFIG.phone || '0765361431'}`;
+            link.className = 'btn btn-brand';
             modal.classList.add('open');
             for (const k of Object.keys(cart)) delete cart[k];
             renderMenu();
@@ -1614,6 +1621,12 @@
         }
       }
 
+      if (leftBtn) {
+        leftBtn.textContent = 'Copy lại đơn';
+        leftBtn.onclick = copyOrderTextAgain;
+      }
+      link.setAttribute('target', '_blank');
+      link.onclick = copyOrderTextAgain;
       ta.value = message;
       modal.classList.add('open');
       copyTextReliably(message);
