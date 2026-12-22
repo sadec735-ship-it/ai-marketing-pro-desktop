@@ -943,7 +943,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Giỏ Hàng &amp; Đặt Giao Nóng</h2>
-            <p class="section-sub">Chọn số lượng bánh ở trên, điền thông tin rồi bấm gửi đơn thẳng qua Zalo hoặc Messenger.</p>
+            <p class="section-sub">Chọn số lượng bánh ở trên, điền SĐT &amp; địa chỉ rồi bấm Đặt Bánh Ngay — bếp nhận đơn ngay lập tức!</p>
           </div>
         </div>
 
@@ -981,13 +981,18 @@
             </div>
 
             <div class="paste-tip" style="color:#065f46;background:#eafaf1;border-color:#a7f3d0;">
-              ⚡ <strong>Đặt nhanh 1 chạm:</strong> Chỉ cần điền SĐT &amp; địa chỉ rồi bấm <strong>Gửi Đơn Hàng Ngay</strong> — đơn sẽ báo thẳng về Zalo của bếp tức thì, không cần copy dán!
+              ⚡ <strong>Đặt nhanh 1 chạm:</strong> Điền SĐT &amp; địa chỉ rồi bấm <strong>Đặt Bánh Ngay</strong> — đơn tự động gửi thẳng tới bếp, không cần copy dán!
             </div>
 
-            <div class="order-btns">
-              <button type="button" id="btnSubmitZalo" class="btn btn-zalo" onclick="submitOrder('zalo')">Gửi Đơn Hàng Ngay (Zalo)</button>
-              <button type="button" class="btn btn-brand" onclick="submitOrder('messenger')">Gửi Qua Messenger</button>
-            </div>
+            <button
+              type="button"
+              id="btnSubmitZalo"
+              class="btn btn-brand"
+              style="width:100%;padding:13px 16px;font-size:15px;"
+              onclick="submitOrder('zalo')"
+            >
+              Đặt Bánh Ngay
+            </button>
           </div>
         </div>
       </section>
@@ -1098,7 +1103,7 @@
           <div style="font-size:20px;font-weight:800;color:var(--brand);" id="shopCartTotal">0đ</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-zalo" onclick="goToCheckout()">Điền địa chỉ &amp; Gửi Zalo →</button>
+          <button type="button" class="btn btn-brand" onclick="goToCheckout()">Điền địa chỉ &amp; Đặt Bánh Ngay →</button>
         </div>
       </section>
     </div>
@@ -1679,7 +1684,7 @@
         } finally {
           if (btn) {
             btn.disabled = false;
-            btn.textContent = oldText || 'Gửi Đơn Hàng Ngay (Zalo)';
+            btn.textContent = oldText || 'Đặt Bánh Ngay';
           }
         }
       }
