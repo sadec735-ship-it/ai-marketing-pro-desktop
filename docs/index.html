@@ -996,6 +996,18 @@
         </div>
       </section>
 
+      <!-- Customer's Saved Recent Orders (hidden until customer places an order) -->
+      <section class="section-card hidden" id="recentOrdersCard">
+        <div class="section-head" style="margin-bottom:8px;">
+          <div>
+            <h2 class="section-title" style="font-size:15.5px;">🧾 Đơn Vừa Đặt Của Bạn</h2>
+            <p class="section-sub">Lưu tự động trên máy của bạn để dễ kiểm tra lại mã đơn &amp; giờ đặt</p>
+          </div>
+          <button type="button" class="btn btn-light" style="font-size:12px;padding:5px 10px;" onclick="clearRecentOrders()">Xóa lịch sử</button>
+        </div>
+        <div id="recentOrdersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
       <!-- Process Video (auto-shown when enabled in Desktop App) -->
       <section id="videoSection" class="section-card" style="display:none;">
         <div class="section-head">
@@ -1524,6 +1536,53 @@
     }
 
     const ZALO_ORDER_ENDPOINT = 'https://banh-nha-lam-bot.sadec735.workers.dev/zalo-order';
+    const RECENT_ORDERS_KEY = 'bnl_recent_orders_v1';
+
+    function loadRecentOrders() {
+      try {
+        const raw = localStorage.getItem(RECENT_ORDERS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentOrder(order) {
+      try {
+        const list = [order, ...loadRecentOrders()].slice(0, 5);
+        localStorage.setItem(RECENT_ORDERS_KEY, JSON.stringify(list));
+      } catch {}
+      renderRecentOrders();
+    }
+
+    function clearRecentOrders() {
+      try { localStorage.removeItem(RECENT_ORDERS_KEY); } catch {}
+      renderRecentOrders();
+    }
+
+    function renderRecentOrders() {
+      const card = document.getElementById('recentOrdersCard');
+      const listEl = document.getElementById('recentOrdersList');
+      if (!card || !listEl) return;
+      const list = loadRecentOrders();
+      if (list.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      listEl.innerHTML = list.map(o => `
+        <div style="border:1px solid var(--border);background:#fafafa;border-radius:10px;padding:10px 12px;font-size:13px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+            <strong style="color:var(--text);">Mã đơn #${o.code}</strong>
+            <span style="font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid #bbf7d0;padding:2px 8px;border-radius:999px;">● Đã gửi tới bếp</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">🕒 ${o.time} · 📞 ${o.phone || '—'}</div>
+          <div style="color:var(--text);white-space:pre-line;line-height:1.45;">${o.summary}</div>
+          <div style="margin-top:5px;font-weight:800;color:var(--brand);">Tổng: ${o.total}</div>
+        </div>
+      `).join('');
+    }
 
     async function submitOrder(channel) {
       const entries = Object.entries(cart).filter(([, q]) => q > 0);
@@ -1555,9 +1614,10 @@
         return `${idx + 1}. ${item.name} × ${qty} = ${formatVnd(sub)}`;
       }).filter(Boolean);
 
+      const orderCode = 'BNL' + String(Date.now()).slice(-4);
       const orderTime = formatOrderTimestamp();
       const message = [
-        `🥟 ĐƠN ĐẶT BÁNH MỚI TỪ WEBSITE`,
+        `🥟 ĐƠN ĐẶT BÁNH #${orderCode} (TỪ WEBSITE)`,
         `🕒 Thời gian: ${orderTime}`,
         `━━━━━━━━━━━━━━━`,
         ...lines,
@@ -1592,10 +1652,17 @@
           });
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.ok) {
+            saveRecentOrder({
+              code: orderCode,
+              time: orderTime,
+              phone: phone || '—',
+              summary: lines.join('\n'),
+              total: formatVnd(total),
+            });
             ta.value = message;
-            title.textContent = '🎉 Đặt bánh thành công!';
+            title.textContent = `🎉 Đặt bánh thành công! (#${orderCode})`;
             hint.innerHTML =
-              '<div style="color:#065f46;"><strong>✅ Đơn hàng đã gửi thẳng tới Zalo của bếp Bánh Nhà Làm!</strong><br/>Bạn <strong>không cần làm thêm gì nữa</strong> — bếp sẽ giao bánh nóng trong 15–25 phút (Hotline: <strong>0765361431</strong>).</div>';
+              '<div style="color:#065f46;"><strong>✅ Đơn hàng đã gửi thẳng tới Zalo của bếp Bánh Nhà Làm!</strong><br/>Phiếu đơn đã được lưu bên dưới mục <strong>Đơn Vừa Đặt Của Bạn</strong>. Bếp sẽ giao bánh nóng trong 15–25 phút (Hotline: <strong>0765361431</strong>).</div>';
             if (leftBtn) {
               leftBtn.textContent = 'Đóng (Hoàn tất)';
               leftBtn.onclick = closeOrderModal;
@@ -1694,6 +1761,7 @@
       renderVideo();
       renderGallery();
       renderCart();
+      renderRecentOrders();
     }
 
     // Compact Floating Chatbot Logic
