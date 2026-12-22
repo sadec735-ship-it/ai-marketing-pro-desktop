@@ -1017,7 +1017,7 @@
             <p class="section-sub" id="videoSubtitle">Gói tay lá chuối tươi, nhân thịt băm nấm mèo xào nóng hổi, hấp mới mỗi ngày.</p>
           </div>
         </div>
-        <div id="videoContainer" style="max-width:740px; margin:0 auto; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:#000;"></div>
+        <div id="videoContainer" style="max-width:360px; margin:0 auto; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:#000;"></div>
       </section>
 
       <!-- Real Kitchen Photo Gallery -->
@@ -1327,7 +1327,13 @@
         { image: './assets/banh-gio-2.webp', caption: 'Gói lá chuối tươi thủ công, hấp mới bốc khói mỗi ngày' },
         { image: './assets/banh-gio-10.webp', caption: 'Xẻ đôi bánh giò nóng nghi ngút khói, nhân ngập thịt & trứng cút' }
       ],
-      video: { enabled: false, url: '' }
+      video: {
+        enabled: true,
+        title: 'Video Cận Cảnh Nguyên Liệu Tươi Tại Bếp Bánh Nhà Làm',
+        subtitle: 'Thịt heo nạc xắt hạt lựu xào đậm đà, nấm mèo củ sắn nóng hổi và trứng cút bóc vỏ tươi sạch mỗi ngày!',
+        url: './assets/video-quy-trinh.mp4',
+        poster: './assets/video-poster.webp'
+      }
     };
 
     let CONFIG = FALLBACK_CONFIG;
