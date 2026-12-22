@@ -22,6 +22,48 @@ async function sendZaloBotMessage(botToken, chatId, text) {
   return { ok: Boolean(res.ok && data.ok !== false), status: res.status, data };
 }
 
+// Persistent order status storage (uses Cloudflare KV `ORDERS_KV` if bound, with in-memory fallback)
+const MEM_ORDERS = new Map();
+let MEM_LATEST_CODE = '';
+
+async function setOrderStatus(env, code, status) {
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) return;
+  const record = JSON.stringify({ status, updatedAt: Date.now() });
+  MEM_ORDERS.set(cleanCode, status);
+  if (status === 'pending') MEM_LATEST_CODE = cleanCode;
+  if (env.ORDERS_KV) {
+    await env.ORDERS_KV.put(`order:${cleanCode}`, record, { expirationTtl: 86400 });
+    if (status === 'pending') {
+      await env.ORDERS_KV.put('latest_pending_order', cleanCode, { expirationTtl: 86400 });
+    }
+  }
+}
+
+async function getOrderStatus(env, code) {
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) return null;
+  if (env.ORDERS_KV) {
+    const raw = await env.ORDERS_KV.get(`order:${cleanCode}`);
+    if (raw) {
+      try {
+        return JSON.parse(raw).status || null;
+      } catch {
+        return raw;
+      }
+    }
+  }
+  return MEM_ORDERS.get(cleanCode) || null;
+}
+
+async function getLatestPendingCode(env) {
+  if (env.ORDERS_KV) {
+    const c = await env.ORDERS_KV.get('latest_pending_order');
+    if (c) return c;
+  }
+  return MEM_LATEST_CODE || '';
+}
+
 const FALLBACK_MENU = {
   brandName: 'Bánh Nhà Làm',
   phone: '0765361431',
@@ -185,6 +227,8 @@ export default {
       }
 
       const text = typeof body?.message === 'string' ? body.message.trim() : '';
+      const rawCode = typeof body?.orderCode === 'string' ? body.orderCode.trim().toUpperCase() : '';
+      const orderCode = rawCode || 'BNL' + String(Date.now()).slice(-4);
       if (!text || text.length < 10) {
         return new Response(JSON.stringify({ ok: false, error: 'Nội dung đơn hàng trống.' }), {
           status: 400,
@@ -192,11 +236,15 @@ export default {
         });
       }
 
-      const sent = await sendZaloBotMessage(env.ZALO_BOT_TOKEN, env.ZALO_CHAT_ID, text);
+      await setOrderStatus(env, orderCode, 'pending');
+      const fullAdminMsg = `${text}\n━━━━━━━━━━━━━━━\n⏳ TRẠNG THÁI: CHỜ XÁC NHẬN\n✅ Gõ "OK" (hoặc "OK ${orderCode}") để XÁC NHẬN đơn\n❌ Gõ "HUY" (hoặc "HUY ${orderCode}") để HỦY đơn`;
+      const sent = await sendZaloBotMessage(env.ZALO_BOT_TOKEN, env.ZALO_CHAT_ID, fullAdminMsg);
       return new Response(
         JSON.stringify({
           ok: sent.ok,
-          message: sent.ok ? 'Đơn hàng đã được gửi trực tiếp tới Zalo của bếp!' : 'Không thể gửi qua Zalo Bot lúc này.',
+          orderCode,
+          status: 'pending',
+          message: sent.ok ? 'Đơn hàng đã gửi tới bếp và đang chờ xác nhận!' : 'Không thể gửi qua Zalo Bot lúc này.',
           detail: sent.ok ? undefined : sent.data,
         }),
         {
@@ -206,20 +254,84 @@ export default {
       );
     }
 
-    // Zalo Bot Webhook (auto-replies with chat_id so admin can connect effortlessly)
+    // Website Real-Time Order Status Polling (GET /order-status?codes=BNL1234,BNL5678)
+    if (request.method === 'GET' && url.pathname === '/order-status') {
+      const codesParam = url.searchParams.get('codes') || '';
+      const codes = codesParam
+        .split(',')
+        .map((c) => c.trim().toUpperCase())
+        .filter((c) => /^BNL\d{3,6}$/.test(c))
+        .slice(0, 10);
+
+      const statuses = {};
+      for (const c of codes) {
+        const st = await getOrderStatus(env, c);
+        if (st) statuses[c] = st;
+      }
+      return new Response(JSON.stringify({ ok: true, statuses }), {
+        status: 200,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      });
+    }
+
+    // Zalo Bot Webhook (Admin replies "OK" / "OK BNL1234" or "HUY" to update customer website live!)
     if (request.method === 'POST' && url.pathname === '/zalo-webhook') {
       try {
         const payload = await request.json();
         const msg = payload?.message || payload?.result?.message;
-        const chatId = msg?.chat?.id || msg?.from?.id;
+        const chatId = String(msg?.chat?.id || msg?.from?.id || '');
+        const rawText = String(msg?.text || '').trim();
+        const norm = rawText
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+
         if (chatId && env.ZALO_BOT_TOKEN) {
-          ctx.waitUntil(
-            sendZaloBotMessage(
-              env.ZALO_BOT_TOKEN,
-              chatId,
-              `✅ Bot Bánh Giò Nhà Làm đã nhận tin nhắn!\nMã chat_id của bạn là:\n${chatId}\n\n(Hãy copy mã chat_id trên gửi cho trợ lý để bật nhận đơn tự động từ website banhgionhalam.com nhé!)`
-            )
-          );
+          const isAdmin = env.ZALO_CHAT_ID && chatId === String(env.ZALO_CHAT_ID);
+          const codeMatch = rawText.toUpperCase().match(/(?:BNL)?(\d{4})/);
+
+          if (isAdmin && /^(ok|xn|xac nhan|duyet|nhan|dong y)\b/.test(norm)) {
+            const targetCode = codeMatch ? `BNL${codeMatch[1]}` : await getLatestPendingCode(env);
+            if (targetCode) {
+              await setOrderStatus(env, targetCode, 'confirmed');
+              ctx.waitUntil(
+                sendZaloBotMessage(
+                  env.ZALO_BOT_TOKEN,
+                  chatId,
+                  `✅ Đã XÁC NHẬN đơn #${targetCode}!\nWebsite bên khách sẽ tự động chuyển sang xanh lá: "Bếp đã xác nhận — Đang giao nóng"!`
+                )
+              );
+            } else {
+              ctx.waitUntil(
+                sendZaloBotMessage(env.ZALO_BOT_TOKEN, chatId, '⚠️ Không tìm thấy đơn đang chờ nào để xác nhận. Bạn thử gõ: OK BNLxxxx nhé!')
+              );
+            }
+          } else if (isAdmin && /^(huy|het|tu choi|cancel)\b/.test(norm)) {
+            const targetCode = codeMatch ? `BNL${codeMatch[1]}` : await getLatestPendingCode(env);
+            if (targetCode) {
+              await setOrderStatus(env, targetCode, 'cancelled');
+              ctx.waitUntil(
+                sendZaloBotMessage(
+                  env.ZALO_BOT_TOKEN,
+                  chatId,
+                  `❌ Đã HỦY đơn #${targetCode}!\nWebsite bên khách đã cập nhật thông báo hủy đơn.`
+                )
+              );
+            } else {
+              ctx.waitUntil(
+                sendZaloBotMessage(env.ZALO_BOT_TOKEN, chatId, '⚠️ Không tìm thấy mã đơn để hủy. Bạn thử gõ: HUY BNLxxxx nhé!')
+              );
+            }
+          } else {
+            ctx.waitUntil(
+              sendZaloBotMessage(
+                env.ZALO_BOT_TOKEN,
+                chatId,
+                `🥟 Bot Bánh Giò Nhà Làm đang trực 24/7!\n• Mã chat_id: ${chatId}\n• Gõ "OK" để xác nhận đơn mới nhất (hoặc "OK BNLxxxx")\n• Gõ "HUY" để hủy đơn mới nhất (hoặc "HUY BNLxxxx")`
+              )
+            );
+          }
         }
       } catch {}
       return new Response(JSON.stringify({ ok: true }), {
