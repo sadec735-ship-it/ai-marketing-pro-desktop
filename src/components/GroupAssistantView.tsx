@@ -161,10 +161,6 @@ export function GroupAssistantView({ onNotify }: GroupAssistantViewProps) {
 
   const handleOpenAndCopy = async (group: TargetGroup) => {
     const content = drafts[group.id]?.trim() || '';
-    if (!content) {
-      onNotify('Hãy bấm "AI viết bài riêng" cho nhóm này trước rồi bấm Copy & Mở nhóm nhé!');
-      return;
-    }
     const api = getDesktopApi();
     const res = await api.groups.openAndCopy(group.id, content);
     await loadGroups();
@@ -331,7 +327,14 @@ export function GroupAssistantView({ onNotify }: GroupAssistantViewProps) {
                         <span>• Đã đăng: <strong className="text-zinc-200">{g.postCount}</strong> lần</span>
                         {g.lastPostedAt && <span>• Lần cuối: {formatRelativeTime(g.lastPostedAt)}</span>}
                       </div>
-                      <div className="text-[11px] text-zinc-500 truncate mt-0.5">{g.url}</div>
+                      <button
+                        type="button"
+                        onClick={() => void handleOpenAndCopy(g)}
+                        className="text-[11px] text-sky-400/80 hover:text-sky-300 hover:underline truncate mt-0.5 text-left block max-w-full"
+                        title="Bấm để mở thẳng nhóm Facebook này"
+                      >
+                        {g.url}
+                      </button>
                     </div>
                     <button
                       type="button"
@@ -404,12 +407,11 @@ export function GroupAssistantView({ onNotify }: GroupAssistantViewProps) {
 
                     <button
                       type="button"
-                      disabled={!draft.trim()}
                       onClick={() => void handleOpenAndCopy(g)}
-                      className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 transition-colors"
+                      className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Copy className="w-3.5 h-3.5" />
-                      Copy bài &amp; Mở nhóm
+                      {draft.trim() ? 'Copy bài & Mở nhóm' : 'Mở nhóm Facebook'}
                       <ExternalLink className="w-3 h-3" />
                     </button>
                   </div>
