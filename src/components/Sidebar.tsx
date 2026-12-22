@@ -10,7 +10,6 @@ import {
   Facebook,
   FileClock,
   FolderKanban,
-  Globe,
   Home,
   Instagram,
   Megaphone,
@@ -30,7 +29,6 @@ export type NavTabId =
   | 'library'
   | 'schedule'
   | 'groups'
-  | 'website'
   | 'ads'
   | 'channel-facebook'
   | 'channel-tiktok'
@@ -88,7 +86,6 @@ export function Sidebar({
         { id: 'library', label: 'Kho nội dung', icon: FolderKanban, badge: pendingCount > 0 ? pendingCount : undefined },
         { id: 'schedule', label: 'Lịch đăng bài', icon: CalendarDays },
         { id: 'groups', label: 'Đăng nhóm 1-Click', icon: Users },
-        { id: 'website', label: 'Website & Menu', icon: Globe },
         { id: 'ads', label: 'Chạy Ads', icon: Megaphone },
       ],
     },
