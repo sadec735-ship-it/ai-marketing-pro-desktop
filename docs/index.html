@@ -141,7 +141,7 @@
       --border: #e5e7eb;
       --radius: 14px;
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.09);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -156,60 +156,105 @@
     }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
+    .hidden { display: none !important; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 14px; }
 
-    .container { max-width: 980px; margin: 0 auto; padding: 0 14px; }
-
-    /* Top App Header */
+    /* Clean Sticky Top Header with 5-Item Navigation */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 45;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
     }
-    .topbar-inner {
-      height: 52px;
+    .topbar-row {
+      height: 56px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--border);
+      gap: 9px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
       flex-shrink: 0;
     }
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    /* Desktop 5-Item Nav */
+    .nav-desktop {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--text);
-      line-height: 1.15;
+      padding: 16px 2px;
+      cursor: pointer;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      transition: color 0.15s, border-color 0.15s;
     }
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .nav-btn:hover { color: var(--brand); }
+    .nav-btn.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
     }
+
+    /* Mobile 5-Item Horizontal Nav */
+    .nav-mobile {
+      display: none;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-top: 1px solid #f1f5f9;
+      padding: 0 2px;
+    }
+    .nav-mobile::-webkit-scrollbar { display: none; }
+    .nav-mobile .nav-btn {
+      font-size: 13px;
+      padding: 9px 2px;
+    }
+
     .top-actions {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
     }
+    .cart-pill {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -218,8 +263,8 @@
       font-family: inherit;
       font-weight: 700;
       font-size: 13.5px;
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 8px 13px;
+      border-radius: 9px;
       border: none;
       cursor: pointer;
       transition: background 0.15s ease, transform 0.12s ease;
@@ -229,8 +274,6 @@
     .btn-brand:hover { background: var(--brand-hover); }
     .btn-zalo { background: var(--zalo); color: #fff; }
     .btn-zalo:hover { background: var(--zalo-hover); }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-green:hover { background: #009944; }
     .btn-light {
       background: #f3f4f6;
       color: var(--text);
@@ -238,38 +281,41 @@
     }
     .btn-light:hover { background: #e5e7eb; }
 
-    /* Compact Store Info Strip (Menu appears immediately above the fold!) */
+    /* Main Content */
+    main { padding-top: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Compact Store Info Strip (Menu immediately visible above the fold!) */
     .store-strip {
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-    }
-    .store-strip-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px 14px;
     }
-    .store-strip h1 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.25;
+    .strip-left {
       display: flex;
-      align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
     }
+    .strip-left strong { color: var(--text); font-weight: 600; }
     .badge-open {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       background: var(--green-soft);
       color: var(--green);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid #bbf7d0;
     }
@@ -280,124 +326,62 @@
       border-radius: 50%;
       background: var(--green);
     }
-    .store-quick-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px 12px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .store-quick-meta strong { color: var(--text); font-weight: 600; }
     .voucher-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
       background: var(--brand-soft);
       color: #b91c1c;
       border: 1px dashed #fca5a5;
-      border-radius: 6px;
-      padding: 2px 8px;
+      border-radius: 7px;
+      padding: 3px 9px;
       font-size: 11.5px;
       font-weight: 700;
     }
 
-    /* Compact Sticky Tabs */
-    .cat-tabs {
-      position: sticky;
-      top: 52px;
-      z-index: 40;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-    .cat-tabs-inner {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 0 14px;
-      max-width: 980px;
-      margin: 0 auto;
-    }
-    .cat-tabs-inner::-webkit-scrollbar { display: none; }
-    .cat-tab {
-      white-space: nowrap;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      border-bottom: 2.5px solid transparent;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .cat-tab:hover, .cat-tab.active {
-      color: var(--brand);
-      border-bottom-color: var(--brand);
-    }
-
-    /* Sections */
-    .section {
-      margin-top: 10px;
-      scroll-margin-top: 96px;
-    }
+    /* Section Cards */
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 13px;
+      padding: 15px;
       box-shadow: var(--shadow-sm);
     }
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 2px;
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .section-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
+    .section-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .section-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-    /* GrabFood / ShopeeFood Horizontal Menu Grid */
+    /* Menu Grid (ShopeeFood / GrabFood Horizontal Cards) */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 11px;
     }
     .dish-card {
       display: flex;
-      gap: 12px;
+      gap: 11px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px;
+      padding: 10px;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .dish-card:hover {
-      border-color: #d1d5db;
-      box-shadow: var(--shadow-sm);
-    }
-    .dish-card.in-cart {
-      border-color: var(--brand);
-      background: #fffcfb;
-    }
+    .dish-card:hover { border-color: #d1d5db; box-shadow: var(--shadow-sm); }
+    .dish-card.in-cart { border-color: var(--brand); background: #fffcfb; }
     .dish-thumb {
       position: relative;
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       border-radius: 10px;
       overflow: hidden;
       flex-shrink: 0;
       background: #f3f4f6;
     }
-    .dish-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .dish-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .dish-badge {
       position: absolute;
       top: 5px;
@@ -408,7 +392,6 @@
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
-      line-height: 1.3;
     }
     .dish-info {
       flex: 1;
@@ -416,14 +399,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
     }
-    .dish-name {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.3;
-    }
+    .dish-name { font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.3; }
     .dish-desc {
       font-size: 12px;
       color: var(--muted);
@@ -440,18 +418,9 @@
       gap: 8px;
       margin-top: 2px;
     }
-    .dish-price {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--brand);
-    }
+    .dish-price { font-size: 15px; font-weight: 800; color: var(--brand); }
 
-    /* Stepper Button (Clean Food App Style) */
-    .stepper {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .stepper { display: inline-flex; align-items: center; gap: 7px; }
     .step-btn {
       width: 28px;
       height: 28px;
@@ -467,28 +436,35 @@
       align-items: center;
       justify-content: center;
     }
-    .step-btn.plus {
+    .step-btn.plus { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .step-btn.plus:hover { background: var(--brand-hover); }
+    .step-btn.minus { border-color: var(--brand); color: var(--brand); }
+    .step-val { min-width: 18px; text-align: center; font-size: 14px; font-weight: 700; }
+
+    /* Shop Filter Chips */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-chip.active {
       background: var(--brand);
       border-color: var(--brand);
       color: #fff;
     }
-    .step-btn.plus:hover { background: var(--brand-hover); }
-    .step-btn.minus {
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-    .step-val {
-      min-width: 18px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 700;
-    }
 
-    /* Checkout / Order Layout */
+    /* Checkout Box */
     .checkout-grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
-      gap: 18px;
+      gap: 16px;
       align-items: start;
     }
     .cart-box {
@@ -497,12 +473,7 @@
       border-radius: 12px;
       padding: 14px;
     }
-    .cart-box h3 {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
+    .cart-box h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
     .cart-row {
       display: flex;
       align-items: center;
@@ -513,7 +484,7 @@
       font-size: 13.5px;
     }
     .cart-row:last-child { border-bottom: none; }
-    .cart-row-name { font-weight: 600; color: var(--text); }
+    .cart-row-name { font-weight: 600; }
     .cart-row-sub { font-size: 12px; color: var(--muted); }
     .cart-total-row {
       display: flex;
@@ -537,13 +508,7 @@
     }
 
     .field { margin-bottom: 10px; }
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
     .field input, .field textarea {
       width: 100%;
       font-family: inherit;
@@ -554,11 +519,8 @@
       border-radius: 9px;
       padding: 9px 11px;
       outline: none;
-      transition: border-color 0.15s;
     }
-    .field input:focus, .field textarea:focus {
-      border-color: var(--brand);
-    }
+    .field input:focus, .field textarea:focus { border-color: var(--brand); }
     .paste-tip {
       font-size: 12px;
       color: #7c2d12;
@@ -569,12 +531,50 @@
       margin-bottom: 12px;
       line-height: 1.45;
     }
-    .order-btns {
+    .order-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .order-btns .btn { padding: 11px 12px; }
+
+    /* About & Blog Cards */
+    .feature-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
     }
-    .order-btns .btn { padding: 11px 12px; font-size: 13.5px; }
+    .feature-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .feature-box h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+    .feature-box p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .blog-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+    }
+    .blog-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .blog-card h3 { font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+    .blog-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
 
     /* Location Grid */
     .location-grid {
@@ -583,12 +583,7 @@
       gap: 16px;
       align-items: center;
     }
-    .loc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 13.5px;
-    }
+    .loc-list { display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
     .loc-item strong { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
     .loc-item span { font-weight: 600; color: var(--text); }
     .map-wrap {
@@ -610,24 +605,15 @@
       border-radius: 10px;
       overflow: hidden;
     }
-    .gallery-card img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-    }
-    .gallery-caption {
-      padding: 8px 10px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
+    .gallery-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .gallery-caption { padding: 8px 10px; font-size: 12px; color: var(--muted); line-height: 1.35; }
 
     /* Footer */
     footer {
-      margin-top: 24px;
+      margin-top: 22px;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 20px 0;
+      padding: 18px 0;
       font-size: 13px;
       color: var(--muted);
     }
@@ -638,16 +624,10 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 600; color: var(--text); }
     .footer-links a:hover { color: var(--brand); }
 
-    /* Sticky Bottom Checkout Bar (GrabFood / ShopeeFood Style) */
+    /* Sticky Bottom Cart Bar */
     .floating-bar {
       position: fixed;
       left: 50%;
@@ -665,7 +645,6 @@
       box-shadow: 0 10px 28px rgba(0, 177, 79, 0.32);
       z-index: 50;
     }
-    .floating-bar.hidden { display: none; }
     .floating-bar-cta {
       background: #fff;
       color: var(--green);
@@ -673,6 +652,9 @@
       font-size: 13.5px;
       padding: 8px 14px;
       border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
       white-space: nowrap;
     }
 
@@ -687,7 +669,6 @@
       padding: 10px 14px;
       border-radius: 10px;
       font-size: 13px;
-      font-weight: 500;
       box-shadow: var(--shadow-md);
       display: none;
     }
@@ -737,13 +718,9 @@
       color: var(--text);
       resize: none;
     }
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Compact Floating Chatbot (Matches Clean White Food App) */
+    /* Compact Floating Chatbot */
     .chat-fab {
       position: fixed;
       right: 14px;
@@ -764,7 +741,6 @@
       transition: transform 0.16s ease, bottom 0.2s ease;
     }
     .chat-fab:hover { transform: scale(1.06); }
-    .chat-fab:active { transform: scale(0.95); }
     .chat-fab .chat-dot {
       position: absolute;
       top: 1px;
@@ -805,13 +781,7 @@
       gap: 8px;
     }
     .chat-head-left { display: flex; align-items: center; gap: 8px; }
-    .chat-head-left img {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid #fff;
-    }
+    .chat-head-left img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid #fff; }
     .chat-head-title { font-size: 13px; font-weight: 700; line-height: 1.2; }
     .chat-head-sub { font-size: 10.5px; opacity: 0.92; }
     .chat-close {
@@ -823,9 +793,6 @@
       border-radius: 50%;
       cursor: pointer;
       font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .chat-body {
       padding: 10px;
@@ -877,7 +844,6 @@
       cursor: pointer;
       font-family: inherit;
     }
-    .chat-chip:hover { background: #fee2e2; }
     .chat-form {
       display: flex;
       gap: 6px;
@@ -910,79 +876,86 @@
       font-family: inherit;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 820px) {
+      .nav-desktop { display: none; }
+      .nav-mobile { display: flex; }
       .menu-grid { grid-template-columns: 1fr; gap: 9px; }
       .dish-card { padding: 9px; gap: 10px; }
       .dish-thumb { width: 84px; height: 84px; }
-      .checkout-grid { grid-template-columns: 1fr; }
-      .location-grid { grid-template-columns: 1fr; }
+      .checkout-grid, .location-grid, .feature-grid, .blog-grid { grid-template-columns: 1fr; }
       .gallery-grid { grid-template-columns: repeat(2, 1fr); }
       .order-btns { grid-template-columns: 1fr; }
-      .hide-mobile { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- Sticky App Topbar -->
+  <!-- Sticky Top Navigation Bar (Trang chủ | Về chúng tôi | Cửa hàng | Blog | Liên hệ với chúng tôi) -->
   <header class="topbar">
-    <div class="container topbar-inner">
-      <a href="#" class="brand">
-        <img src="./assets/logo.webp" alt="Logo Bánh Nhà Làm" width="38" height="38" decoding="async" />
-        <div>
-          <div class="brand-title" id="brandName">Bánh Nhà Làm</div>
-          <div class="brand-sub">Bánh Giò Nóng Sa Đéc · 2 Trứng Cút</div>
+    <div class="container">
+      <div class="topbar-row">
+        <button type="button" class="brand" onclick="switchTab('home')">
+          <img src="./assets/logo.webp" alt="Logo Bánh Nhà Làm" width="36" height="36" decoding="async" />
+          <div>
+            <div class="brand-title" id="brandName">Bánh Nhà Làm</div>
+            <div class="brand-sub">Sa Đéc · 2 Trứng Cút</div>
+          </div>
+        </button>
+
+        <nav class="nav-desktop" aria-label="Điều hướng chính">
+          <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">Trang chủ</button>
+          <button type="button" class="nav-btn" data-tab="about" onclick="switchTab('about')">Về chúng tôi</button>
+          <button type="button" class="nav-btn" data-tab="shop" onclick="switchTab('shop')">Cửa hàng</button>
+          <button type="button" class="nav-btn" data-tab="blog" onclick="switchTab('blog')">Blog</button>
+          <button type="button" class="nav-btn" data-tab="contact" onclick="switchTab('contact')">Liên hệ với chúng tôi</button>
+        </nav>
+
+        <div class="top-actions">
+          <button type="button" class="cart-pill" onclick="goToCheckout()">Giỏ: <span id="topCartCount">0</span></button>
+          <a href="tel:0765361431" id="callBtn" class="btn btn-brand">0765361431</a>
         </div>
-      </a>
-      <div class="top-actions">
-        <a href="https://zalo.me/0765361431" target="_blank" rel="noopener" id="zaloHeroBtn" class="btn btn-light hide-mobile">Nhắn Zalo</a>
-        <a href="tel:0765361431" id="callBtn" class="btn btn-brand">Gọi 0765361431</a>
       </div>
+
+      <nav class="nav-mobile" aria-label="Điều hướng di động">
+        <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">Trang chủ</button>
+        <button type="button" class="nav-btn" data-tab="about" onclick="switchTab('about')">Về chúng tôi</button>
+        <button type="button" class="nav-btn" data-tab="shop" onclick="switchTab('shop')">Cửa hàng</button>
+        <button type="button" class="nav-btn" data-tab="blog" onclick="switchTab('blog')">Blog</button>
+        <button type="button" class="nav-btn" data-tab="contact" onclick="switchTab('contact')">Liên hệ với chúng tôi</button>
+      </nav>
     </div>
   </header>
 
-  <!-- Compact Store Info Strip (Zero scroll needed to see Menu!) -->
-  <div class="store-strip">
-    <div class="container">
-      <div class="store-strip-row">
-        <h1>
-          Bánh Giò Nóng Sa Đéc
+  <main class="container">
+    <!-- TAB 1: TRANG CHỦ (Instant 0-scroll Menu + Quick Order) -->
+    <div id="tab-home" class="tab-view stack">
+      <div class="store-strip">
+        <div class="strip-left">
           <span class="badge-open" id="openHours">14:00 – 18:30 (trừ CN)</span>
-        </h1>
+          <span>📍 <strong>Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc)</strong></span>
+        </div>
         <span class="voucher-pill" id="promoBar">FREESHIP nội ô Sa Đéc từ 5 bánh</span>
       </div>
-      <div class="store-quick-meta">
-        <span>📍 <strong>Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc)</strong></span>
-        <span>⏱ Giao nóng <strong>15–25 phút</strong></span>
-        <span>🌿 Gói lá chuối tươi · Không hàn the</span>
-      </div>
-    </div>
-  </div>
 
-  <!-- Sticky Category Tabs -->
-  <nav class="cat-tabs" aria-label="Danh mục cửa hàng">
-    <div class="cat-tabs-inner">
-      <a href="#menu" class="cat-tab active">Thực đơn</a>
-      <a href="#order" class="cat-tab">Giỏ hàng &amp; Đặt ngay</a>
-      <a href="#location" class="cat-tab">Địa chỉ &amp; Bản đồ</a>
-      <a href="#gallery" class="cat-tab">Ảnh thật tại bếp</a>
-    </div>
-  </nav>
+      <!-- Instant Menu -->
+      <section class="section-card" id="menu">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Thực Đơn Bánh Giò Nóng Hôm Nay</h1>
+            <p class="section-sub" id="shipNote">Giao nóng 15–25 phút · Freeship nội ô Sa Đéc cho đơn từ 5 bánh</p>
+          </div>
+          <button type="button" onclick="switchTab('shop')" class="btn btn-light" style="font-size:12.5px;padding:6px 11px;">Xem Cửa hàng →</button>
+        </div>
+        <div class="menu-grid" id="homeMenuGrid"></div>
+      </section>
 
-  <main class="container">
-    <!-- Menu Section -->
-    <section id="menu" class="section">
-      <div class="section-card">
-        <h2 class="section-title">Thực Đơn Hôm Nay</h2>
-        <p class="section-sub" id="shipNote">Giao nóng 15–25 phút · Freeship nội ô Sa Đéc cho đơn từ 5 bánh</p>
-        <div class="menu-grid" id="menuGrid"></div>
-      </div>
-    </section>
-
-    <!-- Checkout / Order Section -->
-    <section id="order" class="section">
-      <div class="section-card">
-        <h2 class="section-title">Giỏ Hàng &amp; Đặt Giao Nóng</h2>
-        <p class="section-sub">Chọn số lượng ở thực đơn phía trên, điền thông tin rồi bấm gửi đơn thẳng qua Zalo hoặc Messenger.</p>
+      <!-- Quick Checkout Box -->
+      <section class="section-card" id="order">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Giỏ Hàng &amp; Đặt Giao Nóng</h2>
+            <p class="section-sub">Chọn số lượng bánh ở trên, điền thông tin rồi bấm gửi đơn thẳng qua Zalo hoặc Messenger.</p>
+          </div>
+        </div>
 
         <div class="checkout-grid">
           <div class="cart-box">
@@ -1027,28 +1000,134 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Process Video Section (shown when enabled in Desktop App) -->
-    <section id="videoSection" class="section" style="display:none;">
-      <div class="section-card">
-        <h2 class="section-title" id="videoTitle">Quy Trình Gói &amp; Hấp Bánh Giò Nóng Tại Bếp</h2>
-        <p class="section-sub" id="videoSubtitle">Gói tay lá chuối tươi, nhân thịt băm nấm mèo xào nóng hổi, hấp mới mỗi ngày.</p>
+      <!-- Process Video (auto-shown when enabled in Desktop App) -->
+      <section id="videoSection" class="section-card" style="display:none;">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="videoTitle">Quy Trình Gói &amp; Hấp Bánh Giò Nóng Tại Bếp</h2>
+            <p class="section-sub" id="videoSubtitle">Gói tay lá chuối tươi, nhân thịt băm nấm mèo xào nóng hổi, hấp mới mỗi ngày.</p>
+          </div>
+        </div>
         <div id="videoContainer" style="max-width:740px; margin:0 auto; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:#000;"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Location & Google Maps -->
-    <section id="location" class="section">
-      <div class="section-card">
-        <h2 class="section-title">Địa Chỉ Mua Trực Tiếp &amp; Chỉ Đường</h2>
-        <p class="section-sub">Ghé mua bánh nóng tại quầy hoặc đặt giao tận nơi quanh TP. Sa Đéc</p>
+      <!-- Real Kitchen Photo Gallery -->
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Hình Ảnh Bánh Thật Tại Bếp</h2>
+            <p class="section-sub">Ảnh chụp thật 100% — gói tay lá chuối tươi và hấp nóng hổi trước khi giao</p>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: VỀ CHÚNG TÔI -->
+    <div id="tab-about" class="tab-view stack hidden">
+      <section class="section-card">
+        <span style="font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:0.03em;">Câu chuyện bếp Bánh Nhà Làm</span>
+        <h2 class="section-title" style="font-size:21px;margin-top:4px;">Bánh Giò Nóng Thủ Công — Gói Tay Lá Chuối Tươi Tại Sa Đéc</h2>
+        <p style="font-size:14px;color:var(--muted);margin-top:10px;line-height:1.65;">
+          Mỗi chiều từ 14h00 tại khu vực Chợ Sa Đéc (đối diện bánh mì Hồng Ngọc), bếp Bánh Nhà Làm lại đỏ lửa hấp những mẻ bánh giò nóng hổi nghi ngút khói. Vỏ bánh làm từ bột gạo xay mịn mềm tan, không hàn the, bọc lấy phần nhân thịt heo bằm xào mộc nhĩ đậm đà cùng nguyên 2 quả trứng cút béo bùi — ngoài ra bếp luôn có sẵn Bánh Giò Chay thanh đạm từ nấm mèo và củ sắn xào thơm.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-box">
+            <h3>🌿 100% Lá chuối tươi</h3>
+            <p>Lá chuối tươi rửa sạch, luộc mềm và gói tay thủ công mỗi ngày, giữ trọn hương thơm truyền thống.</p>
+          </div>
+          <div class="feature-box">
+            <h3>🥚 Nhân đầy 2 trứng cút</h3>
+            <p>Thịt bằm tươi, mộc nhĩ giòn sần sật kèm nguyên 2 quả trứng cút — ăn 1 cái no ấm cả buổi chiều.</p>
+          </div>
+          <div class="feature-box">
+            <h3>🚚 Giao nóng 15–25 phút</h3>
+            <p>Bánh hấp mới ra lò là giao ngay tận tay khách nội ô TP. Sa Đéc, Freeship cho đơn từ 5 bánh.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-brand" onclick="switchTab('shop')">Xem Thực Đơn Đặt Bánh</button>
+          <button type="button" class="btn btn-light" onclick="switchTab('contact')">Xem Địa Chỉ Chợ Sa Đéc</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: CỬA HÀNG (Filterable Menu + Live Cart) -->
+    <div id="tab-shop" class="tab-view stack hidden">
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Cửa Hàng Bánh Nhà Làm</h2>
+            <p class="section-sub">Lọc nhanh theo loại bánh và bấm dấu + để thêm vào giỏ hàng</p>
+          </div>
+          <div class="filter-row">
+            <button type="button" class="filter-chip active" data-cat="all" onclick="filterShop('all')">Tất cả</button>
+            <button type="button" class="filter-chip" data-cat="single" onclick="filterShop('single')">Bánh lẻ</button>
+            <button type="button" class="filter-chip" data-cat="combo" onclick="filterShop('combo')">Combo Freeship</button>
+            <button type="button" class="filter-chip" data-cat="chay" onclick="filterShop('chay')">Bánh chay</button>
+          </div>
+        </div>
+        <div class="menu-grid" id="shopMenuGrid"></div>
+      </section>
+
+      <section class="section-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="font-size:12px;color:var(--muted);">Tổng đơn hàng hiện tại</div>
+          <div style="font-size:20px;font-weight:800;color:var(--brand);" id="shopCartTotal">0đ</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-zalo" onclick="goToCheckout()">Điền địa chỉ &amp; Gửi Zalo →</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 4: BLOG (SEO Articles for Sa Dec) -->
+    <div id="tab-blog" class="tab-view stack hidden">
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Blog Ẩm Thực &amp; Mẹo Ngon Sa Đéc</h2>
+            <p class="section-sub">Chia sẻ cách thưởng thức, bảo quản bánh giò nóng chuẩn vị nhà làm</p>
+          </div>
+        </div>
+        <div class="blog-grid">
+          <article class="blog-card">
+            <span class="blog-tag">Mẹo bảo quản</span>
+            <h3>Cách hấp lại bánh giò nóng mềm mịn như mới ra lò</h3>
+            <p>Vì bánh giò thủ công không dùng hàn the nên ngon nhất khi ăn nóng trong ngày. Nếu bảo quản ngăn mát tủ lạnh (1–2 ngày), bạn chỉ cần để nguyên lá chuối hấp cách thủy 5–7 phút hoặc quay lò vi sóng 90 giây kèm 1 chén nước nhỏ là vỏ bánh mềm mịn, nhân thơm nóng hổi như mới gói.</p>
+          </article>
+          <article class="blog-card">
+            <span class="blog-tag">Ẩm thực Sa Đéc</span>
+            <h3>Bánh Giò 2 Trứng Cút Chợ Sa Đéc có gì đặc biệt?</h3>
+            <p>Bí quyết nằm ở công đoạn khuấy bột gạo lấy trùng vừa độ để vỏ bánh dẻo mềm nhưng không bị nhão. Nhân thịt heo bằm tươi xào cùng nấm mèo, hành tím phi thơm và nguyên 2 quả trứng cút, thêm chút tương ớt nhà làm ăn chiều cực kỳ ấm bụng.</p>
+          </article>
+          <article class="blog-card">
+            <span class="blog-tag">Gợi ý ăn xế</span>
+            <h3>Đặt bữa xế chiều cho văn phòng &amp; gia đình tại TP. Sa Đéc</h3>
+            <p>Khung giờ 14h00 – 18h30 mỗi ngày (trừ Chủ Nhật), bếp luôn có sẵn cả Bánh Giò Mặn 2 Trứng Cút (20k) và Bánh Giò Chay (15k). Đặt nhóm từ 5 bánh hoặc Combo 10 bánh được Freeship tận nơi nội ô Sa Đéc, giao nóng trong 15–25 phút.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 5: LIÊN HỆ VỚI CHÚNG TÔI -->
+    <div id="tab-contact" class="tab-view stack hidden">
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Liên Hệ &amp; Chỉ Đường Tới Quầy Bánh</h2>
+            <p class="section-sub">Ghé mua trực tiếp tại Chợ Sa Đéc hoặc đặt giao nóng tận nơi qua Zalo/Hotline</p>
+          </div>
+        </div>
 
         <div class="location-grid">
           <div class="loc-list">
             <div class="loc-item">
-              <strong>Địa chỉ quán</strong>
+              <strong>Địa chỉ quầy bánh</strong>
               <span>Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc, Phường 2, TP. Sa Đéc, Đồng Tháp)</span>
             </div>
             <div class="loc-item">
@@ -1068,6 +1147,7 @@
               >
                 Mở Chỉ Đường Google Maps
               </a>
+              <a href="https://zalo.me/0765361431" target="_blank" rel="noopener" id="zaloContactBtn" class="btn btn-zalo">Nhắn Zalo Ngay</a>
               <a href="tel:0765361431" class="btn btn-light">Gọi 0765361431</a>
             </div>
           </div>
@@ -1077,24 +1157,15 @@
               title="Bản đồ Bánh Nhà Làm - Đối diện bánh mì Hồng Ngọc Chợ Sa Đéc"
               src="https://maps.google.com/maps?q=B%C3%A1nh+M%C3%AC+H%E1%BB%93ng+Ng%E1%BB%8Dc+Ch%E1%BB%A3+Sa+%C4%90%C3%A9c+%C4%90%E1%BB%93ng+Th%C3%A1p&t=&z=17&ie=UTF8&iwloc=&output=embed"
               width="100%"
-              height="260"
+              height="270"
               style="border:0; display:block;"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
             ></iframe>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Real Kitchen Photo Gallery -->
-    <section id="gallery" class="section">
-      <div class="section-card">
-        <h2 class="section-title">Hình Ảnh Bánh Thật Tại Bếp</h2>
-        <p class="section-sub">Ảnh chụp thật 100% — gói tay lá chuối tươi và hấp nóng hổi trước khi giao</p>
-        <div class="gallery-grid" id="galleryGrid"></div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer>
@@ -1111,13 +1182,13 @@
     </div>
   </footer>
 
-  <!-- Sticky Bottom Cart Bar (GrabFood / ShopeeFood Style) -->
+  <!-- Sticky Bottom Cart Bar -->
   <div class="floating-bar hidden" id="floatingBar">
     <div>
       <div style="font-size: 12px; opacity: 0.92;" id="floatCount">0 món đã chọn</div>
       <div style="font-size: 16.5px; font-weight: 800;" id="floatTotal">0đ</div>
     </div>
-    <a href="#order" class="floating-bar-cta">Xem giỏ &amp; Đặt →</a>
+    <button type="button" class="floating-bar-cta" onclick="goToCheckout()">Xem giỏ &amp; Đặt →</button>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1129,12 +1200,7 @@
         <div class="modal-title" id="modalTitle">Đã sao chép sẵn đơn hàng!</div>
         <button type="button" onclick="closeOrderModal()" style="border:1px solid var(--border);background:#f3f4f6;color:var(--text);width:28px;height:28px;border-radius:8px;cursor:pointer;font-weight:700;">✕</button>
       </div>
-      <div class="modal-hint" id="modalHint">
-        <div style="font-weight:700; margin-bottom:5px;">3 bước gửi đơn cực nhanh (đã tự copy sẵn):</div>
-        <div>1. Bấm nút <strong>"Mở Zalo &amp; Dán Gửi"</strong> bên dưới.</div>
-        <div>2. Chạm ô <strong>Tin nhắn</strong> → bấm thanh <span style="display:inline-block;background:#374151;color:#fff;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;">📋 ĐƠN ĐẶT BÁNH...</span> trên bàn phím <em>(hoặc chạm giữ → chọn <strong>Dán</strong>)</em>.</div>
-        <div>3. Bấm <strong>Gửi (➤)</strong> để bếp giao bánh nóng ngay!</div>
-      </div>
+      <div class="modal-hint" id="modalHint"></div>
       <textarea id="orderPreviewText" class="modal-preview" rows="9" readonly></textarea>
       <div class="modal-actions">
         <button type="button" class="btn btn-light" onclick="copyOrderTextAgain()">Copy lại đơn</button>
@@ -1193,9 +1259,9 @@
       facebookUrl: 'https://www.facebook.com/1879155952414011',
       messengerUrl: 'https://m.me/1879155952414011',
       area: 'Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc, Đồng Tháp)',
-      openHours: '14:00 – 18:30 mỗi ngày (trừ Chủ Nhật)',
+      openHours: '14:00 – 18:30 (trừ CN)',
       shippingNote: 'Giao nóng 15–25 phút · Freeship nội ô Sa Đéc cho đơn từ 5 bánh',
-      promoBanner: 'Bếp đang hấp mẻ mới nóng hổi — Đặt từ 5 bánh hoặc Combo Freeship nội ô Sa Đéc!',
+      promoBanner: 'FREESHIP nội ô Sa Đéc từ 5 bánh',
       items: [
         {
           id: 'banh-gio-truyen-thong',
@@ -1243,6 +1309,7 @@
 
     let CONFIG = FALLBACK_CONFIG;
     const cart = {};
+    let shopFilter = 'all';
 
     function formatVnd(n) {
       return Number(n || 0).toLocaleString('vi-VN') + 'đ';
@@ -1256,6 +1323,39 @@
       window.__t = setTimeout(() => { el.style.display = 'none'; }, 3200);
     }
 
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToCheckout() {
+      switchTab('home');
+      setTimeout(() => {
+        const orderEl = document.getElementById('order');
+        if (orderEl) orderEl.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
+    function classifyItem(item) {
+      const name = (item.name || '').toLowerCase();
+      if (name.includes('combo')) return 'combo';
+      if (name.includes('chay')) return 'chay';
+      return 'single';
+    }
+
+    function filterShop(cat) {
+      shopFilter = cat;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderMenu();
+    }
+
     function changeQty(id, delta) {
       cart[id] = Math.max(0, (cart[id] || 0) + delta);
       if (cart[id] === 0) delete cart[id];
@@ -1263,37 +1363,52 @@
       renderCart();
     }
 
+    function renderDishCard(item) {
+      const qty = cart[item.id] || 0;
+      const cleanDesc = (item.description || '').trim();
+      return `
+        <article class="dish-card ${qty > 0 ? 'in-cart' : ''}">
+          <div class="dish-thumb">
+            <img src="${item.image}" alt="${item.name}" loading="lazy" decoding="async" />
+            ${item.badge ? `<span class="dish-badge">${item.badge}</span>` : ''}
+          </div>
+          <div class="dish-info">
+            <div>
+              <h3 class="dish-name">${item.name}</h3>
+              <p class="dish-desc">${cleanDesc}</p>
+            </div>
+            <div class="dish-bottom">
+              <div class="dish-price">${formatVnd(item.price)}</div>
+              <div class="stepper">
+                ${qty > 0 ? `<button type="button" class="step-btn minus" onclick="changeQty('${item.id}', -1)" aria-label="Giảm">−</button><span class="step-val">${qty}</span>` : ''}
+                <button type="button" class="step-btn plus" onclick="changeQty('${item.id}', 1)" aria-label="Thêm">+</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
     function renderMenu() {
-      const grid = document.getElementById('menuGrid');
-      grid.innerHTML = CONFIG.items.map(item => {
-        const qty = cart[item.id] || 0;
-        const cleanDesc = (item.description || '').trim();
-        return `
-          <article class="dish-card ${qty > 0 ? 'in-cart' : ''}">
-            <div class="dish-thumb">
-              <img src="${item.image}" alt="${item.name}" loading="lazy" decoding="async" />
-              ${item.badge ? `<span class="dish-badge">${item.badge}</span>` : ''}
-            </div>
-            <div class="dish-info">
-              <div>
-                <h3 class="dish-name">${item.name}</h3>
-                <p class="dish-desc">${cleanDesc}</p>
-              </div>
-              <div class="dish-bottom">
-                <div class="dish-price">${formatVnd(item.price)}</div>
-                <div class="stepper">
-                  ${qty > 0 ? `<button type="button" class="step-btn minus" onclick="changeQty('${item.id}', -1)" aria-label="Giảm">−</button><span class="step-val">${qty}</span>` : ''}
-                  <button type="button" class="step-btn plus" onclick="changeQty('${item.id}', 1)" aria-label="Thêm">+</button>
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
+      const homeGrid = document.getElementById('homeMenuGrid');
+      const shopGrid = document.getElementById('shopMenuGrid');
+      const allHtml = CONFIG.items.map(renderDishCard).join('');
+      if (homeGrid) homeGrid.innerHTML = allHtml;
+      if (shopGrid) {
+        const filtered = shopFilter === 'all'
+          ? CONFIG.items
+          : CONFIG.items.filter(item => {
+              const cat = classifyItem(item);
+              if (shopFilter === 'single') return cat === 'single' || cat === 'chay';
+              return cat === shopFilter;
+            });
+        shopGrid.innerHTML = filtered.map(renderDishCard).join('');
+      }
     }
 
     function renderGallery() {
       const grid = document.getElementById('galleryGrid');
+      if (!grid) return;
       const list = Array.isArray(CONFIG.gallery) && CONFIG.gallery.length > 0
         ? CONFIG.gallery
         : FALLBACK_CONFIG.gallery;
@@ -1309,6 +1424,8 @@
       const entries = Object.entries(cart).filter(([, q]) => q > 0);
       const cartEl = document.getElementById('cartItems');
       const totalEl = document.getElementById('cartTotal');
+      const shopTotalEl = document.getElementById('shopCartTotal');
+      const topCountEl = document.getElementById('topCartCount');
       const floatBar = document.getElementById('floatingBar');
       const floatCount = document.getElementById('floatCount');
       const floatTotal = document.getElementById('floatTotal');
@@ -1316,6 +1433,8 @@
       if (entries.length === 0) {
         cartEl.innerHTML = '<p style="font-size: 13px; color: var(--muted);">Chưa chọn món nào. Bấm dấu <strong>+</strong> ở thực đơn phía trên để thêm bánh nhé.</p>';
         totalEl.textContent = '0đ';
+        if (shopTotalEl) shopTotalEl.textContent = '0đ';
+        if (topCountEl) topCountEl.textContent = '0';
         floatBar.classList.add('hidden');
         document.body.classList.remove('has-cart');
         return;
@@ -1347,6 +1466,8 @@
       }).join('');
 
       totalEl.textContent = formatVnd(total);
+      if (shopTotalEl) shopTotalEl.textContent = formatVnd(total);
+      if (topCountEl) topCountEl.textContent = String(count);
       floatCount.textContent = `${count} món đã chọn`;
       floatTotal.textContent = formatVnd(total);
       floatBar.classList.remove('hidden');
@@ -1397,7 +1518,7 @@
       const entries = Object.entries(cart).filter(([, q]) => q > 0);
       if (entries.length === 0) {
         showToast('Bạn hãy bấm dấu + chọn ít nhất 1 món bánh trước nhé!');
-        document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+        switchTab('home');
         return;
       }
 
@@ -1490,13 +1611,13 @@
       const promoEl = document.getElementById('promoBar');
       if (promoEl) promoEl.textContent = (CONFIG.promoBanner || FALLBACK_CONFIG.promoBanner).replace(/^🔥\s*/, '');
       document.getElementById('brandName').textContent = CONFIG.brandName || 'Bánh Nhà Làm';
-      document.getElementById('openHours').textContent = CONFIG.openHours || '14:00 – 18:30 (trừ Chủ Nhật)';
+      document.getElementById('openHours').textContent = CONFIG.openHours || '14:00 – 18:30 (trừ CN)';
       document.getElementById('shipNote').textContent = CONFIG.shippingNote || '';
       document.getElementById('footerArea').textContent = CONFIG.area || '';
       document.getElementById('footerPhone').textContent = CONFIG.phone || '0765361431';
       document.getElementById('callBtn').href = `tel:${CONFIG.phone}`;
-      document.getElementById('callBtn').textContent = `Gọi ${CONFIG.phone}`;
-      const zaloBtn = document.getElementById('zaloHeroBtn');
+      document.getElementById('callBtn').textContent = CONFIG.phone || '0765361431';
+      const zaloBtn = document.getElementById('zaloContactBtn');
       if (zaloBtn) zaloBtn.href = CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`;
       const fbEl = document.getElementById('fbLink');
       if (fbEl && CONFIG.facebookUrl) fbEl.href = CONFIG.facebookUrl;
@@ -1505,14 +1626,6 @@
       renderGallery();
       renderCart();
     }
-
-    // Active tab highlight on click
-    document.querySelectorAll('.cat-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-      });
-    });
 
     // Compact Floating Chatbot Logic
     let chatGreeted = false;
@@ -1557,11 +1670,8 @@
         return 'Dạ có Bánh Giò Chay nha anh/chị! Giá 15.000đ/cái — nhân nấm mèo, củ sắn xào thơm bùi thanh đạm, gói lá chuối tươi hấp nóng mỗi ngày.';
       }
       if (q.includes('dat') || q.includes('mua') || q.includes('order') || q.includes('zalo')) {
-        setTimeout(() => {
-          const el = document.getElementById('menu');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 300);
-        return 'Dạ anh/chị bấm dấu + chọn số lượng bánh ở mục Thực đơn (em vừa cuộn tới giúp rồi đó), hoặc nhắn Zalo 0765361431 để bếp giữ bánh nóng giao ngay ạ!';
+        switchTab('home');
+        return 'Dạ anh/chị bấm dấu + chọn số lượng bánh ở mục Thực đơn trên màn hình, hoặc nhắn Zalo 0765361431 để bếp giữ bánh nóng giao ngay ạ!';
       }
       if (q.includes('bao quan') || q.includes('hap') || q.includes('tu lanh') || q.includes('de duoc')) {
         return 'Bánh giò không hàn the nên ăn nóng trong ngày ngon nhất ạ. Nếu để ngăn mát tủ lạnh được 1–2 ngày, khi ăn chỉ cần hấp cách thủy 5–7 phút hoặc quay lò vi sóng 1–2 phút là mềm nóng như mới!';
