@@ -928,20 +928,14 @@
   <main class="container">
     <!-- TAB 1: TRANG CHỦ (Instant 0-scroll Menu + Quick Order) -->
     <div id="tab-home" class="tab-view stack">
-      <div class="store-strip">
-        <div class="strip-left">
-          <span class="badge-open" id="openHours">14:00 – 18:30 (trừ CN)</span>
-          <span>📍 <strong>Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc)</strong></span>
-        </div>
-        <span class="voucher-pill" id="promoBar">FREESHIP nội ô Sa Đéc từ 5 bánh</span>
-      </div>
-
-      <!-- Instant Menu -->
+      <!-- Instant Menu with Store Info Strip right inside -->
       <section class="section-card" id="menu">
-        <div class="section-head">
-          <div>
-            <h1 class="section-title">Thực Đơn Bánh Giò Nóng Hôm Nay</h1>
-            <p class="section-sub" id="shipNote">Giao nóng 15–25 phút · Freeship nội ô Sa Đéc cho đơn từ 5 bánh</p>
+        <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Bánh Nhà Làm — Bánh Giò Nóng Sa Đéc</h1>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px;">
+          <div class="strip-left">
+            <span class="badge-open" id="openHours">14:00 – 18:30 (trừ CN)</span>
+            <span>📍 <strong>Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc)</strong></span>
+            <span class="voucher-pill" id="promoBar">Bếp đang hấp mẻ mới nóng hổi — Đặt Combo 5 bánh Freeship nội ô Sa Đéc!</span>
           </div>
           <button type="button" onclick="switchTab('shop')" class="btn btn-light" style="font-size:12.5px;padding:6px 11px;">Xem Cửa hàng →</button>
         </div>
@@ -1630,7 +1624,8 @@
       if (promoEl) promoEl.textContent = (CONFIG.promoBanner || FALLBACK_CONFIG.promoBanner).replace(/^🔥\s*/, '');
       document.getElementById('brandName').textContent = CONFIG.brandName || 'Bánh Nhà Làm';
       document.getElementById('openHours').textContent = CONFIG.openHours || '14:00 – 18:30 (trừ CN)';
-      document.getElementById('shipNote').textContent = CONFIG.shippingNote || '';
+      const shipNoteEl = document.getElementById('shipNote');
+      if (shipNoteEl) shipNoteEl.textContent = CONFIG.shippingNote || '';
       document.getElementById('footerArea').textContent = CONFIG.area || '';
       document.getElementById('footerPhone').textContent = CONFIG.phone || '0765361431';
       document.getElementById('callBtn').href = `tel:${CONFIG.phone}`;
