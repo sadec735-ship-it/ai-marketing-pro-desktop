@@ -120,7 +120,7 @@
   }
   </script>
   <link rel="icon" type="image/webp" href="./assets/logo.webp" />
-  <link rel="preload" as="image" href="./assets/banh-gio-10.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./assets/banh-gio-1.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -168,7 +168,7 @@
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      height: 58px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -238,132 +238,75 @@
     }
     .btn-light:hover { background: #e5e7eb; }
 
-    /* Store Cover + Store Info Card (ShopeeFood / GrabFood Style) */
-    .store-hero {
+    /* Compact Store Info Strip (Menu appears immediately above the fold!) */
+    .store-strip {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
+      padding: 10px 0;
     }
-    .store-cover {
-      position: relative;
-      height: 220px;
-      background: #262626;
-      overflow: hidden;
-    }
-    .store-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-    }
-    .store-cover::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.45) 100%);
-    }
-    .store-cover-badges {
-      position: absolute;
-      bottom: 12px;
-      left: 14px;
-      right: 14px;
-      z-index: 2;
+    .store-strip-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      max-width: 952px;
-      margin: 0 auto;
+      gap: 6px 14px;
     }
-    .badge-fav {
-      display: inline-flex;
+    .store-strip h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      display: flex;
       align-items: center;
-      gap: 5px;
-      background: var(--brand);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .badge-open {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(255, 255, 255, 0.95);
+      background: var(--green-soft);
       color: var(--green);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
+      border: 1px solid #bbf7d0;
     }
     .badge-open::before {
       content: '';
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--green);
     }
-
-    .store-info {
-      padding: 16px 0 14px;
-    }
-    .store-title-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .store-info h1 {
-      font-size: clamp(20px, 3vw, 26px);
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.25;
-      letter-spacing: -0.01em;
-    }
-    .store-meta {
+    .store-quick-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 18px;
-      margin-top: 8px;
-      font-size: 13px;
+      align-items: center;
+      gap: 4px 12px;
+      font-size: 12px;
       color: var(--muted);
+      margin-top: 4px;
     }
-    .store-meta span {
+    .store-quick-meta strong { color: var(--text); font-weight: 600; }
+    .voucher-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-    }
-    .store-meta strong { color: var(--text); font-weight: 600; }
-
-    /* Promo Voucher Ticket */
-    .voucher-strip {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
       background: var(--brand-soft);
-      border: 1px dashed #f8a895;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      color: #9a240e;
-    }
-    .voucher-tag {
-      background: var(--brand);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 5px;
-      flex-shrink: 0;
-      letter-spacing: 0.02em;
+      color: #b91c1c;
+      border: 1px dashed #fca5a5;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
     }
 
-    /* Sticky Section Tabs */
+    /* Compact Sticky Tabs */
     .cat-tabs {
       position: sticky;
-      top: 58px;
+      top: 52px;
       z-index: 40;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -382,8 +325,8 @@
     .cat-tabs-inner::-webkit-scrollbar { display: none; }
     .cat-tab {
       white-space: nowrap;
-      padding: 12px 14px;
-      font-size: 13.5px;
+      padding: 9px 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--muted);
       border-bottom: 2.5px solid transparent;
@@ -396,26 +339,26 @@
 
     /* Sections */
     .section {
-      margin-top: 16px;
-      scroll-margin-top: 114px;
+      margin-top: 10px;
+      scroll-margin-top: 96px;
     }
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 13px;
       box-shadow: var(--shadow-sm);
     }
     .section-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .section-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     /* GrabFood / ShopeeFood Horizontal Menu Grid */
@@ -968,8 +911,9 @@
     }
 
     @media (max-width: 760px) {
-      .store-cover { height: 168px; }
-      .menu-grid { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: 1fr; gap: 9px; }
+      .dish-card { padding: 9px; gap: 10px; }
+      .dish-thumb { width: 84px; height: 84px; }
       .checkout-grid { grid-template-columns: 1fr; }
       .location-grid { grid-template-columns: 1fr; }
       .gallery-grid { grid-template-columns: repeat(2, 1fr); }
@@ -996,28 +940,20 @@
     </div>
   </header>
 
-  <!-- Storefront Cover & Info Card (ShopeeFood / GrabFood Style) -->
-  <div class="store-hero">
-    <div class="store-cover">
-      <img src="./assets/banh-gio-10.webp" alt="Bánh Giò Nóng 2 Trứng Cút — Bánh Nhà Làm Sa Đéc" fetchpriority="high" decoding="async" />
-      <div class="store-cover-badges">
-        <span class="badge-fav">Quán Yêu Thích · Sa Đéc</span>
-        <span class="badge-open" id="openHours">14:00 – 18:30 (trừ Chủ Nhật)</span>
+  <!-- Compact Store Info Strip (Zero scroll needed to see Menu!) -->
+  <div class="store-strip">
+    <div class="container">
+      <div class="store-strip-row">
+        <h1>
+          Bánh Giò Nóng Sa Đéc
+          <span class="badge-open" id="openHours">14:00 – 18:30 (trừ CN)</span>
+        </h1>
+        <span class="voucher-pill" id="promoBar">FREESHIP nội ô Sa Đéc từ 5 bánh</span>
       </div>
-    </div>
-
-    <div class="container store-info">
-      <div class="store-title-row">
-        <h1>Bánh Nhà Làm — Bánh Giò Nóng Sa Đéc</h1>
-      </div>
-      <div class="store-meta">
-        <span>📍 <strong>Chợ Sa Đéc</strong> (Đối diện bánh mì Hồng Ngọc)</span>
+      <div class="store-quick-meta">
+        <span>📍 <strong>Đối diện bánh mì Hồng Ngọc (Chợ Sa Đéc)</strong></span>
         <span>⏱ Giao nóng <strong>15–25 phút</strong></span>
-        <span>🌿 Thủ công gói lá chuối tươi · Không hàn the</span>
-      </div>
-      <div class="voucher-strip">
-        <span class="voucher-tag">FREESHIP</span>
-        <span id="promoBar">Bếp đang hấp mẻ mới nóng hổi — Đặt từ 5 bánh hoặc Combo được miễn phí giao hàng nội ô Sa Đéc!</span>
+        <span>🌿 Gói lá chuối tươi · Không hàn the</span>
       </div>
     </div>
   </div>
