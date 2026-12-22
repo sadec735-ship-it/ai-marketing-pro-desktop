@@ -984,12 +984,12 @@
               <textarea id="cusNote" rows="2" placeholder="VD: Giao lúc 15h, cho thêm tương ớt..."></textarea>
             </div>
 
-            <div class="paste-tip">
-              <strong>Lưu ý nhanh:</strong> Khi bấm nút bên dưới, đơn hàng (tên bánh, số lượng, giá tiền &amp; giờ đặt) sẽ tự động sao chép sẵn. Mở Zalo/Messenger lên bạn chỉ cần chạm ô chat → bấm <strong>Dán (Paste) → Gửi</strong>.
+            <div class="paste-tip" style="color:#065f46;background:#eafaf1;border-color:#a7f3d0;">
+              ⚡ <strong>Đặt nhanh 1 chạm:</strong> Chỉ cần điền SĐT &amp; địa chỉ rồi bấm <strong>Gửi Đơn Hàng Ngay</strong> — đơn sẽ báo thẳng về Zalo của bếp tức thì, không cần copy dán!
             </div>
 
             <div class="order-btns">
-              <button type="button" class="btn btn-zalo" onclick="submitOrder('zalo')">Gửi Đơn Qua Zalo</button>
+              <button type="button" id="btnSubmitZalo" class="btn btn-zalo" onclick="submitOrder('zalo')">Gửi Đơn Hàng Ngay (Zalo)</button>
               <button type="button" class="btn btn-brand" onclick="submitOrder('messenger')">Gửi Qua Messenger</button>
             </div>
           </div>
@@ -1523,7 +1523,9 @@
       return `${hh}:${mm} · ${dd}/${mo}/${yyyy}`;
     }
 
-    function submitOrder(channel) {
+    const ZALO_ORDER_ENDPOINT = 'https://banh-nha-lam-bot.sadec735.workers.dev/zalo-order';
+
+    async function submitOrder(channel) {
       const entries = Object.entries(cart).filter(([, q]) => q > 0);
       if (entries.length === 0) {
         showToast('Bạn hãy bấm dấu + chọn ít nhất 1 món bánh trước nhé!');
@@ -1532,9 +1534,15 @@
       }
 
       const name = document.getElementById('cusName').value.trim() || 'Khách đặt qua Website';
-      const phone = document.getElementById('cusPhone').value.trim() || '(Chưa nhập)';
-      const address = document.getElementById('cusAddress').value.trim() || '(Chưa nhập)';
+      const phone = document.getElementById('cusPhone').value.trim();
+      const address = document.getElementById('cusAddress').value.trim();
       const note = document.getElementById('cusNote').value.trim();
+
+      if (channel === 'zalo' && !phone) {
+        showToast('Vui lòng nhập Số điện thoại để bếp gọi xác nhận & giao bánh nhé!');
+        document.getElementById('cusPhone').focus();
+        return;
+      }
 
       let total = 0;
       let totalQty = 0;
@@ -1544,21 +1552,21 @@
         const sub = item.price * qty;
         total += sub;
         totalQty += qty;
-        return `${idx + 1}. ${item.name}\n   • Số lượng: ${qty}\n   • Giá tiền: ${formatVnd(sub)} (${formatVnd(item.price)}/phần)`;
+        return `${idx + 1}. ${item.name} × ${qty} = ${formatVnd(sub)}`;
       }).filter(Boolean);
 
       const orderTime = formatOrderTimestamp();
       const message = [
-        `🥟 ĐƠN ĐẶT BÁNH — ${CONFIG.brandName || 'Bánh Nhà Làm'}`,
-        `🕒 Thời gian đặt bánh: ${orderTime}`,
+        `🥟 ĐƠN ĐẶT BÁNH MỚI TỪ WEBSITE`,
+        `🕒 Thời gian: ${orderTime}`,
         `━━━━━━━━━━━━━━━`,
         ...lines,
         `━━━━━━━━━━━━━━━`,
         `📦 Tổng số lượng: ${totalQty} phần`,
         `💰 Tổng tiền: ${formatVnd(total)}`,
         `👤 Khách hàng: ${name}`,
-        `📞 SĐT nhận bánh: ${phone}`,
-        `📍 Địa chỉ giao: ${address}`,
+        `📞 SĐT: ${phone || '(Chưa nhập)'}`,
+        `📍 Địa chỉ: ${address || '(Chưa nhập)'}`,
         note ? `📝 Ghi chú: ${note}` : ''
       ].filter(Boolean).join('\n');
 
@@ -1567,6 +1575,44 @@
       const link = document.getElementById('openChannelLink');
       const title = document.getElementById('modalTitle');
       const hint = document.getElementById('modalHint');
+
+      if (channel === 'zalo') {
+        const btn = document.getElementById('btnSubmitZalo');
+        const oldText = btn ? btn.textContent : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Đang gửi đơn về bếp...';
+        }
+        try {
+          const res = await fetch(ZALO_ORDER_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            ta.value = message;
+            title.textContent = '🎉 Đặt bánh thành công!';
+            hint.innerHTML =
+              '<div style="color:#065f46;"><strong>✅ Đơn hàng đã được gửi thẳng tới Zalo của bếp Bánh Nhà Làm!</strong><br/>Bếp sẽ kiểm tra và giao bánh nóng tới bạn trong 15–25 phút. Hotline hỗ trợ: <strong>0765361431</strong>.</div>';
+            link.href = CONFIG.zaloUrl || `https://zalo.me/${CONFIG.phone}`;
+            link.textContent = 'Nhắn thêm qua Zalo';
+            link.className = 'btn btn-zalo';
+            modal.classList.add('open');
+            for (const k of Object.keys(cart)) delete cart[k];
+            renderMenu();
+            renderCart();
+            return;
+          }
+        } catch {
+          // Fallback below if network temporarily fails
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = oldText || 'Gửi Đơn Hàng Ngay (Zalo)';
+          }
+        }
+      }
 
       ta.value = message;
       modal.classList.add('open');

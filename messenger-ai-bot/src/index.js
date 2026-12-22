@@ -1,6 +1,26 @@
 const GRAPH_API_BASE = 'https://graph.facebook.com/v21.0';
+const ZALO_BOT_API_BASE = 'https://bot-api.zapps.me';
 const MENU_URL = 'https://banhgionhalam.com/menu-config.json';
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon'];
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+async function sendZaloBotMessage(botToken, chatId, text) {
+  const res = await fetch(`${ZALO_BOT_API_BASE}/bot${botToken}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: String(chatId),
+      text: String(text).slice(0, 1950),
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: Boolean(res.ok && data.ok !== false), status: res.status, data };
+}
 
 const FALLBACK_MENU = {
   brandName: 'Bánh Nhà Làm',
@@ -132,11 +152,79 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // CORS preflight for website order submission
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
     // Health check
     if (request.method === 'GET' && url.pathname === '/') {
-      return new Response('Banh Nha Lam Messenger AI Bot is running 24/7!', {
+      return new Response('Banh Nha Lam Messenger & Zalo Order Bot is running 24/7!', {
         status: 200,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
+    }
+
+    // Website 1-Click Auto Order -> Admin Zalo Bot (POST /zalo-order)
+    if (request.method === 'POST' && url.pathname === '/zalo-order') {
+      if (!env.ZALO_BOT_TOKEN || !env.ZALO_CHAT_ID) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Zalo Bot chưa hoàn tất cấu hình chat_id.' }),
+          { status: 503, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return new Response(JSON.stringify({ ok: false, error: 'Dữ liệu đơn hàng không hợp lệ.' }), {
+          status: 400,
+          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const text = typeof body?.message === 'string' ? body.message.trim() : '';
+      if (!text || text.length < 10) {
+        return new Response(JSON.stringify({ ok: false, error: 'Nội dung đơn hàng trống.' }), {
+          status: 400,
+          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const sent = await sendZaloBotMessage(env.ZALO_BOT_TOKEN, env.ZALO_CHAT_ID, text);
+      return new Response(
+        JSON.stringify({
+          ok: sent.ok,
+          message: sent.ok ? 'Đơn hàng đã được gửi trực tiếp tới Zalo của bếp!' : 'Không thể gửi qua Zalo Bot lúc này.',
+          detail: sent.ok ? undefined : sent.data,
+        }),
+        {
+          status: sent.ok ? 200 : 502,
+          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // Zalo Bot Webhook (auto-replies with chat_id so admin can connect effortlessly)
+    if (request.method === 'POST' && url.pathname === '/zalo-webhook') {
+      try {
+        const payload = await request.json();
+        const msg = payload?.message || payload?.result?.message;
+        const chatId = msg?.chat?.id || msg?.from?.id;
+        if (chatId && env.ZALO_BOT_TOKEN) {
+          ctx.waitUntil(
+            sendZaloBotMessage(
+              env.ZALO_BOT_TOKEN,
+              chatId,
+              `✅ Bot Bánh Giò Nhà Làm đã nhận tin nhắn!\nMã chat_id của bạn là:\n${chatId}\n\n(Hãy copy mã chat_id trên gửi cho trợ lý để bật nhận đơn tự động từ website banhgionhalam.com nhé!)`
+            )
+          );
+        }
+      } catch {}
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
       });
     }
 
