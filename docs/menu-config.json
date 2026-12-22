@@ -46,6 +46,21 @@
   ],
   "gallery": [
     {
+      "id": "gal-nl-1",
+      "image": "./assets/nguyen-lieu-thit-xao.webp",
+      "caption": "Thịt heo nạc xắt hạt lựu xào đậm đà, thơm nức — nhân thật chuẩn nhà làm"
+    },
+    {
+      "id": "gal-nl-2",
+      "image": "./assets/nguyen-lieu-nhan-nam-cu-san.webp",
+      "caption": "Nhân nấm mèo + củ sắn xào bốc khói nóng hổi, giòn ngọt tự nhiên"
+    },
+    {
+      "id": "gal-nl-3",
+      "image": "./assets/nguyen-lieu-trung-cut.webp",
+      "caption": "Trứng cút luộc bóc vỏ sạch sẽ mỗi ngày — mỗi bánh mặn đủ nguyên 2 trứng"
+    },
+    {
       "id": "gal-1",
       "image": "./assets/banh-gio-1.webp",
       "caption": "Bánh giò nóng cắt đôi — nhân đầy thịt băm nấm mèo & 2 trứng cút"
